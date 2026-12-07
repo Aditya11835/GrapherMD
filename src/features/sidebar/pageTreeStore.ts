@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { createStore } from '../../core/createStore';
 import { readStringArray } from '../../core/guards';
+import { ancestorNodeIds, pageNodeIdOf } from '../../core/pageTree';
 
 interface PageTreeState {
   vaultId: string | null;
@@ -61,4 +62,14 @@ export function useExpandedIds(): ReadonlySet<string> {
 
 export function useRenamingNodeId(): string | null {
   return useSyncExternalStore(pageTreeStore.subscribe, selectRenamingNodeId);
+}
+
+// Expands every parent of a page so it is visible in the tree.
+export function revealPageInTree(relativePath: string): void {
+  expandNodes(ancestorNodeIds(relativePath));
+}
+
+export function startRenamingPage(relativePath: string): void {
+  revealPageInTree(relativePath);
+  setRenamingNode(pageNodeIdOf(relativePath));
 }

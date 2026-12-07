@@ -1,23 +1,27 @@
 import { useEffect } from 'react';
-import { fileSystem, platformShell, type VaultFileEntry } from '../../adapters';
+import { fileSystem, platformShell } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
-import { setActiveFilePath } from '../document';
+import { titleForPage } from '../../core/pageTitles';
+import { moveActiveFilePath, setActiveFilePath } from '../document';
 import { notify, notifyError } from '../notifications';
+import { prunePageTitles, readPageTitles } from './pageTitlesFile';
+import type { VaultPage } from './types';
 import { scanVaults } from './vaultScanner';
 import { activePageRelativePath, requireActiveVault, updateAppConfig, vaultStore } from './vaultStore';
 
 const pageCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-async function listSortedPages(vaultRootPath: string): Promise<VaultFileEntry[]> {
-  const pages = await fileSystem.listMarkdownFiles(vaultRootPath);
-  return pages.sort((first, second) => pageCollator.compare(first.relativePath, second.relativePath));
+export async function listVaultPages(vaultRootPath: string): Promise<VaultPage[]> {
+  const [files, titles] = await Promise.all([fileSystem.listMarkdownFiles(vaultRootPath), readPageTitles(vaultRootPath)]);
+  return files
+    .map(({ path, relativePath, modifiedAt }) => ({ path, relativePath, modifiedAt, title: titleForPage(titles, relativePath) }))
+    .sort((first, second) => pageCollator.compare(first.relativePath, second.relativePath));
 }
 
-// Opens a vault; when preservedRelativePath is given the same page stays open (used after moves).
-async function openVault(vaultEntry: VaultRegistryEntry, preservedRelativePath: string | null = null): Promise<void> {
-  const pages = await listSortedPages(vaultEntry.rootPath);
-  const preservedPage = pages.find((page) => page.relativePath === preservedRelativePath);
-  setActiveFilePath(preservedPage?.path ?? null);
+async function openVault(vaultEntry: VaultRegistryEntry): Promise<void> {
+  const pages = await listVaultPages(vaultEntry.rootPath);
+  await prunePageTitles(vaultEntry.rootPath, pages.map((page) => page.relativePath));
+  setActiveFilePath(null);
   vaultStore.setState({ status: 'ready', activeVault: vaultEntry, pages });
 
   if (vaultStore.getState().appConfig.activeVaultId !== vaultEntry.id) {
@@ -42,6 +46,17 @@ function describeRemovedVaults(removedVaults: VaultRegistryEntry[]): string {
   return `${removedVaults.length} vaults are no longer in your vaults folder, so they were removed from the list.`;
 }
 
+// The active vault's folder moved (relocation or rename); the open page stays open at its new path.
+async function followMovedVault(movedEntry: VaultRegistryEntry): Promise<void> {
+  const openRelativePath = activePageRelativePath();
+  const pages = await listVaultPages(movedEntry.rootPath);
+  vaultStore.setState({ activeVault: movedEntry, pages });
+  if (openRelativePath === null) return;
+  const movedPage = pages.find((page) => page.relativePath === openRelativePath);
+  if (movedPage) moveActiveFilePath(movedPage.path);
+  else setActiveFilePath(null);
+}
+
 // Rescans the vaults location. Vaults deleted or moved out of it disappear from the app.
 export async function refreshVaultList(shouldNotifyRemovals = true): Promise<void> {
   const { vaultsRootPath } = vaultStore.getState().appConfig;
@@ -61,7 +76,7 @@ export async function refreshVaultList(shouldNotifyRemovals = true): Promise<voi
     await openFallbackVault();
     return;
   }
-  if (currentEntry.rootPath !== activeVault.rootPath) await openVault(currentEntry, activePageRelativePath());
+  if (currentEntry.rootPath !== activeVault.rootPath) await followMovedVault(currentEntry);
   else if (currentEntry.name !== activeVault.name) vaultStore.setState({ activeVault: currentEntry });
 }
 
@@ -115,8 +130,8 @@ export async function switchVault(vaultId: string): Promise<void> {
   }
 }
 
-export async function refreshPages(): Promise<VaultFileEntry[]> {
-  const pages = await listSortedPages(requireActiveVault().rootPath);
+export async function refreshPages(): Promise<VaultPage[]> {
+  const pages = await listVaultPages(requireActiveVault().rootPath);
   vaultStore.setState({ pages });
   return pages;
 }

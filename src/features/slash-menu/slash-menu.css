@@ -1,0 +1,78 @@
+.slash-menu {
+  position: fixed;
+  z-index: 40;
+  width: 264px;
+  max-height: min(340px, calc(100vh - 16px));
+  padding: var(--space-1);
+  overflow-y: auto;
+  border-radius: var(--radius-menu);
+  background: var(--raised);
+  box-shadow: var(--shadow-floating);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  animation: slash-menu-open var(--duration-quick) var(--ease-out);
+}
+
+@keyframes slash-menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.slash-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 5px var(--space-2);
+  border-radius: var(--radius-row);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.slash-menu__item[aria-selected='true'] {
+  background: var(--row-active);
+}
+
+.slash-menu__glyph {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: var(--canvas);
+  color: var(--text-muted);
+  font-family: var(--font-reading);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.slash-menu__item[aria-selected='true'] .slash-menu__glyph {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.slash-menu__text {
+  display: grid;
+  min-width: 0;
+}
+
+.slash-menu__title {
+  font-weight: 550;
+}
+
+.slash-menu__description {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slash-menu__empty {
+  margin: 0;
+  padding: var(--space-2);
+  color: var(--text-muted);
+}

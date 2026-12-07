@@ -1,9 +1,9 @@
-import type { VaultFileEntry } from '../../adapters';
+import type { VaultPage } from '../vault';
 
 export interface BinnableNode {
   title: string;
   folderRelativePath: string;
-  page: VaultFileEntry | null;
+  page: VaultPage | null;
 }
 
 export interface RecordedMove {

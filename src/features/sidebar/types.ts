@@ -1,7 +1,7 @@
-import type { VaultFileEntry } from '../../adapters';
 import type { PageTreeNode } from '../../core/pageTree';
+import type { VaultPage } from '../vault';
 
-export type PageNode = PageTreeNode<VaultFileEntry>;
+export type PageNode = PageTreeNode<VaultPage>;
 
 export interface PageTreeHandlers {
   onOpen: (node: PageNode) => void;
@@ -13,10 +13,10 @@ export interface PageTreeHandlers {
   onDelete: (node: PageNode) => void;
 }
 
-export type CreatePageHandler = (parentFolderRelativePath?: string) => Promise<VaultFileEntry | null>;
+export type CreatePageHandler = (parentFolderRelativePath?: string) => Promise<VaultPage | null>;
 
 export interface SidebarProps {
-  onOpenPage: (page: VaultFileEntry) => void;
+  onOpenPage: (page: VaultPage) => void;
   onCreatePage: CreatePageHandler;
   onSwitchVault: (vaultId: string) => void;
 }

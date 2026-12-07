@@ -3,6 +3,7 @@ export { WelcomeScreen } from './WelcomeScreen';
 export {
   chooseVaultsLocation,
   initializeVaults,
+  listVaultPages,
   openFallbackVault,
   refreshPages,
   refreshVaultList,
@@ -12,6 +13,7 @@ export {
 export { createVault, renameVault } from './vaultLifecycle';
 export { createPage, renamePage } from './pageService';
 export { uniqueFolderPath, uniquePageStem } from './uniquePaths';
+export { readPageTitles, updatePageTitles } from './pageTitlesFile';
 export {
   activePageRelativePath,
   requireActiveVault,
@@ -24,4 +26,4 @@ export {
   useVaultStatus,
   vaultStore,
 } from './vaultStore';
-export type { ActiveVault, NewVaultInput } from './types';
+export type { ActiveVault, NewVaultInput, VaultPage } from './types';

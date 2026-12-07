@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { platformShell, type VaultFileEntry } from '../../adapters';
+import { platformShell } from '../../adapters';
 import { createEmptyAppConfig, type AppConfig, type VaultRegistryEntry } from '../../core/appConfig';
 import { createStore } from '../../core/createStore';
 import { documentStore } from '../document';
-import type { ActiveVault, VaultLoadStatus, VaultState } from './types';
+import type { ActiveVault, VaultLoadStatus, VaultPage, VaultState } from './types';
 
 export const vaultStore = createStore<VaultState>({
   status: 'loading',
@@ -45,7 +45,7 @@ export function useActiveVault(): ActiveVault | null {
   return useSyncExternalStore(vaultStore.subscribe, selectActiveVault);
 }
 
-export function useVaultPages(): VaultFileEntry[] {
+export function useVaultPages(): VaultPage[] {
   return useSyncExternalStore(vaultStore.subscribe, selectPages);
 }
 

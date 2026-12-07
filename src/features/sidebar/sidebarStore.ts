@@ -13,7 +13,8 @@ export function toggleSidebar(): void {
   sidebarStore.setState({ isCollapsed });
 }
 
-const selectIsCollapsed = () => sidebarStore.getState().isCollapsed;
+export const isSidebarCollapsed = () => sidebarStore.getState().isCollapsed;
+const selectIsCollapsed = isSidebarCollapsed;
 
 export function useIsSidebarCollapsed(): boolean {
   return useSyncExternalStore(sidebarStore.subscribe, selectIsCollapsed);

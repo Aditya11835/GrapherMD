@@ -1,24 +1,50 @@
 import { fileSystem } from '../../adapters';
+import { namesUsedInFolder } from '../../core/pageTree';
 import { joinPath } from '../../core/paths';
+import { createCaseInsensitiveNameSet, uniqueName } from '../../core/uniqueNames';
 
-// Returns "<parent>/<name>", or "<parent>/<name> 2", "<name> 3"... when the name is taken.
-export async function uniqueFolderPath(parentPath: string, baseName: string): Promise<string> {
-  let candidateName = baseName;
-  for (let suffix = 2; await fileSystem.pathExists(joinPath(parentPath, candidateName)); suffix += 1) {
-    candidateName = `${baseName} ${suffix}`;
+async function isNameFree(parentPath: string, candidateName: string, extensions: string[]): Promise<boolean> {
+  for (const extension of extensions) {
+    if (await fileSystem.pathExists(joinPath(parentPath, `${candidateName}${extension}`))) return false;
   }
-  return joinPath(parentPath, candidateName);
+  return true;
 }
 
-// A page stem is free only when neither "<stem>.md" nor its sub-page folder "<stem>/" exists.
-export async function uniquePageStem(parentPath: string, baseStem: string): Promise<string> {
-  const isStemTaken = async (stem: string) =>
-    (await fileSystem.pathExists(joinPath(parentPath, `${stem}.md`))) ||
-    (await fileSystem.pathExists(joinPath(parentPath, stem)));
-
-  let candidateStem = baseStem;
-  for (let suffix = 2; await isStemTaken(candidateStem); suffix += 1) {
-    candidateStem = `${baseStem} ${suffix}`;
+async function firstFreeName(
+  parentPath: string,
+  baseName: string,
+  usedNames: string[],
+  extensions: string[],
+  exceptName = '',
+): Promise<string> {
+  const isUsed = createCaseInsensitiveNameSet(usedNames);
+  // A case-only rename finds itself on case-insensitive disks; that is not a clash.
+  const isSelf = (candidate: string) => candidate.toLowerCase() === exceptName.toLowerCase();
+  const rejectedNames: string[] = [];
+  // The listing can miss hidden or non-Markdown entries, so the disk has the final say.
+  for (;;) {
+    const candidateName = uniqueName(baseName, (candidate) => isUsed(candidate) || rejectedNames.includes(candidate));
+    if (isSelf(candidateName) || (await isNameFree(parentPath, candidateName, extensions))) return candidateName;
+    rejectedNames.push(candidateName);
   }
-  return candidateStem;
+}
+
+// Returns "<parent>/<name>", or "<name> 2", "<name> 3"... Names are compared without case, and
+// exceptName (the folder being renamed) does not count as taken.
+export async function uniqueFolderPath(parentPath: string, baseName: string, exceptName?: string): Promise<string> {
+  const usedNames = (await fileSystem.listDirectories(parentPath)).filter((name) => name !== exceptName);
+  return joinPath(parentPath, await firstFreeName(parentPath, baseName, usedNames, [''], exceptName));
+}
+
+// A page stem is free only when neither "<stem>.md" nor a sub-page folder "<stem>/" uses it.
+export async function uniquePageStem(
+  vaultRootPath: string,
+  vaultRelativePaths: string[],
+  folderRelativePath: string,
+  baseStem: string,
+  exceptStem?: string,
+): Promise<string> {
+  const usedNames = namesUsedInFolder(vaultRelativePaths, folderRelativePath).filter((name) => name !== exceptStem);
+  const parentPath = joinPath(vaultRootPath, folderRelativePath);
+  return firstFreeName(parentPath, baseStem, usedNames, ['.md', ''], exceptStem);
 }

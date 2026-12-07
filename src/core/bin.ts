@@ -1,4 +1,5 @@
 import { isNonEmptyString, isRecord, readStringArray } from './guards';
+import { parsePageTitles } from './pageTitles';
 import { joinPath } from './paths';
 
 export const BIN_RETENTION_DAYS = 7;
@@ -21,6 +22,10 @@ export interface PageBinItem extends BinItemBase {
   kind: 'page';
   vaultName: string;
   originalRelativePaths: string[];
+  // Titles of the page and its sub-pages, keyed by their original vault-relative paths.
+  titles: Record<string, string>;
+  // Titles of the parent pages at deletion time, shown in the Bin so same-titled pages can be told apart.
+  parentTitles: string[];
 }
 
 export type BinItem = VaultBinItem | PageBinItem;
@@ -65,7 +70,9 @@ function parseBinItem(value: unknown): BinItem | null {
   const originalRelativePaths = readStringArray(value.originalRelativePaths);
   if (value.kind !== 'page' || originalRelativePaths.length === 0) return null;
   const vaultName = typeof value.vaultName === 'string' ? value.vaultName : '';
-  return { kind: 'page', id, title, deletedAt, vaultId, vaultName, originalRelativePaths };
+  const titles = { ...parsePageTitles({ titles: value.titles }) };
+  const parentTitles = readStringArray(value.parentTitles);
+  return { kind: 'page', id, title, deletedAt, vaultId, vaultName, originalRelativePaths, titles, parentTitles };
 }
 
 export function parseBinManifest(value: unknown): BinManifest {

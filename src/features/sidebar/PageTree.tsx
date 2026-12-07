@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { ancestorNodeIds, buildPageTree, flattenVisibleTree, pageNodeId } from '../../core/pageTree';
-import { stripMarkdownExtension } from '../../core/paths';
+import { ancestorNodeIds, buildPageTree, flattenVisibleTree, pageNodeIdOf } from '../../core/pageTree';
+import { isWithinFolder } from '../../core/paths';
 import { movePageNodeToBin } from '../bin';
 import { useActiveFilePath } from '../document';
 import { notify, notifyError } from '../notifications';
+import { runGuarded } from '../unsaved-guard';
 import { renamePage, useActiveVault, useVaultPages } from '../vault';
 import {
   expandNodes,
@@ -15,6 +16,11 @@ import {
 } from './pageTreeStore';
 import { PageTreeRow } from './PageTreeRow';
 import type { CreatePageHandler, PageNode, SidebarProps } from './types';
+
+function containsPage(node: PageNode, relativePath: string | null): boolean {
+  if (!relativePath) return false;
+  return node.page?.relativePath === relativePath || isWithinFolder(relativePath, node.folderRelativePath);
+}
 
 interface PageTreeProps {
   onOpenPage: SidebarProps['onOpenPage'];
@@ -60,17 +66,22 @@ export function PageTree({ onOpenPage, onCreatePage }: PageTreeProps) {
     const createdPage = await onCreatePage(node.folderRelativePath);
     if (!createdPage) return;
     expandNodes([node.id]);
-    setRenamingNode(pageNodeId(stripMarkdownExtension(createdPage.relativePath)));
+    setRenamingNode(pageNodeIdOf(createdPage.relativePath));
   }, [onCreatePage]);
 
   const moveToBin = useCallback(async (node: PageNode) => {
-    try {
-      await movePageNodeToBin(node);
-      notify(`Moved "${node.title}" to the Bin.`);
-    } catch (error) {
-      notifyError(error, `Could not move "${node.title}" to the Bin.`);
-    }
-  }, []);
+    const moveNode = async () => {
+      try {
+        await movePageNodeToBin(node);
+        notify(`Moved "${node.title}" to the Bin.`);
+      } catch (error) {
+        notifyError(error, `Could not move "${node.title}" to the Bin.`);
+      }
+    };
+    // Binning the open page (or a parent of it) closes it, so unsaved edits are offered a save first.
+    if (containsPage(node, activeRelativePath)) await runGuarded(moveNode);
+    else await moveNode();
+  }, [activeRelativePath]);
 
   return (
     <ul className="page-list">

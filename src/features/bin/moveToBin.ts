@@ -1,5 +1,6 @@
 import { fileSystem } from '../../adapters';
 import { binItemDirectory, type BinItem } from '../../core/bin';
+import { splitPageNodeTitles, type PageTitles } from '../../core/pageTitles';
 import { getBaseName, isWithinFolder, joinPath } from '../../core/paths';
 import { setActiveFilePath } from '../document';
 import {
@@ -8,11 +9,32 @@ import {
   refreshVaultList,
   requireActiveVault,
   requireVaultsRootPath,
+  updatePageTitles,
   vaultStore,
 } from '../vault';
 import { saveBinItems } from './binManifest';
 import { binStore } from './binStore';
 import type { BinnableNode } from './types';
+
+// Takes the titles of the binned page and its sub-pages out of the vault so the Bin item can carry them.
+async function takePageNodeTitles(vaultRootPath: string, stemPath: string): Promise<PageTitles> {
+  let nodeTitles: PageTitles = {};
+  await updatePageTitles(vaultRootPath, (titles) => {
+    const splitTitles = splitPageNodeTitles(titles, stemPath);
+    nodeTitles = splitTitles.nodeTitles;
+    return Object.keys(nodeTitles).length === 0 ? titles : splitTitles.otherTitles;
+  });
+  return nodeTitles;
+}
+
+function ancestorTitles(stemPath: string): string[] {
+  const { pages } = vaultStore.getState();
+  const segments = stemPath.split('/').slice(0, -1);
+  return segments.map((segment, index) => {
+    const ancestorRelativePath = `${segments.slice(0, index + 1).join('/')}.md`;
+    return pages.find((page) => page.relativePath === ancestorRelativePath)?.title ?? segment;
+  });
+}
 
 async function addBinItem(vaultsRootPath: string, item: BinItem): Promise<void> {
   await saveBinItems(vaultsRootPath, [...binStore.getState().items, item]);
@@ -54,6 +76,8 @@ export async function movePageNodeToBin(node: BinnableNode): Promise<void> {
         vaultId: activeVault.id,
         vaultName: activeVault.name,
         originalRelativePaths: movedPaths,
+        titles: { ...(await takePageNodeTitles(activeVault.rootPath, node.folderRelativePath)) },
+        parentTitles: ancestorTitles(node.folderRelativePath),
       });
     }
     await refreshPages();

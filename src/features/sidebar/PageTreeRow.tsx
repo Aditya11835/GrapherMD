@@ -1,5 +1,6 @@
 import { memo, type CSSProperties, type KeyboardEvent } from 'react';
 import { ChevronRightIcon, FolderIcon, IconButton, PageIcon, PencilIcon, PlusIcon, TrashIcon } from '../../components';
+import { getBaseName } from '../../core/paths';
 import { RenameInput } from './RenameInput';
 import type { PageNode, PageTreeHandlers } from './types';
 
@@ -15,6 +16,8 @@ export const PageTreeRow = memo(function PageTreeRow(props: PageTreeRowProps) {
   const { node, depth, isExpanded, isActive, isRenaming, ...handlers } = props;
   const hasChildren = node.children.length > 0;
   const indentStyle = { '--tree-depth': depth } as CSSProperties;
+  // Same-titled siblings are told apart by their file names, which are always unique.
+  const fileLabel = node.page ? getBaseName(node.page.relativePath) : `${getBaseName(node.folderRelativePath)}/`;
 
   if (isRenaming) {
     return (
@@ -54,13 +57,14 @@ export const PageTreeRow = memo(function PageTreeRow(props: PageTreeRowProps) {
         type="button"
         className="page-row__open"
         aria-current={isActive ? 'page' : undefined}
-        title={node.page?.relativePath ?? node.folderRelativePath}
+        title={node.page?.relativePath ?? `${node.folderRelativePath}/`}
         onClick={() => (node.page ? handlers.onOpen(node) : handlers.onToggle(node))}
         onDoubleClick={() => node.page && handlers.onStartRename(node)}
         onKeyDown={handleKeyDown}
       >
         {node.page ? <PageIcon className="page-row__icon" /> : <FolderIcon className="page-row__icon" />}
         <span className="page-row__title">{node.title}</span>
+        {node.hasSiblingWithSameTitle && <span className="page-row__hint">{fileLabel}</span>}
       </button>
       <div className="page-row__actions">
         <IconButton label={`Add a sub-page to ${node.title}`} onClick={() => handlers.onAddSubPage(node)}>

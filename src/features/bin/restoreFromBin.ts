@@ -1,14 +1,17 @@
 import { fileSystem } from '../../adapters';
 import { binItemDirectory, type BinItem, type PageBinItem, type VaultBinItem } from '../../core/bin';
-import { getBaseName, getDirName, hasMarkdownExtension, joinPath, stripMarkdownExtension } from '../../core/paths';
+import { movePageNodeTitles, withPageTitle } from '../../core/pageTitles';
+import { getBaseName, getDirName, hasMarkdownExtension, joinPath, safeFileStem, stripMarkdownExtension } from '../../core/paths';
 import { notify } from '../notifications';
 import {
+  listVaultPages,
   openFallbackVault,
   refreshPages,
   refreshVaultList,
   requireVaultsRootPath,
   uniqueFolderPath,
   uniquePageStem,
+  updatePageTitles,
   vaultStore,
 } from '../vault';
 import { saveBinItems } from './binManifest';
@@ -31,21 +34,49 @@ function missingVaultMessage(item: PageBinItem): string {
     : `"${item.title}" cannot be restored because its vault "${item.vaultName}" no longer exists.`;
 }
 
-// Restores the page and its sub-pages under their original parent page, renaming on a clash.
+function inFolder(folderRelativePath: string, name: string): string {
+  return folderRelativePath ? `${folderRelativePath}/${name}` : name;
+}
+
+// The restored page keeps its title even when its file has to take a numbered name.
+async function restoreTitles(vaultRootPath: string, item: PageBinItem, fromStemPath: string, toStemPath: string) {
+  const pageRelativePath = item.originalRelativePaths.find(hasMarkdownExtension);
+  const pageTitle = item.titles[`${fromStemPath}.md`] ?? getBaseName(fromStemPath);
+  await updatePageTitles(vaultRootPath, (titles) => {
+    const mergedTitles = { ...titles, ...movePageNodeTitles(item.titles, fromStemPath, toStemPath) };
+    return pageRelativePath ? withPageTitle(mergedTitles, `${toStemPath}.md`, pageTitle) : mergedTitles;
+  });
+}
+
+// Keeps the original file name when it is free; otherwise numbers from the title ("Meeting 4", not "Meeting 3 2").
+async function restoredStemFor(vaultRootPath: string, item: PageBinItem, fromStemPath: string): Promise<string> {
+  const vaultRelativePaths = (await listVaultPages(vaultRootPath)).map((page) => page.relativePath);
+  const folderRelativePath = getDirName(fromStemPath);
+  const originalStem = getBaseName(fromStemPath);
+  const freeStem = await uniquePageStem(vaultRootPath, vaultRelativePaths, folderRelativePath, originalStem);
+  if (freeStem === originalStem) return originalStem;
+  const pageTitle = item.titles[`${fromStemPath}.md`] ?? originalStem;
+  return uniquePageStem(vaultRootPath, vaultRelativePaths, folderRelativePath, safeFileStem(pageTitle));
+}
+
+// Restores the page and its sub-pages under their original parent page, renumbering the file on a clash.
 async function restorePageItem(vaultsRootPath: string, item: PageBinItem): Promise<void> {
   const vault = vaultStore.getState().vaults.find((entry) => entry.id === item.vaultId);
   if (!vault) throw new Error(missingVaultMessage(item));
 
   const [primaryRelativePath = ''] = item.originalRelativePaths;
-  const parentPath = joinPath(vault.rootPath, getDirName(primaryRelativePath));
-  const restoredStem = await uniquePageStem(parentPath, stripMarkdownExtension(getBaseName(primaryRelativePath)));
+  const fromStemPath = stripMarkdownExtension(primaryRelativePath);
+  const folderRelativePath = getDirName(fromStemPath);
+  const restoredStem = await restoredStemFor(vault.rootPath, item, fromStemPath);
+  const toStemPath = inFolder(folderRelativePath, restoredStem);
   const itemDirectory = binItemDirectory(vaultsRootPath, item.id);
 
   for (const relativePath of item.originalRelativePaths) {
-    const targetName = hasMarkdownExtension(relativePath) ? `${restoredStem}.md` : restoredStem;
-    await fileSystem.movePath(joinPath(itemDirectory, getBaseName(relativePath)), joinPath(parentPath, targetName));
+    const targetPath = joinPath(vault.rootPath, hasMarkdownExtension(relativePath) ? `${toStemPath}.md` : toStemPath);
+    await fileSystem.movePath(joinPath(itemDirectory, getBaseName(relativePath)), targetPath);
   }
   await fileSystem.removePath(itemDirectory);
+  await restoreTitles(vault.rootPath, item, fromStemPath, toStemPath);
 }
 
 async function restoreItem(vaultsRootPath: string, item: BinItem): Promise<void> {

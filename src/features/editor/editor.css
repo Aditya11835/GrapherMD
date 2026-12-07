@@ -1,0 +1,189 @@
+.page-editor-scroll {
+  min-height: 100%;
+  padding: var(--space-7) var(--space-6) 30vh;
+  cursor: text;
+}
+
+.page-editor {
+  width: min(var(--reading-measure), 100%);
+  margin: 0 auto;
+}
+
+.page-editor__content {
+  min-height: 40vh;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-reading);
+  font-size: var(--text-reading);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  caret-color: var(--ink);
+}
+
+.page-editor__content :where(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre) {
+  margin-block: 0;
+}
+
+.page-editor__content > * + * {
+  margin-top: 0.85em;
+}
+
+.page-editor__content :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+
+.page-editor__content > * + :is(h1, h2, h3) {
+  margin-top: 1.6em;
+}
+
+.page-editor__content > :is(h1, h2, h3) + * {
+  margin-top: 0.6em;
+}
+
+.page-editor__content h1 {
+  font-size: 1.9em;
+}
+
+.page-editor__content h2 {
+  font-size: 1.5em;
+}
+
+.page-editor__content h3 {
+  font-size: 1.25em;
+}
+
+.page-editor__content :is(h4, h5, h6) {
+  font-size: 1em;
+}
+
+.page-editor__content :is(ul, ol) {
+  padding-left: 1.5em;
+}
+
+.page-editor__content li + li,
+.page-editor__content li > :is(ul, ol) {
+  margin-top: 0.25em;
+}
+
+.page-editor__content ul[data-type='taskList'] {
+  padding-left: 0.2em;
+  list-style: none;
+}
+
+.page-editor__content ul[data-type='taskList'] > li {
+  display: flex;
+  gap: 0.55em;
+}
+
+.page-editor__content ul[data-type='taskList'] > li > label {
+  position: relative;
+  flex-shrink: 0;
+  padding-top: 0.2em;
+  user-select: none;
+}
+
+.page-editor__content ul[data-type='taskList'] > li > label input {
+  width: 1em;
+  height: 1em;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.page-editor__content ul[data-type='taskList'] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-editor__content li[data-checked='true'] > div {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--hairline);
+}
+
+.page-editor__content blockquote {
+  margin-inline: 0;
+  padding-left: 1em;
+  border-left: 2px solid var(--hairline);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.page-editor__content code {
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius-row);
+  background: var(--surface);
+  font-family: var(--font-code);
+  font-size: 0.86em;
+}
+
+.page-editor__content pre {
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-menu);
+  background: var(--surface);
+  line-height: 1.55;
+}
+
+.page-editor__content pre code {
+  padding: 0;
+  background: none;
+}
+
+.page-editor__content hr {
+  height: 1px;
+  margin-block: 1.6em;
+  border: 0;
+  background: var(--hairline);
+}
+
+.page-editor__content hr.ProseMirror-selectednode {
+  background: var(--ink);
+}
+
+.page-editor__content a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+/* The page-link chip is the one bold element: linked thinking is the visual signature. */
+.page-editor__content .page-link {
+  color: var(--text);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+  transition: text-decoration-thickness var(--duration-quick) var(--ease-out);
+}
+
+.page-editor__content .page-link:hover {
+  text-decoration-thickness: 3px;
+}
+
+.page-editor__content .page-link.ProseMirror-selectednode {
+  border-radius: 2px;
+  background: var(--ink-wash);
+}
+
+.page-editor__content p.is-empty::before {
+  float: left;
+  height: 0;
+  color: var(--text-muted);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.page-editor__content .suggestion {
+  color: var(--ink);
+}
+
+.page-editor__content ::selection {
+  background: var(--ink-wash);
+}

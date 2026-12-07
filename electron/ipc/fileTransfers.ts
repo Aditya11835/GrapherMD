@@ -15,8 +15,19 @@ function isCrossDeviceError(error: unknown): boolean {
   return error instanceof Error && 'code' in error && error.code === 'EXDEV';
 }
 
+// On case-insensitive disks "a.md" and "A.md" are the same entry; on case-sensitive disks they can be
+// two different files, and renaming onto the other one would overwrite it.
+async function isSameEntry(firstPath: string, secondPath: string): Promise<boolean> {
+  try {
+    const [firstStats, secondStats] = await Promise.all([fs.stat(firstPath), fs.stat(secondPath)]);
+    return firstStats.dev === secondStats.dev && firstStats.ino === secondStats.ino;
+  } catch {
+    return false;
+  }
+}
+
 async function assertTargetIsFree(fromPath: string, toPath: string): Promise<void> {
-  const isCaseOnlyRename = fromPath.toLowerCase() === toPath.toLowerCase();
+  const isCaseOnlyRename = fromPath.toLowerCase() === toPath.toLowerCase() && (await isSameEntry(fromPath, toPath));
   if (!isCaseOnlyRename && (await pathExists(toPath))) {
     throw new Error(`Something named ${path.basename(toPath)} already exists there.`);
   }

@@ -1,4 +1,5 @@
 export { Sidebar } from './Sidebar';
 export { SidebarToggle } from './SidebarToggle';
-export { toggleSidebar, useIsSidebarCollapsed, useSidebarShortcut } from './sidebarStore';
+export { revealPageInTree, startRenamingPage } from './pageTreeStore';
+export { isSidebarCollapsed, toggleSidebar, useIsSidebarCollapsed, useSidebarShortcut } from './sidebarStore';
 export type { SidebarProps } from './types';

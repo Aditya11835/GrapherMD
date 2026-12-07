@@ -85,3 +85,26 @@ export const SettingsIcon = (props: IconProps) => (
     <path d="M8 1.75v1.6M8 12.65v1.6M1.75 8h1.6M12.65 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1" />
   </Icon>
 );
+
+export const UndoIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M5.5 4 2.75 6.75 5.5 9.5" /><path d="M3 6.75h6.25a3.5 3.5 0 0 1 0 7H7" /></Icon>
+);
+
+export const RedoIcon = (props: IconProps) => (
+  <Icon {...props}><path d="m10.5 4 2.75 2.75L10.5 9.5" /><path d="M13 6.75H6.75a3.5 3.5 0 0 0 0 7H9" /></Icon>
+);
+
+export const SaveIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M3 2.75h7.5L13.25 5.5v7.75H2.75V2.75Z" />
+    <path d="M5.25 2.75v3h4.5v-3M5 13.25V9.5h6v3.75" />
+  </Icon>
+);
+
+export const ExpandIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M2.75 6V2.75H6M10 2.75h3.25V6M13.25 10v3.25H10M6 13.25H2.75V10" /></Icon>
+);
+
+export const ShrinkIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M6 2.75V6H2.75M13.25 6H10V2.75M10 13.25V10h3.25M2.75 10H6v3.25" /></Icon>
+);

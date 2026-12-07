@@ -119,6 +119,16 @@
   white-space: nowrap;
 }
 
+.page-row__hint {
+  flex-shrink: 1;
+  min-width: 3ch;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .page-row__actions {
   display: none;
   flex-shrink: 0;

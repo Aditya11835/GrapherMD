@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { Button, PlusIcon } from '../../components';
 import type { VaultRegistryEntry } from '../../core/appConfig';
-import { pageNodeId } from '../../core/pageTree';
-import { stripMarkdownExtension } from '../../core/paths';
 import { BinButton, DeleteVaultDialog } from '../bin';
 import { SettingsButton } from '../settings';
 import { useActiveVault, useVaultPages, VaultSwitcher } from '../vault';
 import { PageTree } from './PageTree';
-import { setRenamingNode } from './pageTreeStore';
+import { startRenamingPage } from './pageTreeStore';
 import { useIsSidebarCollapsed } from './sidebarStore';
 import type { SidebarProps } from './types';
 import './sidebar.css';
@@ -20,7 +18,7 @@ export function Sidebar({ onOpenPage, onCreatePage, onSwitchVault }: SidebarProp
 
   const createTopLevelPage = async () => {
     const createdPage = await onCreatePage();
-    if (createdPage) setRenamingNode(pageNodeId(stripMarkdownExtension(createdPage.relativePath)));
+    if (createdPage) startRenamingPage(createdPage.relativePath);
   };
 
   return (

@@ -1,33 +1,48 @@
 import { fileSystem } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
-import { joinPath } from '../../core/paths';
+import { getBaseName, joinPath, safeFileStem } from '../../core/paths';
+import { uniqueName } from '../../core/uniqueNames';
 import { createVaultConfig } from '../../core/vaultMetadata';
 import { readVaultConfig, writeVaultConfig } from './vaultMetadataFiles';
 
 const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-// A vault is any direct subfolder of the vaults location that holds .vault/vault.json.
-export async function scanVaults(vaultsRootPath: string): Promise<VaultRegistryEntry[]> {
+type VaultCandidate = { rootPath: string; config: NonNullable<Awaited<ReturnType<typeof readVaultConfig>>> };
+
+async function readCandidates(vaultsRootPath: string): Promise<VaultCandidate[]> {
   const folderNames = (await fileSystem.listDirectories(vaultsRootPath)).sort(nameCollator.compare);
   const candidates = await Promise.all(
     folderNames.map(async (folderName) => {
       const rootPath = joinPath(vaultsRootPath, folderName);
-      return { rootPath, vaultConfig: await readVaultConfig(rootPath) };
+      return { rootPath, config: await readVaultConfig(rootPath) };
     }),
   );
+  return candidates.filter((candidate): candidate is VaultCandidate => candidate.config !== null);
+}
 
+// When two vaults claim one name, the one whose folder matches the name keeps it.
+function ownsItsName({ rootPath, config }: VaultCandidate): boolean {
+  return getBaseName(rootPath) === safeFileStem(config.name);
+}
+
+// A vault is any direct subfolder of the vaults location that holds .vault/vault.json.
+// Hand-copied folders can repeat an id or a name; the later one gets a fresh id or a numbered name.
+export async function scanVaults(vaultsRootPath: string): Promise<VaultRegistryEntry[]> {
+  const candidates = await readCandidates(vaultsRootPath);
+  const orderedCandidates = [...candidates.filter(ownsItsName), ...candidates.filter((candidate) => !ownsItsName(candidate))];
   const seenIds = new Set<string>();
+  const seenNames = new Set<string>();
   const vaults: VaultRegistryEntry[] = [];
-  for (const { rootPath, vaultConfig } of candidates) {
-    if (!vaultConfig) continue;
-    let vaultId = vaultConfig.id;
-    // Folders copied by hand can carry a duplicate id; give the later one a fresh identity.
-    if (!vaultId || seenIds.has(vaultId)) {
-      vaultId = crypto.randomUUID();
-      await writeVaultConfig(rootPath, createVaultConfig(vaultId, vaultConfig.name, new Date(vaultConfig.createdAt)));
+
+  for (const { rootPath, config } of orderedCandidates) {
+    const vaultId = config.id && !seenIds.has(config.id) ? config.id : crypto.randomUUID();
+    const vaultName = uniqueName(config.name, (candidate) => seenNames.has(candidate));
+    if (vaultId !== config.id || vaultName !== config.name) {
+      await writeVaultConfig(rootPath, createVaultConfig(vaultId, vaultName, new Date(config.createdAt)));
     }
     seenIds.add(vaultId);
-    vaults.push({ id: vaultId, name: vaultConfig.name, rootPath });
+    seenNames.add(vaultName);
+    vaults.push({ id: vaultId, name: vaultName, rootPath });
   }
   return vaults.sort((first, second) => nameCollator.compare(first.name, second.name));
 }

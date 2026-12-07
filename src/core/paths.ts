@@ -1,5 +1,6 @@
 const MARKDOWN_EXTENSION = '.md';
-const RESERVED_FILE_NAME_CHARACTERS = '<>:"/\\|?*';
+// Square brackets are legal on disk but would end a [[page link]] target early.
+const RESERVED_FILE_NAME_CHARACTERS = '<>:"/\\|?*[]';
 const FIRST_PRINTABLE_CHAR_CODE = 32;
 const WINDOWS_RESERVED_NAMES = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
 
@@ -47,12 +48,14 @@ function isUnsafeFileNameCharacter(character: string): boolean {
   return character.charCodeAt(0) < FIRST_PRINTABLE_CHAR_CODE || RESERVED_FILE_NAME_CHARACTERS.includes(character);
 }
 
+// Leading dots are dropped because listings skip dot entries (.vault, .bin), which would hide the page.
 export function safeFileStem(title: string): string {
   const cleanedTitle = Array.from(title, (character) => (isUnsafeFileNameCharacter(character) ? ' ' : character))
     .join('')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/[. ]+$/, '');
+    .replace(/[. ]+$/, '')
+    .replace(/^[. ]+/, '');
   const isUsable = cleanedTitle.length > 0 && !WINDOWS_RESERVED_NAMES.test(cleanedTitle);
   return isUsable ? cleanedTitle : `Untitled ${cleanedTitle}`.trim();
 }
@@ -67,10 +70,16 @@ export function isPathInside(parentPath: string, candidatePath: string): boolean
   return normalizedCandidate === normalizedParent || normalizedCandidate.startsWith(`${normalizedParent}/`);
 }
 
+// Exact comparison: on case-sensitive disks "Notes/" and "notes/" are different folders.
 export function isWithinFolder(relativePath: string, folderRelativePath: string): boolean {
-  return relativePath.toLowerCase().startsWith(`${folderRelativePath.toLowerCase()}/`);
+  return relativePath.startsWith(`${folderRelativePath}/`);
 }
 
 export function replaceFolderPrefix(relativePath: string, fromFolder: string, toFolder: string): string {
   return `${toFolder}${relativePath.slice(fromFolder.length)}`;
+}
+
+// Paths from dialogs and from the vault listing can differ only in separators on Windows.
+export function isSamePath(firstPath: string, secondPath: string): boolean {
+  return toPosixPath(firstPath) === toPosixPath(secondPath);
 }
