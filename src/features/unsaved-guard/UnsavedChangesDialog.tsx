@@ -1,23 +1,25 @@
 import { Button, Dialog, DialogActions } from '../../components';
-import { answerUnsavedPrompt, useIsUnsavedPromptOpen } from './unsavedGuard';
+import { answerUnsavedPrompt, useUnsavedPromptTitles } from './unsavedGuard';
 
-interface UnsavedChangesDialogProps {
-  documentTitle: string;
+function promptText(pageTitles: string[]): { title: string; description: string } {
+  if (pageTitles.length === 1) {
+    return { title: `Save changes to "${pageTitles[0] ?? ''}"?`, description: "Your changes will be lost if you don't save them." };
+  }
+  const quotedTitles = pageTitles.map((pageTitle) => `"${pageTitle}"`).join(', ');
+  return { title: `Save changes to ${pageTitles.length} pages?`, description: `${quotedTitles} have changes that will be lost if you don't save them.` };
 }
 
-export function UnsavedChangesDialog({ documentTitle }: UnsavedChangesDialogProps) {
-  const isOpen = useIsUnsavedPromptOpen();
+export function UnsavedChangesDialog() {
+  const pageTitles = useUnsavedPromptTitles();
+  const { title, description } = promptText(pageTitles ?? []);
   return (
-    <Dialog
-      isOpen={isOpen}
-      title={`Save changes to "${documentTitle}"?`}
-      description="Your changes will be lost if you don't save them."
-      onClose={() => answerUnsavedPrompt('cancel')}
-    >
+    <Dialog isOpen={pageTitles !== null} title={title} description={description} onClose={() => answerUnsavedPrompt('cancel')}>
       <DialogActions>
         <Button variant="quiet" onClick={() => answerUnsavedPrompt('cancel')}>Cancel</Button>
         <Button variant="danger" onClick={() => answerUnsavedPrompt('discard')}>Don't save</Button>
-        <Button variant="primary" onClick={() => answerUnsavedPrompt('save')} autoFocus>Save</Button>
+        <Button variant="primary" onClick={() => answerUnsavedPrompt('save')} autoFocus>
+          {pageTitles && pageTitles.length > 1 ? 'Save all' : 'Save'}
+        </Button>
       </DialogActions>
     </Dialog>
   );

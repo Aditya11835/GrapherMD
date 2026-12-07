@@ -18,6 +18,8 @@ export interface VaultState {
   vaults: VaultRegistryEntry[];
   activeVault: ActiveVault | null;
   pages: VaultPage[];
+  // Pages of every vault, for links between vaults; the active vault's entry mirrors `pages`.
+  pagesByVaultId: Readonly<Record<string, VaultPage[]>>;
 }
 
 export interface NewVaultInput {

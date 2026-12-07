@@ -3,16 +3,6 @@ import type { SlashCommandContext, SlashCommandItem } from './types';
 
 const removeTrigger = (editor: Editor, range: Range) => editor.chain().focus().deleteRange(range);
 
-// The sub-page is created on disk first; the link goes where the "/" was once its path is known.
-async function insertSubPageLink(editor: Editor, range: Range, context: SlashCommandContext): Promise<void> {
-  removeTrigger(editor, range).run();
-  const insertPosition = range.from;
-  const subPageLink = await context.createSubPage();
-  if (!subPageLink || editor.isDestroyed) return;
-  const safePosition = Math.min(insertPosition, editor.state.doc.content.size);
-  editor.chain().focus().insertContentAt(safePosition, [{ type: 'pageLink', attrs: subPageLink }, { type: 'text', text: ' ' }]).run();
-}
-
 export const SLASH_COMMANDS: SlashCommandItem[] = [
   {
     id: 'text', title: 'Text', description: 'Plain paragraph', glyph: 'Aa', keywords: ['paragraph', 'plain', 'p'],
@@ -55,13 +45,19 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     run: (editor, range) => removeTrigger(editor, range).setHorizontalRule().run(),
   },
   {
-    id: 'link-to-page', title: 'Link to page', description: 'Link an existing page', glyph: '[[', keywords: ['link', 'page', 'wiki', 'reference'],
-    run: (editor, range) => removeTrigger(editor, range).insertContent('[[').run(),
+    id: 'link', title: 'Link', description: 'Link a page or a web address', glyph: '\u2197', keywords: ['link', 'url', 'web', 'page', 'reference'],
+    run: (editor, range, context) => {
+      removeTrigger(editor, range).run();
+      context.openLinkPicker(editor);
+    },
   },
   {
     id: 'page', title: 'Page', description: 'New sub-page inside this page', glyph: '+', keywords: ['subpage', 'sub-page', 'new', 'child'],
     isAvailable: (context) => context.canCreateSubPage(),
-    run: (editor, range, context) => void insertSubPageLink(editor, range, context),
+    run: (editor, range, context) => {
+      removeTrigger(editor, range).run();
+      context.insertSubPage(editor);
+    },
   },
 ];
 

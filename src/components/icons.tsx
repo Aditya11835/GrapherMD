@@ -108,3 +108,11 @@ export const ExpandIcon = (props: IconProps) => (
 export const ShrinkIcon = (props: IconProps) => (
   <Icon {...props}><path d="M6 2.75V6H2.75M13.25 6H10V2.75M10 13.25V10h3.25M2.75 10H6v3.25" /></Icon>
 );
+
+export const ExternalLinkIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M9.5 3.5h3v3M12.5 3.5 7.5 8.5M11 9.5v3H3.5V5h3" /></Icon>
+);
+
+export const UnlinkIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M6.5 9.5 5 11a2.1 2.1 0 0 1-3-3l1.5-1.5M9.5 6.5 11 5a2.1 2.1 0 0 1 3 3l-1.5 1.5M3 3l10 10" /></Icon>
+);

@@ -1,15 +1,32 @@
+.app-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* A faint theme-tinted edge outlines the window; maximized and full-screen windows do not need one. */
+:root[data-window-frame='normal'] .app-frame::after {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  border: 1px solid var(--window-edge);
+  content: '';
+  pointer-events: none;
+}
+
 .app-shell {
   display: grid;
+  flex: 1;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  height: 100%;
+  min-height: 0;
   transition: grid-template-columns var(--duration-settle) var(--ease-out);
 }
 
-.app-shell[data-sidebar='collapsed'] {
+[data-sidebar='collapsed'] .app-shell {
   grid-template-columns: 0 minmax(0, 1fr);
 }
 
-.app-shell[data-sidebar='collapsed'] .sidebar {
+[data-sidebar='collapsed'] .sidebar {
   border-right-color: transparent;
   opacity: 0;
   transform: translateX(-16px);
@@ -24,17 +41,17 @@
 
 .workspace__body {
   flex: 1;
+  position: relative;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .workspace__empty {
   display: grid;
   justify-items: start;
   gap: var(--space-3);
-  width: min(var(--reading-measure), 100%);
-  margin: 18vh auto 0;
-  padding: 0 var(--space-6);
+  margin: 18vh 0 0;
+  padding: 0 var(--page-gutter);
   color: var(--text-muted);
   font-family: var(--font-reading);
   font-size: 15px;

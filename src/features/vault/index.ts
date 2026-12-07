@@ -3,7 +3,6 @@ export { WelcomeScreen } from './WelcomeScreen';
 export {
   chooseVaultsLocation,
   initializeVaults,
-  listVaultPages,
   openFallbackVault,
   refreshPages,
   refreshVaultList,
@@ -11,7 +10,9 @@ export {
   useVaultListRefreshOnFocus,
 } from './vaultSession';
 export { createVault, renameVault } from './vaultLifecycle';
-export { createPage, renamePage } from './pageService';
+export { createPage, createPageAtPath, renamePage } from './pageService';
+export { findVaultOfPath, listVaultPages, locatePage, refreshAllVaultPages, storeVaultPages, type LocatedPage } from './vaultPages';
+export { emitPathsMoved, emitVaultContentChanged, onPathsMoved, onVaultContentChanged, type PathMove, type PathsMovedEvent } from './vaultEvents';
 export { uniqueFolderPath, uniquePageStem } from './uniquePaths';
 export { readPageTitles, updatePageTitles } from './pageTitlesFile';
 export {
@@ -20,6 +21,7 @@ export {
   requireVaultsRootPath,
   updateAppConfig,
   useActiveVault,
+  usePagesByVaultId,
   useRegisteredVaults,
   useVaultPages,
   useVaultsRootPath,

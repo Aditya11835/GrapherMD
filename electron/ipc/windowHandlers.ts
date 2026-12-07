@@ -8,7 +8,16 @@ import {
   type IpcMainEvent,
   type MenuItemConstructorOptions,
 } from 'electron';
+import type { TitleBarColors, WindowFrameState } from '../../src/adapters/PlatformShell';
 import { IpcChannel } from './channels';
+
+const CSS_HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+function isTitleBarColors(value: unknown): value is TitleBarColors {
+  if (typeof value !== 'object' || value === null) return false;
+  const { background, symbols } = value as Record<string, unknown>;
+  return typeof background === 'string' && typeof symbols === 'string' && CSS_HEX_COLOR.test(background) && CSS_HEX_COLOR.test(symbols);
+}
 
 interface WindowCloseState {
   hasUnsavedChanges: boolean;
@@ -50,10 +59,22 @@ function buildContextMenuTemplate(params: ContextMenuParams): MenuItemConstructo
 }
 
 function attachContextMenu(window: BrowserWindow): void {
+  let openMenu: Menu | null = null;
   window.webContents.on('context-menu', (_event, params) => {
+    // Some window managers (WSLg among them) leave a native menu open when the user right-clicks
+    // elsewhere, so the previous menu is closed before a new one opens.
+    openMenu?.closePopup(window);
+    openMenu = null;
     const hasSelection = params.selectionText.trim().length > 0;
     if (!params.isEditable && !hasSelection) return;
-    Menu.buildFromTemplate(buildContextMenuTemplate(params)).popup({ window });
+    const menu = Menu.buildFromTemplate(buildContextMenuTemplate(params));
+    openMenu = menu;
+    menu.popup({
+      window,
+      callback: () => {
+        if (openMenu === menu) openMenu = null;
+      },
+    });
   });
 }
 
@@ -85,8 +106,23 @@ function attachKeyboardShortcuts(window: BrowserWindow): void {
       window.webContents.toggleDevTools();
     }
   });
+}
+
+function frameStateOf(window: BrowserWindow): WindowFrameState {
+  if (window.isFullScreen()) return 'fullscreen';
+  return window.isMaximized() ? 'maximized' : 'normal';
+}
+
+// The renderer draws a thin window edge only when the window is neither maximized nor full screen.
+function attachFrameStateEvents(window: BrowserWindow): void {
+  const sendFrameState = () => window.webContents.send(IpcChannel.windowFrameStateChanged, frameStateOf(window));
   window.on('enter-full-screen', () => window.webContents.send(IpcChannel.fullScreenChanged, true));
   window.on('leave-full-screen', () => window.webContents.send(IpcChannel.fullScreenChanged, false));
+  window.on('maximize', sendFrameState);
+  window.on('unmaximize', sendFrameState);
+  window.on('restore', sendFrameState);
+  window.on('enter-full-screen', sendFrameState);
+  window.on('leave-full-screen', sendFrameState);
 }
 
 function attachNavigationGuard(window: BrowserWindow, appUrl: string): void {
@@ -95,7 +131,7 @@ function attachNavigationGuard(window: BrowserWindow, appUrl: string): void {
     event.preventDefault();
   });
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
+    if (/^(?:https?|mailto):/i.test(url)) void shell.openExternal(url);
     return { action: 'deny' };
   });
 }
@@ -104,6 +140,7 @@ export function attachWindowBehavior(window: BrowserWindow, appUrl: string): voi
   attachContextMenu(window);
   attachCloseGuard(window);
   attachKeyboardShortcuts(window);
+  attachFrameStateEvents(window);
   attachNavigationGuard(window, appUrl);
 }
 
@@ -113,6 +150,15 @@ export function registerWindowHandlers(): void {
     if (!window) return false;
     window.setFullScreen(!window.isFullScreen());
     return window.isFullScreen();
+  });
+  ipcMain.handle(IpcChannel.getWindowFrameState, (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return window ? frameStateOf(window) : 'normal';
+  });
+  ipcMain.on(IpcChannel.setTitleBarColors, (event, colors: unknown) => {
+    const window = windowFromEvent(event);
+    if (!window || !isTitleBarColors(colors) || process.platform === 'darwin') return;
+    window.setTitleBarOverlay({ color: colors.background, symbolColor: colors.symbols });
   });
   ipcMain.on(IpcChannel.setDirtyState, (event, hasUnsavedChanges: unknown) => {
     const window = windowFromEvent(event);

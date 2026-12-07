@@ -56,7 +56,7 @@ export function AddVaultForm({ onDone, onCancel }: FormCallbacks) {
       <div className="vault-form__folder">
         <Button onClick={chooseImportFolder}>
           <FolderIcon />
-          {importSourcePath ? 'Change folder' : 'Import a folder'}
+          {importSourcePath ? 'Change Folder' : 'Import Folder'}
         </Button>
         {importSourcePath ? (
           <>
@@ -64,7 +64,7 @@ export function AddVaultForm({ onDone, onCancel }: FormCallbacks) {
             <Button variant="quiet" onClick={() => setImportSourcePath(null)}>Clear</Button>
           </>
         ) : (
-          <span className="vault-form__path">Optional. Copies an existing folder in; the original is untouched.</span>
+          <span className="vault-form__hint">Optional. Copies an existing folder in; the original is untouched.</span>
         )}
       </div>
       {errorMessage && <p className="vault-form__error" role="alert">{errorMessage}</p>}

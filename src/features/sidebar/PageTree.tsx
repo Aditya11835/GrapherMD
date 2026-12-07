@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { ancestorNodeIds, buildPageTree, flattenVisibleTree, pageNodeIdOf } from '../../core/pageTree';
-import { isWithinFolder } from '../../core/paths';
-import { movePageNodeToBin } from '../bin';
+import { isSamePath } from '../../core/paths';
+import { movePageNodeToBin, tabIdsInPageNode } from '../bin';
 import { useActiveFilePath } from '../document';
 import { notify, notifyError } from '../notifications';
-import { runGuarded } from '../unsaved-guard';
+import { confirmCloseTabs } from '../unsaved-guard';
 import { renamePage, useActiveVault, useVaultPages } from '../vault';
 import {
   expandNodes,
@@ -17,18 +17,14 @@ import {
 import { PageTreeRow } from './PageTreeRow';
 import type { CreatePageHandler, PageNode, SidebarProps } from './types';
 
-function containsPage(node: PageNode, relativePath: string | null): boolean {
-  if (!relativePath) return false;
-  return node.page?.relativePath === relativePath || isWithinFolder(relativePath, node.folderRelativePath);
-}
-
 interface PageTreeProps {
   onOpenPage: SidebarProps['onOpenPage'];
   onCreatePage: CreatePageHandler;
 }
 
 export function PageTree({ onOpenPage, onCreatePage }: PageTreeProps) {
-  const activeVaultId = useActiveVault()?.id ?? null;
+  const activeVault = useActiveVault();
+  const activeVaultId = activeVault?.id ?? null;
   const pages = useVaultPages();
   const activeFilePath = useActiveFilePath();
   const expandedIds = useExpandedIds();
@@ -39,7 +35,7 @@ export function PageTree({ onOpenPage, onCreatePage }: PageTreeProps) {
   const tree = useMemo(() => buildPageTree(pages), [pages]);
   const visibleRows = useMemo(() => flattenVisibleTree(tree, expandedIds), [tree, expandedIds]);
   const activeRelativePath = useMemo(
-    () => pages.find((page) => page.path === activeFilePath)?.relativePath ?? null,
+    () => (activeFilePath ? (pages.find((page) => isSamePath(page.path, activeFilePath))?.relativePath ?? null) : null),
     [pages, activeFilePath],
   );
 
@@ -69,19 +65,17 @@ export function PageTree({ onOpenPage, onCreatePage }: PageTreeProps) {
     setRenamingNode(pageNodeIdOf(createdPage.relativePath));
   }, [onCreatePage]);
 
+  const vaultRootPath = activeVault?.rootPath ?? null;
   const moveToBin = useCallback(async (node: PageNode) => {
-    const moveNode = async () => {
-      try {
-        await movePageNodeToBin(node);
-        notify(`Moved "${node.title}" to the Bin.`);
-      } catch (error) {
-        notifyError(error, `Could not move "${node.title}" to the Bin.`);
-      }
-    };
-    // Binning the open page (or a parent of it) closes it, so unsaved edits are offered a save first.
-    if (containsPage(node, activeRelativePath)) await runGuarded(moveNode);
-    else await moveNode();
-  }, [activeRelativePath]);
+    // Binning closes the node's open tabs, so their unsaved edits are offered a save first.
+    if (!vaultRootPath || !(await confirmCloseTabs(tabIdsInPageNode(vaultRootPath, node)))) return;
+    try {
+      await movePageNodeToBin(node);
+      notify(`Moved "${node.title}" to the Bin.`);
+    } catch (error) {
+      notifyError(error, `Could not move "${node.title}" to the Bin.`);
+    }
+  }, [vaultRootPath]);
 
   return (
     <ul className="page-list">
@@ -91,7 +85,7 @@ export function PageTree({ onOpenPage, onCreatePage }: PageTreeProps) {
           node={node}
           depth={depth}
           isExpanded={isExpanded}
-          isActive={node.page !== null && node.page.path === activeFilePath}
+          isActive={node.page !== null && node.page.relativePath === activeRelativePath}
           isRenaming={node.id === renamingNodeId}
           onOpen={openNode}
           onToggle={toggleNode}

@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { platformShell } from '../../adapters';
 import { createEmptyAppConfig, type AppConfig, type VaultRegistryEntry } from '../../core/appConfig';
 import { createStore } from '../../core/createStore';
-import { documentStore } from '../document';
+import { activeTab } from '../document';
+import { isSamePath } from '../../core/paths';
 import type { ActiveVault, VaultLoadStatus, VaultPage, VaultState } from './types';
 
 export const vaultStore = createStore<VaultState>({
@@ -11,6 +12,7 @@ export const vaultStore = createStore<VaultState>({
   vaults: [],
   activeVault: null,
   pages: [],
+  pagesByVaultId: {},
 });
 
 export function requireActiveVault(): ActiveVault {
@@ -35,6 +37,7 @@ const selectStatus = () => vaultStore.getState().status;
 const selectActiveVault = () => vaultStore.getState().activeVault;
 const selectPages = () => vaultStore.getState().pages;
 const selectVaults = () => vaultStore.getState().vaults;
+const selectPagesByVaultId = () => vaultStore.getState().pagesByVaultId;
 const selectVaultsRootPath = () => vaultStore.getState().appConfig.vaultsRootPath;
 
 export function useVaultStatus(): VaultLoadStatus {
@@ -53,11 +56,16 @@ export function useRegisteredVaults(): VaultRegistryEntry[] {
   return useSyncExternalStore(vaultStore.subscribe, selectVaults);
 }
 
+export function usePagesByVaultId(): Readonly<Record<string, VaultPage[]>> {
+  return useSyncExternalStore(vaultStore.subscribe, selectPagesByVaultId);
+}
+
 export function useVaultsRootPath(): string | null {
   return useSyncExternalStore(vaultStore.subscribe, selectVaultsRootPath);
 }
 
 export function activePageRelativePath(): string | null {
-  const { activeFilePath } = documentStore.getState();
-  return vaultStore.getState().pages.find((page) => page.path === activeFilePath)?.relativePath ?? null;
+  const openFilePath = activeTab()?.filePath;
+  if (!openFilePath) return null;
+  return vaultStore.getState().pages.find((page) => isSamePath(page.path, openFilePath))?.relativePath ?? null;
 }

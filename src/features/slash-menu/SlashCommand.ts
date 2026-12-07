@@ -31,7 +31,7 @@ export const SlashCommand = Extension.create<{ context: SlashCommandContext }>({
   name: 'slashCommand',
 
   addOptions() {
-    return { context: { canCreateSubPage: () => false, createSubPage: async () => null } };
+    return { context: { canCreateSubPage: () => false, insertSubPage: () => undefined, openLinkPicker: () => undefined } };
   },
 
   addProseMirrorPlugins() {

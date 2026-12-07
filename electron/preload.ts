@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import type { WindowFrameState } from '../src/adapters/PlatformShell';
 import type { DesktopApi } from '../src/adapters/electron/desktopApiContract';
 import { IpcChannel } from './ipc/channels';
 
@@ -31,6 +32,9 @@ const desktopApi: DesktopApi = {
     platform: process.platform,
     toggleFullScreen: () => ipcRenderer.invoke(IpcChannel.toggleFullScreen),
     onFullScreenChange: (listener) => subscribe<boolean>(IpcChannel.fullScreenChanged, listener),
+    getWindowFrameState: () => ipcRenderer.invoke(IpcChannel.getWindowFrameState),
+    onWindowFrameStateChange: (listener) => subscribe<WindowFrameState>(IpcChannel.windowFrameStateChanged, listener),
+    setTitleBarColors: (colors) => ipcRenderer.send(IpcChannel.setTitleBarColors, colors),
     setDirtyState: (hasUnsavedChanges) => ipcRenderer.send(IpcChannel.setDirtyState, hasUnsavedChanges),
     onCloseRequested: (listener) => subscribe<void>(IpcChannel.closeRequested, listener),
     confirmClose: () => ipcRenderer.send(IpcChannel.confirmClose),

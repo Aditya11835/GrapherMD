@@ -1,11 +1,6 @@
+export { editorHost } from './editorHost';
 export { openExternalFile, refreshWorkspace, saveDocument, saveDocumentAs } from './fileActions';
-export {
-  canCreateSubPage,
-  createAndOpenPage,
-  createSubPageLink,
-  openPageLink,
-  openVaultPage,
-  requestVaultSwitch,
-} from './pageActions';
+export { createAndOpenPage, openFileInTab, openVaultPage, requestVaultSwitch } from './pageActions';
+export { useTabSession } from './tabSession';
 export { useActiveDocumentInfo, type ActiveDocumentInfo } from './useActiveDocumentInfo';
 export { useWorkspaceShortcuts } from './useWorkspaceShortcuts';

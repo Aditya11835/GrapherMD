@@ -1,9 +1,8 @@
 import type { Editor, Range } from '@tiptap/core';
-import type { WikiLink } from '../../core/wikiLinks';
-
 export interface SlashCommandContext {
   canCreateSubPage: () => boolean;
-  createSubPage: () => Promise<WikiLink | null>;
+  insertSubPage: (editor: Editor) => void;
+  openLinkPicker: (editor: Editor) => void;
 }
 
 export interface SlashCommandItem {

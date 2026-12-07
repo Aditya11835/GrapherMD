@@ -1,38 +1,39 @@
 import { Button, PlusIcon } from './components';
-import { useActiveFilePath, useDocumentSessionId } from './features/document';
-import { PageEditor, type EditorHost } from './features/editor';
+import { useActiveTabId, useTabs } from './features/document';
+import { PageEditor } from './features/editor';
+import { LinkPicker } from './features/link-picker';
 import { NotificationRegion } from './features/notifications';
+import { useLinkMaintenance } from './features/page-links';
 import { LocationSetupScreen } from './features/settings';
 import { Sidebar, useIsSidebarCollapsed, useSidebarShortcut } from './features/sidebar';
 import { SlashMenu } from './features/slash-menu';
+import { TitleBar } from './features/title-bar';
 import { WorkspaceHeader } from './features/toolbar';
 import { UnsavedChangesDialog, useWindowCloseGuard } from './features/unsaved-guard';
 import { useActiveVault, useVaultListRefreshOnFocus, useVaultStatus, WelcomeScreen, type VaultPage } from './features/vault';
 import {
-  canCreateSubPage,
   createAndOpenPage,
-  createSubPageLink,
-  openPageLink,
+  editorHost,
   openVaultPage,
   requestVaultSwitch,
-  useActiveDocumentInfo,
+  useTabSession,
   useWorkspaceShortcuts,
 } from './features/workspace';
 
-const editorHost: EditorHost = { openPageLink, canCreateSubPage, createSubPage: createSubPageLink };
-
-const openPageFromSidebar = (page: VaultPage) => void openVaultPage(page);
+const openPageFromSidebar = (page: VaultPage) => openVaultPage(page);
 const switchVaultFromSidebar = (vaultId: string) => void requestVaultSwitch(vaultId);
 
-function WorkspaceContent() {
-  const vaultStatus = useVaultStatus();
-  const activeVault = useActiveVault();
-  const activeFilePath = useActiveFilePath();
-  const documentSessionId = useDocumentSessionId();
+// Every open tab keeps its editor mounted (hidden when inactive), so undo history and scroll survive tab switches.
+function TabEditors() {
+  const tabs = useTabs();
+  const activeTabId = useActiveTabId();
+  return tabs.map((tab) => (
+    <PageEditor key={`${tab.id}:${tab.sessionId}`} tabId={tab.id} filePath={tab.filePath} isActive={tab.id === activeTabId} host={editorHost} />
+  ));
+}
 
-  if (vaultStatus === 'loading') return null;
-  if (vaultStatus === 'needs-location') return <LocationSetupScreen />;
-  if (activeFilePath) return <PageEditor key={documentSessionId} filePath={activeFilePath} host={editorHost} />;
+function EmptyWorkspace() {
+  const activeVault = useActiveVault();
   if (!activeVault) return <WelcomeScreen />;
   return (
     <section className="workspace__empty">
@@ -45,10 +46,17 @@ function WorkspaceContent() {
   );
 }
 
-// Kept separate so document changes re-render only this prompt, not the whole shell.
-function UnsavedChangesPrompt() {
-  const documentInfo = useActiveDocumentInfo();
-  return <UnsavedChangesDialog documentTitle={documentInfo?.title ?? 'this page'} />;
+function WorkspaceContent() {
+  const vaultStatus = useVaultStatus();
+  const activeTabId = useActiveTabId();
+  if (vaultStatus === 'loading') return null;
+  if (vaultStatus === 'needs-location') return <LocationSetupScreen />;
+  return (
+    <>
+      <TabEditors />
+      {!activeTabId && <EmptyWorkspace />}
+    </>
+  );
 }
 
 export function App() {
@@ -57,18 +65,24 @@ export function App() {
   useVaultListRefreshOnFocus();
   useWorkspaceShortcuts();
   useWindowCloseGuard();
+  useTabSession();
+  useLinkMaintenance();
 
   return (
-    <div className="app-shell" data-sidebar={isSidebarCollapsed ? 'collapsed' : 'expanded'}>
-      <Sidebar onOpenPage={openPageFromSidebar} onCreatePage={createAndOpenPage} onSwitchVault={switchVaultFromSidebar} />
-      <main className="workspace">
-        <WorkspaceHeader />
-        <div className="workspace__body">
-          <WorkspaceContent />
-        </div>
-      </main>
+    <div className="app-frame" data-sidebar={isSidebarCollapsed ? 'collapsed' : 'expanded'}>
+      <TitleBar />
+      <div className="app-shell">
+        <Sidebar onOpenPage={openPageFromSidebar} onCreatePage={createAndOpenPage} onSwitchVault={switchVaultFromSidebar} />
+        <main className="workspace">
+          <WorkspaceHeader />
+          <div className="workspace__body">
+            <WorkspaceContent />
+          </div>
+        </main>
+      </div>
       <SlashMenu />
-      <UnsavedChangesPrompt />
+      <LinkPicker />
+      <UnsavedChangesDialog />
       <NotificationRegion />
     </div>
   );

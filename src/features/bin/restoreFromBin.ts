@@ -4,6 +4,8 @@ import { movePageNodeTitles, withPageTitle } from '../../core/pageTitles';
 import { getBaseName, getDirName, hasMarkdownExtension, joinPath, safeFileStem, stripMarkdownExtension } from '../../core/paths';
 import { notify } from '../notifications';
 import {
+  emitPathsMoved,
+  emitVaultContentChanged,
   listVaultPages,
   openFallbackVault,
   refreshPages,
@@ -77,6 +79,14 @@ async function restorePageItem(vaultsRootPath: string, item: PageBinItem): Promi
   }
   await fileSystem.removePath(itemDirectory);
   await restoreTitles(vault.rootPath, item, fromStemPath, toStemPath);
+  // Links written before the page was binned still point at its old name; they follow the new one.
+  if (toStemPath !== fromStemPath) {
+    const moves = [
+      { fromPath: joinPath(vault.rootPath, `${fromStemPath}.md`), toPath: joinPath(vault.rootPath, `${toStemPath}.md`) },
+      { fromPath: joinPath(vault.rootPath, fromStemPath), toPath: joinPath(vault.rootPath, toStemPath) },
+    ];
+    await emitPathsMoved({ moves });
+  }
 }
 
 async function restoreItem(vaultsRootPath: string, item: BinItem): Promise<void> {
@@ -108,5 +118,6 @@ export async function restoreBinItems(itemIds: ReadonlySet<string>): Promise<voi
   await saveBinItems(vaultsRootPath, binStore.getState().items.filter((item) => !restoredIds.has(item.id)));
   if (vaultStore.getState().activeVault) await refreshPages();
   else await openFallbackVault();
+  await emitVaultContentChanged();
   if (failureMessages.length > 0) notify(failureMessages.join(' '), 'error');
 }

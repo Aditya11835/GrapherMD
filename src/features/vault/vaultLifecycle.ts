@@ -3,6 +3,7 @@ import { getBaseName, isPathInside, safeFileStem } from '../../core/paths';
 import { createVaultConfig } from '../../core/vaultMetadata';
 import type { NewVaultInput } from './types';
 import { uniqueFolderPath } from './uniquePaths';
+import { emitPathsMoved } from './vaultEvents';
 import { initializeVaultMetadata, readVaultConfig, writeVaultConfig } from './vaultMetadataFiles';
 import { refreshVaultList, switchVault } from './vaultSession';
 import { requireVaultsRootPath, vaultStore } from './vaultStore';
@@ -52,4 +53,6 @@ export async function renameVault(vaultId: string, name: string): Promise<void> 
   const createdAt = existingConfig ? new Date(existingConfig.createdAt) : new Date();
   await writeVaultConfig(nextRootPath, createVaultConfig(vaultId, name, createdAt));
   await refreshVaultList(false);
+  // Links from other vaults reach this one through its folder name, so they follow the rename.
+  if (nextRootPath !== vaultEntry.rootPath) await emitPathsMoved({ moves: [{ fromPath: vaultEntry.rootPath, toPath: nextRootPath }] });
 }

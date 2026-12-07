@@ -6,7 +6,7 @@
   --text-ui: 13px;
   --text-ui-small: 12px;
   --text-reading: 17px;
-  --reading-measure: 68ch;
+  --page-gutter: clamp(24px, 6vw, 88px);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -22,6 +22,7 @@
 
   --sidebar-width: 260px;
   --header-height: 44px;
+  --titlebar-height: 38px;
 
   --duration-quick: 140ms;
   --duration-settle: 180ms;
@@ -39,6 +40,8 @@
   --text-muted: #8a928d;
   --ink: #93abda;
   --danger: #d99088;
+  --link: #79a8f2;
+  --window-edge: #3d4a5c;
 
   --row-hover: rgb(211 216 211 / 0.06);
   --row-active: rgb(147 171 218 / 0.14);
@@ -58,6 +61,8 @@
   --text-muted: #68706b;
   --ink: #3a5794;
   --danger: #a9443b;
+  --link: #1f5fc4;
+  --window-edge: #b9c4d6;
 
   --row-hover: rgb(38 42 40 / 0.05);
   --row-active: rgb(58 87 148 / 0.11);

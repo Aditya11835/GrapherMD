@@ -1,0 +1,156 @@
+.title-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  height: var(--titlebar-height);
+  /* Keeps tabs clear of the native window buttons drawn over the title bar. */
+  padding-left: env(titlebar-area-x, 0px);
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface);
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+:root[data-platform='darwin'] .title-bar {
+  padding-left: 80px;
+}
+
+:root[data-platform='darwin'][data-window-frame='fullscreen'] .title-bar {
+  padding-left: 0;
+}
+
+/* Sits above the sidebar, so the tabs start where the page begins. */
+.title-bar__lead {
+  flex-shrink: 0;
+  width: calc(var(--sidebar-width) - env(titlebar-area-x, 0px));
+  border-right: 1px solid var(--hairline);
+  transition: width var(--duration-settle) var(--ease-out);
+}
+
+:root[data-platform='darwin'] .title-bar__lead {
+  width: calc(var(--sidebar-width) - 80px);
+}
+
+[data-sidebar='collapsed'] .title-bar__lead {
+  width: 0;
+  border-right-color: transparent;
+}
+
+.title-bar__spacer {
+  flex: 1;
+  min-width: var(--space-6);
+}
+
+.tab-strip {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.title-tab {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 220px;
+  padding: 0 4px 0 var(--space-3);
+  border-right: 1px solid var(--hairline);
+  color: var(--text-muted);
+  font-size: var(--text-ui);
+  cursor: default;
+  -webkit-app-region: no-drag;
+}
+
+.title-tab:hover {
+  background: var(--row-hover);
+}
+
+.title-tab[aria-selected='true'] {
+  margin-bottom: -1px;
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.title-tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.title-tab__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title-tab__hint {
+  flex-shrink: 0;
+  max-width: 90px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title-tab__close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.title-tab__close > * {
+  grid-area: 1 / 1;
+}
+
+.title-tab__close svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+}
+
+.title-tab:is(:hover, [aria-selected='true']) .title-tab__close svg,
+.title-tab__close:focus-visible svg {
+  opacity: 1;
+}
+
+.title-tab__close:hover {
+  background: var(--row-hover);
+}
+
+/* An unsaved tab shows a dot where the close button is, until the tab is hovered. */
+.title-tab__unsaved-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0;
+}
+
+.title-tab[data-unsaved='true'] .title-tab__unsaved-dot {
+  opacity: 0.75;
+}
+
+.title-tab[data-unsaved='true'] .title-tab__close svg {
+  opacity: 0;
+}
+
+.title-tab[data-unsaved='true']:hover .title-tab__unsaved-dot {
+  opacity: 0;
+}
+
+.title-tab[data-unsaved='true']:hover .title-tab__close svg {
+  opacity: 1;
+}

@@ -1,56 +1,42 @@
 import { fileSystem } from '../../adapters';
-import { isPathInside, isSamePath } from '../../core/paths';
-import { documentStore, moveActiveFilePath, reopenActiveDocument, setActiveFilePath } from '../document';
-import { saveActiveDocument, saveActiveDocumentAs } from '../editor';
+import { closeTabs, findTab, reloadTab, tabsStore, type DocumentTab } from '../document';
+import { saveActiveTab, saveActiveTabAs } from '../editor';
 import { notify } from '../notifications';
-import { runGuarded } from '../unsaved-guard';
-import { refreshPages, refreshVaultList, switchVault, vaultStore } from '../vault';
-
-function findPageInActiveVault(filePath: string) {
-  return vaultStore.getState().pages.find((page) => isSamePath(page.path, filePath));
-}
-
-// A file inside one of the vaults opens as that vault's page; anything else opens on its own.
-async function openFileAtPath(filePath: string): Promise<void> {
-  const owningVault = vaultStore.getState().vaults.find((vault) => isPathInside(vault.rootPath, filePath));
-  if (owningVault && owningVault.id !== vaultStore.getState().activeVault?.id) await switchVault(owningVault.id);
-  setActiveFilePath(findPageInActiveVault(filePath)?.path ?? filePath);
-}
+import { findVaultOfPath, locatePage, refreshAllVaultPages, refreshVaultList } from '../vault';
+import { openFileInTab } from './pageActions';
 
 export async function openExternalFile(): Promise<void> {
   const pickedPath = await fileSystem.showOpenMarkdownDialog();
-  if (!pickedPath) return;
-  await runGuarded(() => openFileAtPath(pickedPath));
+  if (pickedPath) openFileInTab(pickedPath);
 }
 
+// A file saved into a vault folder by another name becomes one of its pages, so the listing is refreshed.
 export async function saveDocument(): Promise<void> {
-  if (!(await saveActiveDocument())) return;
-  const { activeFilePath } = documentStore.getState();
-  if (vaultStore.getState().activeVault && activeFilePath && !findPageInActiveVault(activeFilePath)) await refreshPages();
+  if (!(await saveActiveTab())) return;
+  const { activeTabId } = tabsStore.getState();
+  const savedTab = activeTabId ? findTab(activeTabId) : undefined;
+  if (savedTab && findVaultOfPath(savedTab.filePath) && !locatePage(savedTab.filePath)) await refreshAllVaultPages();
 }
 
 export async function saveDocumentAs(): Promise<void> {
-  const savedPath = await saveActiveDocumentAs();
-  if (!savedPath || !vaultStore.getState().activeVault) return;
-  await refreshPages();
-  const savedPage = findPageInActiveVault(savedPath);
-  if (savedPage) moveActiveFilePath(savedPage.path);
+  const savedPath = await saveActiveTabAs();
+  if (savedPath) await refreshAllVaultPages();
 }
 
-async function reloadFromDisk(): Promise<void> {
-  await refreshVaultList();
-  if (vaultStore.getState().activeVault) await refreshPages();
-  const { activeFilePath } = documentStore.getState();
-  if (!activeFilePath) return;
-  if (await fileSystem.pathExists(activeFilePath)) {
-    reopenActiveDocument();
-    return;
-  }
-  setActiveFilePath(null);
-  notify('The open page no longer exists on disk, so it was closed.');
+async function partitionByExistence(tabs: DocumentTab[]): Promise<{ existing: DocumentTab[]; missing: DocumentTab[] }> {
+  const existsFlags = await Promise.all(tabs.map((tab) => fileSystem.pathExists(tab.filePath)));
+  return { existing: tabs.filter((_tab, index) => existsFlags[index]), missing: tabs.filter((_tab, index) => !existsFlags[index]) };
 }
 
-// Reloads the vault tree and the open file from disk.
+// Reloads vaults and every tab without unsaved changes from disk. Tabs with unsaved changes keep their
+// edits; a clean tab whose file is gone is closed.
 export async function refreshWorkspace(): Promise<void> {
-  await runGuarded(reloadFromDisk);
+  await refreshVaultList();
+  const cleanTabs = tabsStore.getState().tabs.filter((tab) => !tab.hasUnsavedChanges);
+  const { existing, missing } = await partitionByExistence(cleanTabs);
+  for (const tab of existing) reloadTab(tab.id);
+  if (missing.length === 0) return;
+  closeTabs(new Set(missing.map((tab) => tab.id)));
+  const closedNames = missing.map((tab) => `"${tab.title}"`).join(', ');
+  notify(`${closedNames} no longer ${missing.length === 1 ? 'exists' : 'exist'} on disk, so ${missing.length === 1 ? 'its tab was' : 'their tabs were'} closed.`);
 }

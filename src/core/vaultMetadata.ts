@@ -12,15 +12,17 @@ export interface VaultConfig {
   createdAt: string;
 }
 
+// Outgoing links per page, so backlinks and link updates do not need to read every file again.
+// Targets are relative to the vaults location (so links between vaults survive a relocation);
+// targets outside it are kept as absolute paths. Entries are reused while modifiedAt matches.
 export interface PageLinkEntry {
-  title: string;
+  modifiedAt: number;
   outgoing: string[];
 }
 
 export interface LinksIndex {
-  version: 1;
+  version: 2;
   pages: Record<string, PageLinkEntry>;
-  backlinks: Record<string, string[]>;
 }
 
 export function vaultConfigPath(vaultRootPath: string): string {
@@ -47,26 +49,21 @@ export function parseVaultConfig(value: unknown): (Omit<VaultConfig, 'id'> & { i
 }
 
 export function createEmptyLinksIndex(): LinksIndex {
-  return { version: 1, pages: {}, backlinks: {} };
+  return { version: 2, pages: {} };
 }
 
 function parsePageLinkEntry(value: unknown): PageLinkEntry | null {
-  if (!isRecord(value) || typeof value.title !== 'string') return null;
-  return { title: value.title, outgoing: readStringArray(value.outgoing) };
+  if (!isRecord(value) || typeof value.modifiedAt !== 'number') return null;
+  return { modifiedAt: value.modifiedAt, outgoing: readStringArray(value.outgoing) };
 }
 
+// An index from an older version is dropped: it is rebuilt from the pages on the next scan.
 export function parseLinksIndex(value: unknown): LinksIndex {
-  if (!isRecord(value) || !isRecord(value.pages)) return createEmptyLinksIndex();
-
+  if (!isRecord(value) || value.version !== 2 || !isRecord(value.pages)) return createEmptyLinksIndex();
   const linksIndex = createEmptyLinksIndex();
   for (const [relativePath, rawEntry] of Object.entries(value.pages)) {
     const pageEntry = parsePageLinkEntry(rawEntry);
     if (pageEntry) linksIndex.pages[relativePath] = pageEntry;
-  }
-
-  const rawBacklinks = isRecord(value.backlinks) ? value.backlinks : {};
-  for (const [targetKey, sourcePaths] of Object.entries(rawBacklinks)) {
-    linksIndex.backlinks[targetKey] = readStringArray(sourcePaths);
   }
   return linksIndex;
 }

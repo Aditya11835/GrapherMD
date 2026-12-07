@@ -1,40 +1,56 @@
 import { fileSystem } from '../../adapters';
-import { joinMarkdownFile } from '../../core/markdownFile';
-import { documentStore, moveActiveFilePath, setHasUnsavedChanges } from '../document';
+import { findTab, moveTabToFile, reloadTab, setTabUnsaved, tabsStore } from '../document';
 import { notifyError } from '../notifications';
-import { activeEditorStore, markDocumentSaved } from './activeEditorStore';
+import { editorSessionFor, markSessionSaved } from './editorRegistry';
+import { fileTextFromEditor } from './pageMarkdown';
 
-async function writeEditorContent(filePath: string): Promise<boolean> {
-  const { editor, frontMatter } = activeEditorStore.getState();
-  if (!editor) return false;
+async function writeTab(tabId: string, filePath: string, title: string, isVaultPage: boolean): Promise<boolean> {
+  const session = editorSessionFor(tabId);
+  if (!session) return false;
   // The doc is captured before the async write, so typing during the write still counts as unsaved.
-  const docAtSave = editor.state.doc;
-  const fileText = joinMarkdownFile({ frontMatter, body: editor.getMarkdown() });
+  const docAtSave = session.editor.state.doc;
+  const fileText = fileTextFromEditor(session.editor.getMarkdown(), session.frontMatter, { isVaultPage, title });
   try {
     await fileSystem.writeTextFile(filePath, fileText);
   } catch (error) {
-    notifyError(error, 'Could not save this page.');
+    notifyError(error, `Could not save "${title}".`);
     return false;
   }
-  markDocumentSaved(docAtSave);
-  setHasUnsavedChanges(!editor.state.doc.eq(docAtSave));
+  markSessionSaved(tabId, docAtSave);
+  setTabUnsaved(tabId, !session.editor.state.doc.eq(docAtSave));
   return true;
 }
 
-// Returns false when nothing could be saved, so guarded actions stop instead of discarding edits.
-export async function saveActiveDocument(): Promise<boolean> {
-  const { activeFilePath } = documentStore.getState();
-  if (!activeFilePath) return false;
-  return writeEditorContent(activeFilePath);
+// Returns false when nothing was saved, so callers can stop instead of losing edits.
+export async function saveTab(tabId: string): Promise<boolean> {
+  const tab = findTab(tabId);
+  const session = editorSessionFor(tabId);
+  if (!tab || !session) return false;
+  return writeTab(tabId, tab.filePath, tab.title, session.isVaultPage);
 }
 
-// Writes to a new file and keeps editing that file, like Save As in other editors.
-export async function saveActiveDocumentAs(): Promise<string | null> {
-  const { activeFilePath } = documentStore.getState();
-  if (!activeFilePath || !activeEditorStore.getState().editor) return null;
-  const targetPath = await fileSystem.showSaveMarkdownDialog(activeFilePath);
-  if (!targetPath) return null;
-  if (!(await writeEditorContent(targetPath))) return null;
-  moveActiveFilePath(targetPath);
+export async function saveActiveTab(): Promise<boolean> {
+  const { activeTabId } = tabsStore.getState();
+  return activeTabId ? saveTab(activeTabId) : false;
+}
+
+export async function saveTabs(tabIds: Iterable<string>): Promise<boolean> {
+  for (const tabId of tabIds) {
+    if (!(await saveTab(tabId))) return false;
+  }
+  return true;
+}
+
+// Save As writes the page as it would be saved (title line included) and then edits the new file in the
+// same tab. The tab reloads because the new location decides whether the title model applies.
+export async function saveActiveTabAs(): Promise<string | null> {
+  const { activeTabId } = tabsStore.getState();
+  const tab = activeTabId ? findTab(activeTabId) : undefined;
+  const session = activeTabId ? editorSessionFor(activeTabId) : undefined;
+  if (!tab || !session) return null;
+  const targetPath = await fileSystem.showSaveMarkdownDialog(tab.filePath);
+  if (!targetPath || !(await writeTab(tab.id, targetPath, tab.title, session.isVaultPage))) return null;
+  moveTabToFile(tab.id, targetPath, tab.title);
+  reloadTab(tab.id);
   return targetPath;
 }

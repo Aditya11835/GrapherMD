@@ -1,54 +1,66 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { platformShell } from '../../adapters';
 import { createStore } from '../../core/createStore';
-import { documentStore, setHasUnsavedChanges } from '../document';
-import { saveActiveDocument } from '../editor';
+import { closeTabs, setTabUnsaved, tabsStore } from '../document';
+import { saveTabs } from '../editor';
 
 export type UnsavedChoice = 'save' | 'discard' | 'cancel';
 
-interface UnsavedGuardState {
-  resolvePrompt: ((choice: UnsavedChoice) => void) | null;
+interface UnsavedPrompt {
+  pageTitles: string[];
+  resolve: (choice: UnsavedChoice) => void;
 }
 
-const unsavedGuardStore = createStore<UnsavedGuardState>({ resolvePrompt: null });
+const unsavedGuardStore = createStore<{ prompt: UnsavedPrompt | null }>({ prompt: null });
 
-function askForChoice(): Promise<UnsavedChoice> {
-  // A second guarded action while the prompt is open replaces it; the first one is cancelled.
-  unsavedGuardStore.getState().resolvePrompt?.('cancel');
-  return new Promise((resolve) => unsavedGuardStore.setState({ resolvePrompt: resolve }));
+function askForChoice(pageTitles: string[]): Promise<UnsavedChoice> {
+  // A second request while the prompt is open replaces it; the first one is cancelled.
+  unsavedGuardStore.getState().prompt?.resolve('cancel');
+  return new Promise((resolve) => unsavedGuardStore.setState({ prompt: { pageTitles, resolve } }));
 }
 
 export function answerUnsavedPrompt(choice: UnsavedChoice): void {
-  const { resolvePrompt } = unsavedGuardStore.getState();
-  unsavedGuardStore.setState({ resolvePrompt: null });
-  resolvePrompt?.(choice);
+  const { prompt } = unsavedGuardStore.getState();
+  unsavedGuardStore.setState({ prompt: null });
+  prompt?.resolve(choice);
 }
 
-// Runs the action right away when nothing is unsaved. Otherwise asks first: Save writes the page and
-// continues (and stops if saving fails), Don't save drops the edits, Cancel does nothing.
-export async function runGuarded(action: () => void | Promise<void>): Promise<boolean> {
-  if (!documentStore.getState().hasUnsavedChanges) {
-    await action();
-    return true;
-  }
-  const choice = await askForChoice();
+// Asks only when one of the tabs has unsaved changes. Save writes them (and stops if that fails),
+// Don't save drops them, Cancel keeps everything open. Returns whether the tabs may close.
+export async function confirmCloseTabs(tabIds: Iterable<string>): Promise<boolean> {
+  const closingIds = new Set(tabIds);
+  const unsavedTabs = tabsStore.getState().tabs.filter((tab) => closingIds.has(tab.id) && tab.hasUnsavedChanges);
+  if (unsavedTabs.length === 0) return true;
+  const choice = await askForChoice(unsavedTabs.map((tab) => tab.title));
   if (choice === 'cancel') return false;
-  if (choice === 'save' && !(await saveActiveDocument())) return false;
-  if (choice === 'discard') setHasUnsavedChanges(false);
-  await action();
+  if (choice === 'save') return saveTabs(unsavedTabs.map((tab) => tab.id));
+  for (const tab of unsavedTabs) setTabUnsaved(tab.id, false);
   return true;
 }
 
-const selectIsPromptOpen = () => unsavedGuardStore.getState().resolvePrompt !== null;
-
-export function useIsUnsavedPromptOpen(): boolean {
-  return useSyncExternalStore(unsavedGuardStore.subscribe, selectIsPromptOpen);
+export async function requestCloseTabs(tabIds: Iterable<string>): Promise<boolean> {
+  const closingIds = new Set(tabIds);
+  if (!(await confirmCloseTabs(closingIds))) return false;
+  closeTabs(closingIds);
+  return true;
 }
 
-// The main process holds the window open only while there are unsaved changes and asks here first.
+export async function requestCloseTab(tabId: string): Promise<boolean> {
+  return requestCloseTabs([tabId]);
+}
+
+const selectPromptTitles = () => unsavedGuardStore.getState().prompt?.pageTitles ?? null;
+
+export function useUnsavedPromptTitles(): string[] | null {
+  return useSyncExternalStore(unsavedGuardStore.subscribe, selectPromptTitles);
+}
+
+async function closeWindowIfConfirmed(): Promise<void> {
+  const allTabIds = tabsStore.getState().tabs.map((tab) => tab.id);
+  if (await confirmCloseTabs(allTabIds)) platformShell.confirmClose();
+}
+
+// The main process holds the window open only while a tab has unsaved changes, and asks here first.
 export function useWindowCloseGuard(): void {
-  useEffect(
-    () => platformShell.onCloseRequested(() => void runGuarded(() => platformShell.confirmClose())),
-    [],
-  );
+  useEffect(() => platformShell.onCloseRequested(() => void closeWindowIfConfirmed()), []);
 }

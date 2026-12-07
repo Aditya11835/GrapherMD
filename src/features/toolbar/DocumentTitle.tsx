@@ -1,8 +1,8 @@
-import { useHasUnsavedChanges } from '../document';
+import { useActiveTabId, useTab } from '../document';
 import type { ActiveDocumentInfo } from '../workspace';
 
 export function DocumentTitle({ documentInfo }: { documentInfo: ActiveDocumentInfo | null }) {
-  const hasUnsavedChanges = useHasUnsavedChanges();
+  const hasUnsavedChanges = useTab(useActiveTabId() ?? '')?.hasUnsavedChanges ?? false;
   if (!documentInfo) return <div className="document-title" />;
 
   return (

@@ -2,9 +2,8 @@ import { ConfirmDialog } from '../../components';
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { BIN_RETENTION_DAYS } from '../../core/bin';
 import { notifyError } from '../notifications';
-import { runGuarded } from '../unsaved-guard';
-import { vaultStore } from '../vault';
-import { moveVaultToBin } from './moveToBin';
+import { confirmCloseTabs } from '../unsaved-guard';
+import { moveVaultToBin, tabIdsInVault } from './moveToBin';
 
 interface DeleteVaultDialogProps {
   vault: VaultRegistryEntry | null;
@@ -15,16 +14,13 @@ export function DeleteVaultDialog({ vault, onClose }: DeleteVaultDialogProps) {
   const moveToBin = async () => {
     if (!vault) return;
     onClose();
-    const moveVault = async () => {
-      try {
-        await moveVaultToBin(vault.id);
-      } catch (error) {
-        notifyError(error, `Could not move "${vault.name}" to the Bin.`);
-      }
-    };
-    // Binning the open vault closes its open page, so unsaved edits are offered a save first.
-    if (vaultStore.getState().activeVault?.id === vault.id) await runGuarded(moveVault);
-    else await moveVault();
+    // Binning the vault closes its open tabs, so their unsaved edits are offered a save first.
+    if (!(await confirmCloseTabs(tabIdsInVault(vault.rootPath)))) return;
+    try {
+      await moveVaultToBin(vault.id);
+    } catch (error) {
+      notifyError(error, `Could not move "${vault.name}" to the Bin.`);
+    }
   };
 
   return (

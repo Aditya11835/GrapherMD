@@ -1,5 +1,5 @@
 const MARKDOWN_EXTENSION = '.md';
-// Square brackets are legal on disk but would end a [[page link]] target early.
+// Square brackets are legal on disk but are Markdown link syntax, so titles with them would make fragile link text.
 const RESERVED_FILE_NAME_CHARACTERS = '<>:"/\\|?*[]';
 const FIRST_PRINTABLE_CHAR_CODE = 32;
 const WINDOWS_RESERVED_NAMES = /^(con|prn|aux|nul|com\d|lpt\d)$/i;

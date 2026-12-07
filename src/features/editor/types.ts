@@ -1,8 +1,38 @@
-import type { WikiLink } from '../../core/wikiLinks';
+import type { ReactNode } from 'react';
+
+export type LinkKind = 'web' | 'page' | 'subpage' | 'missing';
+
+export interface LinkDescription {
+  kind: LinkKind;
+  // Where the link goes, in words: a web address, or the page's vault and parents.
+  destination: string;
+}
+
+export type LinkTarget = { kind: 'web'; href: string } | { kind: 'page'; filePath: string; title: string };
+
+export interface LinkPickerRequest {
+  anchorRect: { top: number; bottom: number; left: number };
+  currentHref: string | null;
+  initialQuery: string;
+  sourceFilePath: string;
+}
+
+export type LinkPickerResult = LinkTarget | 'remove' | null;
+
+export interface EditorFileInfo {
+  // Vault pages keep their title as the first "# " line, with every other heading one level lower.
+  isVaultPage: boolean;
+  title: string;
+}
 
 // Cross-feature actions the editor needs; App provides them so the editor stays independent of vaults.
 export interface EditorHost {
-  openPageLink: (target: string) => void;
-  canCreateSubPage: () => boolean;
-  createSubPage: () => Promise<WikiLink | null>;
+  describeFile: (filePath: string) => EditorFileInfo;
+  renamePage: (filePath: string, title: string) => Promise<void>;
+  describeLink: (href: string, sourceFilePath: string) => LinkDescription;
+  openLink: (href: string, sourceFilePath: string, label: string) => void;
+  pickLinkTarget: (request: LinkPickerRequest) => Promise<LinkPickerResult>;
+  createSubPage: (parentFilePath: string) => Promise<{ filePath: string; title: string } | null>;
+  subscribeToLinkTargets: (listener: () => void) => () => void;
+  renderPageFooter: (tabId: string) => ReactNode;
 }

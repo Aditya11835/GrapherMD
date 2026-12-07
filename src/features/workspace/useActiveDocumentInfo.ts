@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { getDirName, pageTitleFromPath } from '../../core/paths';
 import { useActiveFilePath } from '../document';
-import { useVaultPages, type VaultPage } from '../vault';
+import { locatePage, usePagesByVaultId, type VaultPage } from '../vault';
 
 export interface ActiveDocumentInfo {
   title: string;
@@ -23,14 +23,16 @@ function parentTitlesOf(page: VaultPage, pages: VaultPage[]): string[] {
 
 export function useActiveDocumentInfo(): ActiveDocumentInfo | null {
   const activeFilePath = useActiveFilePath();
-  const pages = useVaultPages();
+  const pagesByVaultId = usePagesByVaultId();
 
   return useMemo(() => {
     if (!activeFilePath) return null;
-    const page = pages.find((candidate) => candidate.path === activeFilePath);
-    if (!page) {
+    const located = locatePage(activeFilePath);
+    if (!located) {
       return { title: pageTitleFromPath(activeFilePath), parentTitles: [], location: activeFilePath, isOutsideVault: true };
     }
-    return { title: page.title, parentTitles: parentTitlesOf(page, pages), location: page.relativePath, isOutsideVault: false };
-  }, [activeFilePath, pages]);
+    const { vault, page } = located;
+    const vaultPages = pagesByVaultId[vault.id] ?? [];
+    return { title: page.title, parentTitles: parentTitlesOf(page, vaultPages), location: `${vault.name}/${page.relativePath}`, isOutsideVault: false };
+  }, [activeFilePath, pagesByVaultId]);
 }

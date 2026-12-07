@@ -12,6 +12,15 @@ const devServerUrl = process.env.VITE_DEV_SERVER_URL;
 
 // Matches the dark theme canvas so resizes and the first frame never flash white.
 const WINDOW_BACKGROUND_COLOR = '#1B1D1C';
+// The renderer draws the title bar (with the tab strip); these match its height and dark surface
+// until the renderer sends the active theme's colors.
+const TITLE_BAR_HEIGHT = 38;
+const TITLE_BAR_OVERLAY = { color: '#212423', symbolColor: '#D3D8D3', height: TITLE_BAR_HEIGHT };
+
+function titleBarOptions(): Electron.BrowserWindowConstructorOptions {
+  if (process.platform === 'darwin') return { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 12 } };
+  return { titleBarStyle: 'hidden', titleBarOverlay: TITLE_BAR_OVERLAY };
+}
 
 function installApplicationMenu(): void {
   // macOS needs Edit menu roles for clipboard shortcuts; elsewhere the default menu's reload
@@ -32,6 +41,7 @@ function createMainWindow(): void {
     show: false,
     title: 'Markdown Editor',
     backgroundColor: WINDOW_BACKGROUND_COLOR,
+    ...titleBarOptions(),
     webPreferences: {
       preload: path.join(electronDistDir, 'preload.mjs'),
       contextIsolation: true,

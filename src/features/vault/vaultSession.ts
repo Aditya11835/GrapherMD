@@ -1,28 +1,20 @@
 import { useEffect } from 'react';
 import { fileSystem, platformShell } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
-import { titleForPage } from '../../core/pageTitles';
-import { moveActiveFilePath, setActiveFilePath } from '../document';
+import { isSamePath } from '../../core/paths';
+import { remapTabPaths } from '../document';
 import { notify, notifyError } from '../notifications';
-import { prunePageTitles, readPageTitles } from './pageTitlesFile';
+import { prunePageTitles } from './pageTitlesFile';
+import { listVaultPages, refreshAllVaultPages, storeVaultPages } from './vaultPages';
 import type { VaultPage } from './types';
 import { scanVaults } from './vaultScanner';
-import { activePageRelativePath, requireActiveVault, updateAppConfig, vaultStore } from './vaultStore';
-
-const pageCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-
-export async function listVaultPages(vaultRootPath: string): Promise<VaultPage[]> {
-  const [files, titles] = await Promise.all([fileSystem.listMarkdownFiles(vaultRootPath), readPageTitles(vaultRootPath)]);
-  return files
-    .map(({ path, relativePath, modifiedAt }) => ({ path, relativePath, modifiedAt, title: titleForPage(titles, relativePath) }))
-    .sort((first, second) => pageCollator.compare(first.relativePath, second.relativePath));
-}
+import { requireActiveVault, updateAppConfig, vaultStore } from './vaultStore';
 
 async function openVault(vaultEntry: VaultRegistryEntry): Promise<void> {
   const pages = await listVaultPages(vaultEntry.rootPath);
   await prunePageTitles(vaultEntry.rootPath, pages.map((page) => page.relativePath));
-  setActiveFilePath(null);
-  vaultStore.setState({ status: 'ready', activeVault: vaultEntry, pages });
+  vaultStore.setState({ status: 'ready', activeVault: vaultEntry });
+  storeVaultPages(vaultEntry.id, pages);
 
   if (vaultStore.getState().appConfig.activeVaultId !== vaultEntry.id) {
     await updateAppConfig((config) => ({ ...config, activeVaultId: vaultEntry.id }));
@@ -35,7 +27,6 @@ export async function openFallbackVault(): Promise<void> {
     await openVault(fallbackVault);
     return;
   }
-  setActiveFilePath(null);
   vaultStore.setState({ status: 'ready', activeVault: null, pages: [] });
 }
 
@@ -46,15 +37,18 @@ function describeRemovedVaults(removedVaults: VaultRegistryEntry[]): string {
   return `${removedVaults.length} vaults are no longer in your vaults folder, so they were removed from the list.`;
 }
 
-// The active vault's folder moved (relocation or rename); the open page stays open at its new path.
-async function followMovedVault(movedEntry: VaultRegistryEntry): Promise<void> {
-  const openRelativePath = activePageRelativePath();
-  const pages = await listVaultPages(movedEntry.rootPath);
-  vaultStore.setState({ activeVault: movedEntry, pages });
-  if (openRelativePath === null) return;
-  const movedPage = pages.find((page) => page.relativePath === openRelativePath);
-  if (movedPage) moveActiveFilePath(movedPage.path);
-  else setActiveFilePath(null);
+// A vault folder moved (rename or relocation): open tabs of its pages follow to the new paths.
+function followMovedVaults(previousVaults: VaultRegistryEntry[], scannedVaults: VaultRegistryEntry[]): void {
+  const { pagesByVaultId } = vaultStore.getState();
+  for (const scanned of scannedVaults) {
+    const previous = previousVaults.find((vault) => vault.id === scanned.id);
+    if (!previous || previous.rootPath === scanned.rootPath) continue;
+    const previousPages = pagesByVaultId[scanned.id] ?? [];
+    remapTabPaths((filePath) => {
+      const page = previousPages.find((candidate) => isSamePath(candidate.path, filePath));
+      return page ? `${scanned.rootPath}/${page.relativePath}` : null;
+    });
+  }
 }
 
 // Rescans the vaults location. Vaults deleted or moved out of it disappear from the app.
@@ -64,7 +58,9 @@ export async function refreshVaultList(shouldNotifyRemovals = true): Promise<voi
 
   const previousVaults = vaultStore.getState().vaults;
   const scannedVaults = await scanVaults(vaultsRootPath);
+  followMovedVaults(previousVaults, scannedVaults);
   vaultStore.setState({ vaults: scannedVaults });
+  await refreshAllVaultPages();
 
   const removedVaults = previousVaults.filter((vault) => !scannedVaults.some((scanned) => scanned.id === vault.id));
   if (shouldNotifyRemovals && removedVaults.length > 0) notify(describeRemovedVaults(removedVaults));
@@ -76,8 +72,9 @@ export async function refreshVaultList(shouldNotifyRemovals = true): Promise<voi
     await openFallbackVault();
     return;
   }
-  if (currentEntry.rootPath !== activeVault.rootPath) await followMovedVault(currentEntry);
-  else if (currentEntry.name !== activeVault.name) vaultStore.setState({ activeVault: currentEntry });
+  if (currentEntry.rootPath !== activeVault.rootPath || currentEntry.name !== activeVault.name) {
+    vaultStore.setState({ activeVault: currentEntry, pages: vaultStore.getState().pagesByVaultId[currentEntry.id] ?? [] });
+  }
 }
 
 async function loadVaultsLocation(vaultsRootPath: string): Promise<void> {
@@ -131,7 +128,8 @@ export async function switchVault(vaultId: string): Promise<void> {
 }
 
 export async function refreshPages(): Promise<VaultPage[]> {
-  const pages = await listVaultPages(requireActiveVault().rootPath);
-  vaultStore.setState({ pages });
+  const activeVault = requireActiveVault();
+  const pages = await listVaultPages(activeVault.rootPath);
+  storeVaultPages(activeVault.id, pages);
   return pages;
 }
