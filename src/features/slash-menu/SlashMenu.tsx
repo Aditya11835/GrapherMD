@@ -1,3 +1,5 @@
+// Floating list of slash commands shown at the caret.
+
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { floatingPositionNear } from '../../components';
 import { setSlashSelection, useSlashMenuState } from './slashMenuStore';

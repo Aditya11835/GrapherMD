@@ -1,3 +1,6 @@
+// The sidebar's page tree for the active vault: opening, expanding, renaming, adding sub-pages, and
+// moving pages to the Bin (asking about unsaved edits in tabs that would close).
+
 import { useCallback, useEffect, useMemo } from 'react';
 import { ancestorNodeIds, buildPageTree, flattenVisibleTree, pageNodeIdOf } from '../../core/pageTree';
 import { isSamePath } from '../../core/paths';

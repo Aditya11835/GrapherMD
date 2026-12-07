@@ -1,3 +1,6 @@
+// Large title field at the top of a page. For vault pages the title is the file name, so
+// committing a new title renames the file; for other files it is read-only.
+
 import { useState, type KeyboardEvent } from 'react';
 
 interface PageTitleProps {

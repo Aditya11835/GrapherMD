@@ -1,3 +1,6 @@
+// Confirmation dialog for moving a whole vault to the Bin. Open tabs from that vault with unsaved
+// edits are offered a save first.
+
 import { ConfirmDialog } from '../../components';
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { BIN_RETENTION_DAYS } from '../../core/bin';

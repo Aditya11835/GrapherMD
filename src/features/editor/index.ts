@@ -1,3 +1,5 @@
+// Public API of the editor feature.
+
 export { PageEditor } from './PageEditor';
 export { saveActiveTab, saveActiveTabAs, saveTab, saveTabs } from './documentActions';
 export { editorSessionFor, useActiveEditor } from './editorRegistry';

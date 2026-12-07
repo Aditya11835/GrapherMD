@@ -1,12 +1,15 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { floatingPositionNear } from '../../components';
+// The link picker bubble: a field for a web address or page search, and a browsable list of vaults
+// and pages. Choosing an option resolves the editor's request; it can also create a page.
+
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { isExternalHref } from '../../core/linkPaths';
 import type { LinkPickerRequest } from '../editor';
 import { notify } from '../notifications';
 import { createPage, findVaultOfPath, usePagesByVaultId, useRegisteredVaults, vaultStore } from '../vault';
 import { finishLinkPicker, useLinkPickerState } from './linkPickerStore';
 import { buildPickerOptions, expandKeyOf, vaultExpandKey, type PickerOption } from './pickerOptions';
-import { useExpandedKeys, useOutsidePress } from './pickerHooks';
+import { useExpandedKeys, useOutsidePress, usePickerPlacement } from './pickerHooks';
+import { pickerKeyActions } from './pickerKeys';
 import { PickerOptionRow } from './PickerOptionRow';
 import './link-picker.css';
 
@@ -34,8 +37,6 @@ function OpenLinkPicker({ request }: { request: LinkPickerRequest }) {
   const [query, setQuery] = useState(() => (request.currentHref && isExternalHref(request.currentHref) ? request.currentHref : request.initialQuery));
   const { expandedKeys, setExpanded, toggleExpanded } = useExpandedKeys(homeVault ? [vaultExpandKey(homeVault.id)] : []);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
-  // Transparent rather than hidden until placed, so the input can take focus on mount.
-  const [position, setPosition] = useState<CSSProperties>({ opacity: 0 });
   const pickerRef = useRef<HTMLDivElement>(null);
 
   const options = useMemo(
@@ -43,16 +44,7 @@ function OpenLinkPicker({ request }: { request: LinkPickerRequest }) {
     [vaults, pagesByVaultId, homeVault, query, expandedKeys, request.currentHref],
   );
   const activeIndex = Math.max(0, Math.min(highlightedIndex, options.length - 1));
-  const activeOption = options[activeIndex];
-
-  useLayoutEffect(() => {
-    if (pickerRef.current) setPosition(floatingPositionNear(request.anchorRect, pickerRef.current));
-  }, [request.anchorRect, options.length]);
-
-  useLayoutEffect(() => {
-    pickerRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
-  }, [activeIndex, options]);
-
+  const position = usePickerPlacement(pickerRef, request.anchorRect, options.length, activeIndex);
   useOutsidePress(pickerRef, dismissPicker);
 
   const choose = (option: PickerOption) => {
@@ -62,21 +54,11 @@ function OpenLinkPicker({ request }: { request: LinkPickerRequest }) {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    const activeExpandKey = activeOption ? expandKeyOf(activeOption) : null;
-    const moves: Record<string, () => void> = {
-      ArrowDown: () => setHighlightedIndex((activeIndex + 1) % Math.max(options.length, 1)),
-      ArrowUp: () => setHighlightedIndex((activeIndex - 1 + options.length) % Math.max(options.length, 1)),
-      Enter: () => activeOption && choose(activeOption),
-      Escape: dismissPicker,
-    };
-    if (activeExpandKey && !query.trim()) {
-      moves.ArrowRight = () => setExpanded(activeExpandKey, true);
-      moves.ArrowLeft = () => setExpanded(activeExpandKey, false);
-    }
-    const move = moves[event.key];
-    if (!move) return;
+    const isBrowsing = !query.trim();
+    const keyAction = pickerKeyActions({ options, activeIndex, isBrowsing, highlight: setHighlightedIndex, choose, setExpanded, dismiss: dismissPicker })[event.key];
+    if (!keyAction) return;
     event.preventDefault();
-    move();
+    keyAction();
   };
 
   return (

@@ -1,3 +1,8 @@
+/*
+  Layout of the app frame: title bar row, sidebar and workspace grid, the thin window edge, and
+  the empty workspace message.
+*/
+
 .app-frame {
   display: flex;
   flex-direction: column;

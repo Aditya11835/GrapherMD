@@ -1,3 +1,6 @@
+// Page listings for every vault: scans pages with their titles, stores them, keeps open tabs' paths
+// and titles in step, and finds which vault and page a file belongs to.
+
 import { fileSystem } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { titleForPage } from '../../core/pageTitles';

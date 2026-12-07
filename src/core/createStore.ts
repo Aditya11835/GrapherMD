@@ -1,3 +1,6 @@
+// Minimal external store (get, set, subscribe) used with React's useSyncExternalStore.
+// Keeps frequently changing state outside component trees so only subscribers re-render.
+
 type StateUpdate<State> = Partial<State> | ((currentState: State) => Partial<State>);
 
 export interface Store<State> {

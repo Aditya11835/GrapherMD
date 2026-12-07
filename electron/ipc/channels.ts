@@ -1,3 +1,6 @@
+// Names of every IPC channel shared by the main process and the preload bridge.
+// Keeping them in one constant prevents typos between ipcMain.handle and ipcRenderer.invoke.
+
 export const IpcChannel = {
   listMarkdownFiles: 'fs:list-markdown-files',
   listDirectories: 'fs:list-directories',

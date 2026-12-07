@@ -1,3 +1,6 @@
+// Guards against losing edits: asks once before closing tabs with unsaved changes (or the app),
+// then saves, discards, or cancels. Also answers the main process when the window is closed.
+
 import { useEffect, useSyncExternalStore } from 'react';
 import { platformShell } from '../../adapters';
 import { createStore } from '../../core/createStore';

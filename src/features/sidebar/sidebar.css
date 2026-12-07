@@ -1,3 +1,7 @@
+/*
+  Styles for the sidebar, the vault header, and the page tree rows.
+*/
+
 .sidebar {
   display: flex;
   flex-direction: column;

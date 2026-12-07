@@ -1,3 +1,6 @@
+// Undo and redo buttons for the active tab's editor, enabled only when there is something to undo
+// or redo.
+
 import { useEditorState } from '@tiptap/react';
 import { IconButton, RedoIcon, UndoIcon } from '../../components';
 import { useActiveEditor } from '../editor';

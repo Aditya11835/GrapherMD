@@ -1,3 +1,5 @@
+// Tracks whether a tab's editor differs from what was last saved, and updates the tab's unsaved mark.
+
 import type { Editor } from '@tiptap/core';
 import { useEffect } from 'react';
 import { findTab, setTabUnsaved } from '../document';

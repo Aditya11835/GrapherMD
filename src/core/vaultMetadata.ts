@@ -1,3 +1,6 @@
+// Models and parsers for the files in a vault's .vault folder: vault.json (identity) and
+// links-index.json (outgoing links per page, version 2).
+
 import { isNonEmptyString, isRecord, readStringArray } from './guards';
 import { joinPath } from './paths';
 

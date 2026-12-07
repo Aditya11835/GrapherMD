@@ -1,3 +1,5 @@
+// First-run screen where the user chooses where vaults are stored.
+
 import { useEffect, useState } from 'react';
 import { fileSystem } from '../../adapters';
 import { Button, FolderIcon } from '../../components';

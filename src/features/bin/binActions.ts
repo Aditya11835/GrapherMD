@@ -1,3 +1,5 @@
+// Presentation helpers for the Bin list: newest-first ordering and the "deleted ... ago" description.
+
 import { daysUntilPurge, type BinItem, type PageBinItem } from '../../core/bin';
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });

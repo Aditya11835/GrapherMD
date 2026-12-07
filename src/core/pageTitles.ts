@@ -1,3 +1,6 @@
+// Model of .vault/pages.json, which stores page titles that differ from their file names.
+// Includes lookups, updates, and moving a page's titles along with its sub-pages.
+
 import { isRecord } from './guards';
 import { isWithinFolder, joinPath, pageTitleFromPath, replaceFolderPrefix, stripMarkdownExtension } from './paths';
 import { VAULT_METADATA_DIR } from './vaultMetadata';

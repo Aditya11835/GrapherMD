@@ -1,3 +1,6 @@
+// The EditorHost given to every editor: wires the editor to vaults, the link picker, links, and
+// backlinks, so the editor feature stays independent of them.
+
 import { pageTitleFromPath } from '../../core/paths';
 import type { EditorHost } from '../editor';
 import { requestLinkTarget } from '../link-picker';

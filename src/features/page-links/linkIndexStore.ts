@@ -1,3 +1,6 @@
+// In-memory links index (each page's link targets) as an immutable snapshot store, plus the
+// backlink lookup used by the backlinks panel.
+
 import { useSyncExternalStore } from 'react';
 import { createStore } from '../../core/createStore';
 import { isSamePath, toPosixPath } from '../../core/paths';

@@ -1,3 +1,6 @@
+// Current theme (dark or light), saved between sessions and applied to the document root with a
+// short transition.
+
 import { createStore } from '../../core/createStore';
 import type { ThemeName } from './types';
 

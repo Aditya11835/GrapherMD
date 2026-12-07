@@ -1,3 +1,5 @@
+// Store of the items currently in the Bin, with a React hook for the Bin UI.
+
 import { useSyncExternalStore } from 'react';
 import type { BinItem } from '../../core/bin';
 import { createStore } from '../../core/createStore';

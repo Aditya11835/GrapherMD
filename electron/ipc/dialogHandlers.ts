@@ -1,3 +1,6 @@
+// IPC handlers for native dialogs: pick a folder, open a Markdown file, and Save As.
+// Paths the user picks here are added to the allow-list so the renderer may then access them.
+
 import { BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron';
 import { loadAppConfig, saveAppConfig } from './appConfigStore';
 import { IpcChannel } from './channels';

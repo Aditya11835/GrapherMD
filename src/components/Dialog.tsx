@@ -1,3 +1,6 @@
+// Modal dialog primitive built on the native <dialog> element (focus trap, Escape, top layer),
+// plus a DialogActions row for its buttons.
+
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react';
 
 interface DialogProps {

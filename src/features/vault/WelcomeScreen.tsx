@@ -1,3 +1,5 @@
+// Start screen shown when no vault is open, with the form to create a new vault.
+
 import { AddVaultForm } from './VaultForms';
 import './vault.css';
 

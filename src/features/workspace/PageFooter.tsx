@@ -1,3 +1,5 @@
+// Footer rendered under each page; currently the backlinks panel for the tab's file.
+
 import { useTab } from '../document';
 import { BacklinksPanel } from '../page-links';
 import { openVaultPage } from './pageActions';

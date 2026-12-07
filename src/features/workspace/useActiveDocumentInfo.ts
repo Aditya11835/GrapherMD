@@ -1,3 +1,6 @@
+// Describes the active tab for the header: title, parent titles, location, and whether it is
+// outside the vaults.
+
 import { useMemo } from 'react';
 import { getDirName, pageTitleFromPath } from '../../core/paths';
 import { useActiveFilePath } from '../document';

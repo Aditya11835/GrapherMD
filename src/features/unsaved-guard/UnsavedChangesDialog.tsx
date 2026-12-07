@@ -1,3 +1,5 @@
+// The Save / Don't save / Cancel prompt shown before closing tabs or the app with unsaved changes.
+
 import { Button, Dialog, DialogActions } from '../../components';
 import { answerUnsavedPrompt, useUnsavedPromptTitles } from './unsavedGuard';
 

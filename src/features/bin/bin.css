@@ -1,3 +1,7 @@
+/*
+  Styles for the Bin dialog and its item list.
+*/
+
 .bin {
   display: grid;
   gap: var(--space-2);

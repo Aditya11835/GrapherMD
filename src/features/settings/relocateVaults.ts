@@ -1,3 +1,5 @@
+// Moves every vault and the Bin to a new vaults location, rolling back completed moves if any step fails.
+
 import { fileSystem } from '../../adapters';
 import { getBaseName, isPathInside } from '../../core/paths';
 import { relocateBin, type RecordedMove } from '../bin';

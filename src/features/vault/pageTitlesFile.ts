@@ -1,3 +1,5 @@
+// Reads, updates, and prunes a vault's .vault/pages.json title map on disk.
+
 import { readJsonFile, writeJsonFile } from '../../adapters';
 import { pageTitlesPath, parsePageTitles, serializePageTitles, type PageTitles } from '../../core/pageTitles';
 

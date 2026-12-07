@@ -1,3 +1,6 @@
+// App config model (vaults location and active vault) with an empty default and a tolerant parser
+// for config files that may be missing fields or hand-edited.
+
 import { isNonEmptyString, isRecord } from './guards';
 
 export interface VaultRegistryEntry {

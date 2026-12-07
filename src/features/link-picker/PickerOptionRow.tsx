@@ -1,3 +1,5 @@
+// One row of the link picker list (web link, vault, page, folder, create page, or remove link).
+
 import type { ReactNode } from 'react';
 import { ChevronRightIcon, ExternalLinkIcon, FolderIcon, PageIcon, PlusIcon, UnlinkIcon } from '../../components';
 import { expandKeyOf, type PickerOption } from './pickerOptions';

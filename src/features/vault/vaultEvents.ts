@@ -1,3 +1,6 @@
+// Events other features can follow without the vault feature importing them: pages moved or
+// renamed, and vault content changed (Bin moves and restores).
+
 export interface PathMove {
   fromPath: string;
   toPath: string;

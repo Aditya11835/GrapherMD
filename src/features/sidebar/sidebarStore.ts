@@ -1,3 +1,5 @@
+// Whether the sidebar is collapsed (remembered between sessions) and its keyboard shortcut.
+
 import { useEffect, useSyncExternalStore } from 'react';
 import { createStore } from '../../core/createStore';
 

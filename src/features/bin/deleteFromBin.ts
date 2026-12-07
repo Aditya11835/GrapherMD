@@ -1,3 +1,5 @@
+// Permanent deletion from the Bin, for items the user selects and for items past retention.
+
 import { fileSystem } from '../../adapters';
 import { binItemDirectory, isBinItemExpired } from '../../core/bin';
 import { requireVaultsRootPath } from '../vault';

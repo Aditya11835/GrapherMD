@@ -1,3 +1,6 @@
+// Pure helpers for link targets: tell web links from page links, turn typed text into a web address,
+// resolve a relative Markdown href to an absolute path, and build the relative href between two files.
+
 import { getDirName, toPosixPath } from './paths';
 
 const SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:/i;

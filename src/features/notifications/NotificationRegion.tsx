@@ -1,3 +1,5 @@
+// Renders the stack of transient notifications in an accessible live region.
+
 import { useSyncExternalStore } from 'react';
 import { CloseIcon, IconButton } from '../../components';
 import { dismissNotification, notificationStore } from './notificationStore';

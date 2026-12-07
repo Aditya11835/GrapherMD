@@ -1,3 +1,5 @@
+// PlatformShell implementation for the desktop app, backed by the preload bridge.
+
 import type { PlatformShell } from '../PlatformShell';
 import { callDesktopApi, getDesktopApi } from './getDesktopApi';
 

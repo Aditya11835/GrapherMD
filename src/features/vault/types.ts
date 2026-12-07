@@ -1,3 +1,5 @@
+// Types for vaults and their pages, and the shape of the vault store.
+
 import type { AppConfig, VaultRegistryEntry } from '../../core/appConfig';
 
 export type ActiveVault = VaultRegistryEntry;

@@ -1,4 +1,8 @@
-import { useEffect, useState, type RefObject } from 'react';
+// Hooks used by the link picker: expanded tree rows, closing on an outside press, and placing the
+// bubble next to the caret.
+
+import { useEffect, useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react';
+import { floatingPositionNear, type AnchorRect } from '../../components';
 
 export function useExpandedKeys(initialKeys: string[]) {
   const [expandedKeys, setExpandedKeys] = useState<ReadonlySet<string>>(() => new Set(initialKeys));
@@ -22,4 +26,20 @@ export function useOutsidePress(elementRef: RefObject<HTMLElement | null>, onOut
     document.addEventListener('mousedown', handlePress, true);
     return () => document.removeEventListener('mousedown', handlePress, true);
   }, [elementRef, onOutsidePress]);
+}
+
+// Places the picker next to its anchor and keeps the highlighted option scrolled into view. It starts
+// transparent rather than hidden, so the input can take focus on mount.
+export function usePickerPlacement(pickerRef: RefObject<HTMLElement | null>, anchorRect: AnchorRect, optionCount: number, activeIndex: number) {
+  const [position, setPosition] = useState<CSSProperties>({ opacity: 0 });
+
+  useLayoutEffect(() => {
+    if (pickerRef.current) setPosition(floatingPositionNear(anchorRect, pickerRef.current));
+  }, [pickerRef, anchorRect, optionCount]);
+
+  useLayoutEffect(() => {
+    pickerRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [pickerRef, activeIndex, optionCount]);
+
+  return position;
 }

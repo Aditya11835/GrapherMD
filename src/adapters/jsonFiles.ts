@@ -1,3 +1,6 @@
+// Small helpers to read and write JSON files through any FileSystemAdapter.
+// Unreadable or missing files read as null so callers can fall back to defaults.
+
 import type { FileSystemAdapter } from './FileSystemAdapter';
 
 export async function readJsonFile(fileSystem: FileSystemAdapter, filePath: string): Promise<unknown> {

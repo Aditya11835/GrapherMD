@@ -1,3 +1,7 @@
+/*
+  Styles for the workspace header and its breadcrumb title.
+*/
+
 .workspace-header {
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);

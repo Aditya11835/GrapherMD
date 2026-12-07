@@ -1,3 +1,6 @@
+// Reads and writes app-config.json in Electron's userData folder (vaults location, active vault).
+// Validates incoming config from the renderer and updates the path allow-list to match.
+
 import { app } from 'electron';
 import fs from 'node:fs/promises';
 import path from 'node:path';

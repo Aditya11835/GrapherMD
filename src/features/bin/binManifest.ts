@@ -1,3 +1,5 @@
+// Reads and writes the Bin manifest (.bin/manifest.json) and loads its items into the Bin store.
+
 import { readJsonFile, writeJsonFile } from '../../adapters';
 import { binManifestPath, parseBinManifest, type BinItem } from '../../core/bin';
 import { vaultStore } from '../vault';

@@ -1,3 +1,6 @@
+// Finds free folder names and page file names on disk, comparing names without case so files stay
+// distinct on case-insensitive disks.
+
 import { fileSystem } from '../../adapters';
 import { namesUsedInFolder } from '../../core/pageTree';
 import { joinPath } from '../../core/paths';

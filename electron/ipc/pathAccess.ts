@@ -1,3 +1,7 @@
+// Main-process allow-list for file access from the renderer.
+// Only the vaults location, folders and files the user picked in a dialog, and (for permanent
+// deletion) items inside the Bin may be touched; everything else is rejected.
+
 import path from 'node:path';
 
 const BIN_FOLDER_NAME = '.bin';

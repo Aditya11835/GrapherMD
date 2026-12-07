@@ -1,3 +1,7 @@
+/*
+  Global base styles: box sizing, page background and text, focus rings, and reduced motion.
+*/
+
 *,
 *::before,
 *::after {

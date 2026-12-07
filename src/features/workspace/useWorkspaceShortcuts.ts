@@ -1,3 +1,6 @@
+// App keyboard shortcuts handled in the renderer: save, Save As, new page, open, refresh, close
+// tab, and moving between tabs.
+
 import { useEffect } from 'react';
 import { platformShell } from '../../adapters';
 import { createAndOpenPage } from './pageActions';

@@ -1,3 +1,6 @@
+// Moves a page (with its sub-pages) or a whole vault into the Bin, recording what is needed to
+// restore it. Closes the affected tabs and finds which open tabs a move would close.
+
 import { fileSystem } from '../../adapters';
 import { binItemDirectory, type BinItem } from '../../core/bin';
 import { splitPageNodeTitles, type PageTitles } from '../../core/pageTitles';

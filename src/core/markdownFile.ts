@@ -1,3 +1,6 @@
+// Splits and joins the parts of a Markdown file: YAML front matter, the "# Title" line that vault
+// pages start with, and the body. Guarantees files end with exactly one newline.
+
 const FRONT_MATTER_PATTERN = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
 
 export interface MarkdownFileParts {

@@ -1,3 +1,6 @@
+// Reusable, stateless buttons: a text Button with visual variants and an icon-only IconButton
+// whose label doubles as its tooltip and accessible name.
+
 import type { ButtonHTMLAttributes } from 'react';
 
 type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';

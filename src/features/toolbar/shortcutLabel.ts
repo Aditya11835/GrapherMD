@@ -1,3 +1,5 @@
+// Formats keyboard shortcut labels for tooltips (Ctrl on Windows and Linux, Cmd on macOS).
+
 import { platformShell } from '../../adapters';
 
 const primaryModifierLabel = platformShell.platform === 'darwin' ? 'Cmd' : 'Ctrl';

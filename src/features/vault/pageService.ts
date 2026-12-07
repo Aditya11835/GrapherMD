@@ -1,3 +1,6 @@
+// Page operations inside a vault: create pages (with a title line and unique file name), create a
+// page at a link's path, and rename pages, moving the file and sub-page folder with the title.
+
 import { fileSystem } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { replaceTitleLine, withTitleLine } from '../../core/markdownFile';

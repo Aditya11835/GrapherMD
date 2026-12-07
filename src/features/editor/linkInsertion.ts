@@ -1,3 +1,6 @@
+// Editor commands that insert links: apply the link picker's choice to the selection or caret, and
+// insert the link block for a newly created sub-page.
+
 import type { Editor } from '@tiptap/core';
 import { linkHrefBetween } from '../../core/linkPaths';
 import { notify } from '../notifications';

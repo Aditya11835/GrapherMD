@@ -1,3 +1,6 @@
+// Renderer entry point: loads fonts and global styles, mounts the React app, and starts loading
+// the vaults and the Bin maintenance timer.
+
 import '@fontsource-variable/instrument-sans/wght.css';
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';

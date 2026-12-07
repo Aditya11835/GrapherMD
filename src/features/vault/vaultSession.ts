@@ -1,3 +1,6 @@
+// Vault session lifecycle: loading the vaults location at start, choosing it on first run, opening
+// and switching vaults, and rescanning when the window regains focus.
+
 import { useEffect } from 'react';
 import { fileSystem, platformShell } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';

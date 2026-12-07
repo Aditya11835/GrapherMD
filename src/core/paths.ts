@@ -1,3 +1,6 @@
+// Pure path helpers that behave the same on every platform (forward slashes throughout):
+// joining, base and dir names, Markdown extensions, safe file names from titles, and comparisons.
+
 const MARKDOWN_EXTENSION = '.md';
 // Square brackets are legal on disk but are Markdown link syntax, so titles with them would make fragile link text.
 const RESERVED_FILE_NAME_CHARACTERS = '<>:"/\\|?*[]';

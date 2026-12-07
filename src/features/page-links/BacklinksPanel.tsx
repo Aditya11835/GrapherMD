@@ -1,3 +1,5 @@
+// "Linked from" panel shown under a page, listing every page in any vault that links to it.
+
 import { PageIcon } from '../../components';
 import { locatePage, usePagesByVaultId, type VaultPage } from '../vault';
 import { backlinkSourcesOf, useLinkIndex } from './linkIndexStore';

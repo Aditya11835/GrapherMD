@@ -1,3 +1,6 @@
+// State of the page tree: expanded nodes (remembered per vault) and which row is being renamed.
+// Other features use it to reveal a page or start renaming it.
+
 import { useSyncExternalStore } from 'react';
 import { createStore } from '../../core/createStore';
 import { readStringArray } from '../../core/guards';

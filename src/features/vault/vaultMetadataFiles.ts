@@ -1,3 +1,5 @@
+// Reads and writes a vault's .vault metadata files and creates them for new or imported vaults.
+
 import { fileSystem, readJsonFile, writeJsonFile } from '../../adapters';
 import {
   createEmptyLinksIndex,

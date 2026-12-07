@@ -8,6 +8,7 @@
 - Write comments sparingly. Code must explain *what* it does through clear structure and naming; comments should only explain *why* when a non-obvious constraint, edge case, or external API quirk is involved.
 - Never add banner comments, section dividers (`// --- Helpers ---`), or JSDoc blocks that merely restate the function signature.
 - Delete commented-out code immediately instead of leaving it in files.
+- Exception: every `.ts`, `.tsx`, and `.css` file starts with a 1 to 5 line summary of its purpose, placed before any import statements (`//` lines in code, a `/* */` block in CSS). Add one to each new file, and update it when a file's responsibility changes.
 
 ## Naming and Readability
 - Use explicit, intention-revealing names (`vaultRootPath`, `debounceSaveTimer`, `remoteModifiedAt`).

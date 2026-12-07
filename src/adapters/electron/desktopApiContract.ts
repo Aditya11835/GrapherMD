@@ -1,3 +1,6 @@
+// Type of `window.desktopApi`, the object the Electron preload exposes.
+// Shared by the preload (which implements it) and the renderer adapters (which call it).
+
 import type { FileSystemAdapter } from '../FileSystemAdapter';
 import type { PlatformShell } from '../PlatformShell';
 

@@ -1,3 +1,6 @@
+// File-level commands: open a Markdown file, Save, Save As, and refresh, which reloads vaults and
+// every tab without unsaved changes from disk.
+
 import { fileSystem } from '../../adapters';
 import { closeTabs, findTab, reloadTab, tabsStore, type DocumentTab } from '../document';
 import { saveActiveTab, saveActiveTabAs } from '../editor';

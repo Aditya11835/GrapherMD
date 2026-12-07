@@ -1,3 +1,6 @@
+// Remembers open tabs between sessions and restores them once vaults load, then keeps the sidebar
+// following the active tab's vault.
+
 import { useEffect } from 'react';
 import { fileSystem } from '../../adapters';
 import { isPathInside } from '../../core/paths';

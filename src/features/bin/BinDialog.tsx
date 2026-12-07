@@ -1,3 +1,6 @@
+// The Bin window: lists deleted vaults and pages with selection, and restores or permanently
+// deletes the selected items (with confirmation).
+
 import { useMemo, useState } from 'react';
 import { Button, ConfirmDialog, Dialog, DialogActions } from '../../components';
 import { BIN_RETENTION_DAYS } from '../../core/bin';
@@ -21,7 +24,7 @@ export function BinDialog({ isOpen, onClose }: BinDialogProps) {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
 
-  const visibleSelection = new Set(items.filter((item) => selectedIds.has(item.id)).map((item) => item.id));
+  const visibleSelection = new Set(items.filter((binItem) => selectedIds.has(binItem.id)).map((binItem) => binItem.id));
   const isAllSelected = items.length > 0 && visibleSelection.size === items.length;
   const hasSelection = visibleSelection.size > 0;
 
@@ -30,7 +33,7 @@ export function BinDialog({ isOpen, onClose }: BinDialogProps) {
     if (!nextSelection.delete(itemId)) nextSelection.add(itemId);
     setSelectedIds(nextSelection);
   };
-  const toggleAll = () => setSelectedIds(isAllSelected ? new Set() : new Set(items.map((item) => item.id)));
+  const toggleAll = () => setSelectedIds(isAllSelected ? new Set() : new Set(items.map((binItem) => binItem.id)));
 
   const runOnSelection = async (action: (itemIds: ReadonlySet<string>) => Promise<void>, failureMessage: string) => {
     setIsWorking(true);

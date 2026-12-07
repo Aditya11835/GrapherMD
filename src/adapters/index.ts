@@ -1,3 +1,6 @@
+// Selects the active platform adapters (Electron for v0.1.0) and exports them to the rest of the app.
+// Also exposes JSON read and write helpers bound to the active file system.
+
 import type { FileSystemAdapter } from './FileSystemAdapter';
 import type { PlatformShell } from './PlatformShell';
 import { electronFsAdapter } from './electron/electronFsAdapter';

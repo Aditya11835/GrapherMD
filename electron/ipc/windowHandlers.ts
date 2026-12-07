@@ -1,3 +1,7 @@
+// Window behavior wired in the main process: context menu, unsaved-changes close guard, F11 and
+// devtools shortcuts, frame state events (maximized, full screen), title bar overlay colors,
+// and the navigation guard that sends web links to the system browser.
+
 import {
   app,
   BrowserWindow,

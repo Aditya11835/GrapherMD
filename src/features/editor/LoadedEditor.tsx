@@ -1,13 +1,15 @@
+// One tab's editor once its file is loaded: the page title field, the TipTap editor, and the page
+// footer. Creates the editor with Markdown content and registers it for its tab.
+
+import type { Editor } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { findTab, useTab } from '../document';
 import { createEditorExtensions } from './editorExtensions';
-import { registerEditorSession, unregisterEditorSession } from './editorRegistry';
-import { REFRESH_LINKS_META } from './linkBehavior';
 import type { EditorContentSource } from './pageMarkdown';
 import { PageTitle } from './PageTitle';
 import type { EditorFileInfo, EditorHost } from './types';
-import { useUnsavedTracking } from './useUnsavedTracking';
+import { useEditorSession } from './useEditorSession';
 
 interface LoadedEditorProps {
   tabId: string;
@@ -15,6 +17,16 @@ interface LoadedEditorProps {
   fileInfo: EditorFileInfo;
   content: EditorContentSource;
   host: EditorHost;
+}
+
+// Clicking the empty space below the last block continues the page there.
+function continueBelowLastBlock(editor: Editor, event: MouseEvent<HTMLDivElement>): void {
+  if (event.target !== event.currentTarget) return;
+  event.preventDefault();
+  const lastNode = editor.state.doc.lastChild;
+  const endsWithEmptyParagraph = lastNode?.type.name === 'paragraph' && lastNode.content.size === 0;
+  if (endsWithEmptyParagraph) editor.commands.focus('end');
+  else editor.chain().insertContentAt(editor.state.doc.content.size, { type: 'paragraph' }).focus('end').run();
 }
 
 export function LoadedEditor({ tabId, initialFilePath, fileInfo, content, host }: LoadedEditorProps) {
@@ -36,32 +48,11 @@ export function LoadedEditor({ tabId, initialFilePath, fileInfo, content, host }
     editorProps: { attributes: { class: 'page-editor__content', 'aria-label': 'Page content', spellcheck: 'true' } },
   });
 
-  useEffect(() => {
-    registerEditorSession(tabId, { editor, frontMatter: content.frontMatter, savedDoc: editor.state.doc, isVaultPage: fileInfo.isVaultPage });
-    return () => unregisterEditorSession(tabId, editor);
-  }, [editor, tabId, content.frontMatter, fileInfo.isVaultPage]);
-
-  // Link styles depend on which pages exist, so they are recomputed when pages change.
-  useEffect(
-    () => host.subscribeToLinkTargets(() => !editor.isDestroyed && editor.view.dispatch(editor.state.tr.setMeta(REFRESH_LINKS_META, true))),
-    [editor, host],
-  );
-
-  useUnsavedTracking(editor, tabId);
+  useEditorSession({ tabId, editor, content, fileInfo, host });
   const tab = useTab(tabId);
 
-  // Clicking the empty space below the last block continues the page there.
-  const continueBelow = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) return;
-    event.preventDefault();
-    const lastNode = editor.state.doc.lastChild;
-    const endsWithEmptyParagraph = lastNode?.type.name === 'paragraph' && lastNode.content.size === 0;
-    if (endsWithEmptyParagraph) editor.commands.focus('end');
-    else editor.chain().insertContentAt(editor.state.doc.content.size, { type: 'paragraph' }).focus('end').run();
-  };
-
   return (
-    <div className="page-editor-body" onMouseDown={continueBelow}>
+    <div className="page-editor-body" onMouseDown={(event) => continueBelowLastBlock(editor, event)}>
       <PageTitle
         title={tab?.title ?? fileInfo.title}
         isEditable={fileInfo.isVaultPage}

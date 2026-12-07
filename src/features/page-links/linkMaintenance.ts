@@ -1,3 +1,6 @@
+// Keeps links correct in the background: rebuilds the index when pages change, reindexes saved
+// pages, and rewrites links when pages move. All index work runs through one queue.
+
 import { useEffect } from 'react';
 import { tabsStore, type DocumentTab } from '../document';
 import { onPathsMoved, onVaultContentChanged, vaultStore } from '../vault';

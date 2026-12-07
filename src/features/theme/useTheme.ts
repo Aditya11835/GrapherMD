@@ -1,3 +1,5 @@
+// React hook that subscribes to the current theme.
+
 import { useSyncExternalStore } from 'react';
 import { themeStore } from './themeStore';
 import type { ThemeName } from './types';

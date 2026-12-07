@@ -1,3 +1,5 @@
+// Works out the short location hint shown on tabs whose titles repeat (vault or parent folder).
+
 import { getBaseName, getDirName } from '../../core/paths';
 import type { DocumentTab } from '../document';
 import { locatePage } from '../vault';

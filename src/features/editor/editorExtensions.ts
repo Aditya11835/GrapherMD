@@ -1,3 +1,6 @@
+// Builds the TipTap extension list for one editor: StarterKit with heading levels, undo depth, and
+// link options, task lists, placeholder, Markdown support, link behavior, and the slash menu.
+
 import type { AnyExtension } from '@tiptap/core';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';

@@ -1,3 +1,7 @@
+// Electron main process entry point.
+// Creates the app window with the themed, hidden title bar, installs the minimal application menu,
+// and registers every IPC handler module before the window loads.
+
 import { app, BrowserWindow, Menu } from 'electron';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

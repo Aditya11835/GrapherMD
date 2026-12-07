@@ -1,3 +1,5 @@
+// Checkbox list of Bin items with a select-all toggle, used inside the Bin dialog.
+
 import { useState } from 'react';
 import { FolderIcon, PageIcon } from '../../components';
 import type { BinItem } from '../../core/bin';
@@ -32,14 +34,14 @@ export function BinList({ items, selectedIds, onToggleItem, onToggleAll }: BinLi
         Select all
       </label>
       <ul className="bin__list">
-        {items.map((item) => (
-          <li key={item.id}>
+        {items.map((binItem) => (
+          <li key={binItem.id}>
             <label className="bin__item">
-              <input type="checkbox" checked={selectedIds.has(item.id)} onChange={() => onToggleItem(item.id)} />
-              {item.kind === 'vault' ? <FolderIcon /> : <PageIcon />}
+              <input type="checkbox" checked={selectedIds.has(binItem.id)} onChange={() => onToggleItem(binItem.id)} />
+              {binItem.kind === 'vault' ? <FolderIcon /> : <PageIcon />}
               <span className="bin__text">
-                <span className="bin__title">{item.title}</span>
-                <span className="bin__meta">{describeBinItem(item, openedAt)}</span>
+                <span className="bin__title">{binItem.title}</span>
+                <span className="bin__meta">{describeBinItem(binItem, openedAt)}</span>
               </span>
             </label>
           </li>

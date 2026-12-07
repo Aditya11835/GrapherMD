@@ -1,3 +1,6 @@
+// Moves the Bin to a new vaults location, merging with an existing Bin there and recording each
+// move so a failed relocation can be rolled back.
+
 import { fileSystem } from '../../adapters';
 import { binDirectory, binItemDirectory } from '../../core/bin';
 import { readBinItems, writeBinItems } from './binManifest';
@@ -19,9 +22,9 @@ export async function relocateBin(fromRootPath: string, toRootPath: string, reco
 
   const sourceItems = await readBinItems(fromRootPath);
   const targetItems = await readBinItems(toRootPath);
-  for (const item of sourceItems) {
-    const fromPath = binItemDirectory(fromRootPath, item.id);
-    const toPath = binItemDirectory(toRootPath, item.id);
+  for (const binItem of sourceItems) {
+    const fromPath = binItemDirectory(fromRootPath, binItem.id);
+    const toPath = binItemDirectory(toRootPath, binItem.id);
     await fileSystem.movePath(fromPath, toPath);
     recordMove({ fromPath, toPath });
   }

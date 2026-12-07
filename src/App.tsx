@@ -1,3 +1,7 @@
+// Top-level app shell: title bar with tabs, sidebar, workspace header, and one editor per open tab.
+// Also mounts the app-wide overlays (slash menu, link picker, unsaved prompt, notifications) and the
+// hooks for shortcuts, tab persistence, close guarding, and link maintenance.
+
 import { Button, PlusIcon } from './components';
 import { useActiveTabId, useTabs } from './features/document';
 import { PageEditor } from './features/editor';

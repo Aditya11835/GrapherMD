@@ -1,3 +1,5 @@
+// Generic yes or cancel confirmation dialog built on Dialog, with an optional destructive style.
+
 import { Button } from './Button';
 import { Dialog, DialogActions } from './Dialog';
 

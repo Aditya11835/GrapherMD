@@ -1,3 +1,6 @@
+// The app's icon set as small inline SVG components sharing one stroke style.
+// Icons inherit the current text color and are hidden from screen readers.
+
 import type { ReactNode, SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement>;

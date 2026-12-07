@@ -1,3 +1,6 @@
+// Access to the preload bridge with a clear error when it is missing.
+// Also strips Electron's generic prefix from main-process errors so UI messages read cleanly.
+
 import type { DesktopApi } from './desktopApiContract';
 
 declare global {

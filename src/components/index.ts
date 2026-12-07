@@ -1,3 +1,5 @@
+// Public exports of the shared UI primitives.
+
 import './components.css';
 
 export { Button, IconButton } from './Button';

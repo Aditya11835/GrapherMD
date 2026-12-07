@@ -1,3 +1,7 @@
+// Sandboxed preload script: the only bridge between the renderer and the main process.
+// Exposes a typed `window.desktopApi` (file system and window shell) through contextBridge;
+// each method forwards to one IPC channel.
+
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { WindowFrameState } from '../src/adapters/PlatformShell';
 import type { DesktopApi } from '../src/adapters/electron/desktopApiContract';

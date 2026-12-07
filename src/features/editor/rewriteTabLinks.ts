@@ -1,3 +1,6 @@
+// Applies a link update (after a page moved or was renamed) to an open tab's editor without adding
+// an undo step, keeping a clean tab clean.
+
 import type { Mark, Node as ProseMirrorNode } from '@tiptap/pm/model';
 import type { MarkdownLink } from '../../core/markdownText';
 import { setTabUnsaved } from '../document';

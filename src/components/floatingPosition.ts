@@ -1,3 +1,6 @@
+// Positioning for floating menus (slash menu, link picker): places them below an anchor, flips
+// above when there is no room, and keeps them inside the window.
+
 import type { CSSProperties } from 'react';
 
 export interface AnchorRect {

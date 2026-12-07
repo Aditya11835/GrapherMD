@@ -1,3 +1,6 @@
+// Builds the ProseMirror decorations that classify links (web, page, sub-page, missing) and mark
+// paragraphs that hold only a sub-page link as sub-page blocks.
+
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { LinkDescription } from './types';

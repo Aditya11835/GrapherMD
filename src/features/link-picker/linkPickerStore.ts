@@ -1,3 +1,6 @@
+// State of the link picker and its promise-based API: the editor asks for a link target and awaits
+// the user's choice (a target, remove, or dismissed).
+
 import { useSyncExternalStore } from 'react';
 import { createStore } from '../../core/createStore';
 import type { LinkPickerRequest, LinkPickerResult } from '../editor';

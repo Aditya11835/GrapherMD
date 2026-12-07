@@ -1,3 +1,7 @@
+/*
+  Styles for the vault switcher, vault forms, and the welcome screen.
+*/
+
 .vault-switcher {
   anchor-name: --vault-switcher;
   display: flex;

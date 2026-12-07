@@ -1,3 +1,6 @@
+// Low-level disk operations used by the file handlers: existence checks, moves, copies, and
+// permanent removal. Moves refuse to overwrite, and case-only renames work on case-insensitive disks.
+
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isInsideRoot } from './pathAccess';

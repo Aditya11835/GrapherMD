@@ -1,3 +1,6 @@
+// Types shared by the editor and the features that serve it: link kinds and descriptions, link
+// picker requests and results, and the EditorHost interface the app provides.
+
 import type { ReactNode } from 'react';
 
 export type LinkKind = 'web' | 'page' | 'subpage' | 'missing';

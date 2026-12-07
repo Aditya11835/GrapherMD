@@ -1,3 +1,6 @@
+// Crash-safe file writing: content goes to a temp file that is then renamed over the target.
+// Also identifies "file not found" errors so callers can treat them as empty results.
+
 import fs from 'node:fs/promises';
 import path from 'node:path';
 

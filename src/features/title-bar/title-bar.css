@@ -1,3 +1,7 @@
+/*
+  Styles for the title bar and its tabs, including room for the native window buttons.
+*/
+
 .title-bar {
   display: flex;
   flex-shrink: 0;

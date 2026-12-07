@@ -1,3 +1,6 @@
+// One row of the page tree: expand toggle, title (with a file-name hint for same-titled siblings),
+// inline rename, and hover actions.
+
 import { memo, type CSSProperties, type KeyboardEvent } from 'react';
 import { ChevronRightIcon, FolderIcon, IconButton, PageIcon, PencilIcon, PlusIcon, TrashIcon } from '../../components';
 import { getBaseName } from '../../core/paths';

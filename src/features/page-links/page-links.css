@@ -1,3 +1,7 @@
+/*
+  Styles for the backlinks panel under a page.
+*/
+
 .backlinks {
   margin-top: var(--space-7);
   padding-top: var(--space-4);

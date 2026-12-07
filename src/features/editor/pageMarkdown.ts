@@ -1,3 +1,6 @@
+// Converts between file text and editor Markdown. For vault pages the "# Title" line is lifted out
+// and headings move up one level; saving reverses both.
+
 import { joinMarkdownFile, splitFrontMatter, splitTitleLine, withTitleLine } from '../../core/markdownFile';
 import { shiftAtxHeadings } from '../../core/markdownText';
 import type { EditorFileInfo } from './types';

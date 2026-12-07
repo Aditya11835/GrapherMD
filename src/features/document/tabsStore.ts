@@ -1,3 +1,7 @@
+// Store of open document tabs: which files are open, which one is active, their titles, and
+// whether they have unsaved changes. Opening, closing, reloading, and following renames happen here;
+// the unsaved state is also reported to the main process for the close guard.
+
 import { platformShell } from '../../adapters';
 import { createStore } from '../../core/createStore';
 import { isSamePath } from '../../core/paths';

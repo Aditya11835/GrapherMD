@@ -1,3 +1,5 @@
+// Sidebar button that opens the Bin dialog.
+
 import { useState } from 'react';
 import { TrashIcon } from '../../components';
 import { BinDialog } from './BinDialog';

@@ -1,3 +1,6 @@
+// TipTap extension that opens the slash menu when "/" is typed and runs the chosen command.
+// Bridges TipTap's suggestion plugin to the menu store and its keyboard handling.
+
 import { Extension } from '@tiptap/core';
 import { PluginKey } from '@tiptap/pm/state';
 import Suggestion, { type SuggestionKeyDownProps, type SuggestionProps } from '@tiptap/suggestion';
@@ -14,7 +17,7 @@ function syncMenu(props: SlashSuggestionProps): void {
   showSlashMenu({
     items: props.items,
     caretRect: caretRect ? { top: caretRect.top, bottom: caretRect.bottom, left: caretRect.left } : null,
-    selectItem: (item) => props.command(item),
+    selectItem: (commandItem) => props.command(commandItem),
   });
 }
 

@@ -1,3 +1,6 @@
+// Builds the link picker's option list from the vaults and pages: a browsable tree when the field is
+// empty, otherwise web address, matching pages with their location, and a create option.
+
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { toWebHref } from '../../core/linkPaths';
 import { buildPageTree, flattenVisibleTree, type PageTreeNode } from '../../core/pageTree';

@@ -1,9 +1,13 @@
+// One tab's editor pane: reads the file once per tab session, prepares it for the editor, and shows
+// the loaded editor (or an error). Hidden rather than unmounted when the tab is inactive.
+
 import { useEffect, useState } from 'react';
 import { fileSystem } from '../../adapters';
 import { LoadedEditor } from './LoadedEditor';
 import { contentForEditor, type EditorContentSource } from './pageMarkdown';
 import type { EditorFileInfo, EditorHost } from './types';
 import './editor.css';
+import './links.css';
 
 type LoadState =
   | { status: 'loading' }

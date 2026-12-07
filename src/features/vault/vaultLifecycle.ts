@@ -1,3 +1,6 @@
+// Creating and renaming vaults: enforces unique vault names, writes vault metadata, imports folders
+// by copy, and announces a renamed vault's folder move so links into it are updated.
+
 import { fileSystem } from '../../adapters';
 import { getBaseName, isPathInside, safeFileStem } from '../../core/paths';
 import { createVaultConfig } from '../../core/vaultMetadata';

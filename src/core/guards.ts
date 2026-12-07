@@ -1,3 +1,5 @@
+// Type guards for validating untyped JSON read from disk or received over IPC.
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

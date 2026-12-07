@@ -1,3 +1,6 @@
+// Generates numbered names ("Name 2", "Name 3") and the case-sensitive or case-insensitive
+// "is taken" checks used for vault names, page files, and default page titles.
+
 // Returns baseName, or the first of "baseName 2", "baseName 3"... that isTaken accepts.
 export function uniqueName(baseName: string, isTaken: (candidate: string) => boolean): string {
   let candidate = baseName;

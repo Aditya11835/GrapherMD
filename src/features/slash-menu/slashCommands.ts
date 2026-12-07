@@ -1,3 +1,6 @@
+// The list of blocks the slash menu can insert (headings, lists, quote, code, divider, link,
+// sub-page, and more) and the filter that matches them to what was typed.
+
 import type { Editor, Range } from '@tiptap/core';
 import type { SlashCommandContext, SlashCommandItem } from './types';
 

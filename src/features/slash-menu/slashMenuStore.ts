@@ -1,3 +1,5 @@
+// State of the slash menu (open, items, selection, caret position) and its selection actions.
+
 import { useSyncExternalStore } from 'react';
 import { createStore } from '../../core/createStore';
 import type { SlashCommandItem } from './types';

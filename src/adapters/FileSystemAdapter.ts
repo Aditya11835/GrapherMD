@@ -1,3 +1,6 @@
+// Platform-neutral contract for every file operation the app performs.
+// Features depend on this interface only, so web and mobile storage can be added without touching them.
+
 export interface VaultFileEntry {
   path: string;
   relativePath: string;

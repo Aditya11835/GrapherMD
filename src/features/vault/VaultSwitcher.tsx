@@ -1,3 +1,5 @@
+// Vault menu at the top of the sidebar: switch, add, rename, and move vaults to the Bin.
+
 import { useRef, useState } from 'react';
 import { CheckIcon, ChevronDownIcon, Dialog, IconButton, PencilIcon, PlusIcon, TrashIcon } from '../../components';
 import type { VaultRegistryEntry } from '../../core/appConfig';

@@ -1,3 +1,6 @@
+// Keeps the window chrome in step with the app: records the frame state (for the thin window edge)
+// and sends the theme's colors to the native window buttons.
+
 import { useEffect } from 'react';
 import { platformShell, type WindowFrameState } from '../../adapters';
 import { useTheme } from '../theme';

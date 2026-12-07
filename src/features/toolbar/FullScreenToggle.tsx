@@ -1,3 +1,5 @@
+// Toolbar button that enters or leaves full screen and follows changes made with F11.
+
 import { useEffect, useState } from 'react';
 import { platformShell } from '../../adapters';
 import { ExpandIcon, IconButton, ShrinkIcon } from '../../components';

@@ -1,3 +1,6 @@
+// Page commands that span features: open pages and files in tabs, create pages and sub-pages,
+// switch vaults, and keep the sidebar on the active tab's vault.
+
 import { getDirName, pageTitleFromPath, stripMarkdownExtension } from '../../core/paths';
 import { activeTab, openTab, showNoTab, tabsStore } from '../document';
 import { notifyError } from '../notifications';

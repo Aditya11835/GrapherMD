@@ -1,3 +1,8 @@
+/*
+  Design tokens: fonts, type sizes, spacing, radii, layout sizes, motion, and the dark and light
+  color palettes.
+*/
+
 :root {
   --font-ui: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-reading: 'Literata Variable', Georgia, serif;

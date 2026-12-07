@@ -1,3 +1,6 @@
+// Builds the links index: reads each page's outgoing links (reusing unchanged entries from
+// .vault/links-index.json), keeps the in-memory index current, and updates single files after saves.
+
 import { fileSystem, readJsonFile, writeJsonFile } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { resolveLinkTarget } from '../../core/linkPaths';

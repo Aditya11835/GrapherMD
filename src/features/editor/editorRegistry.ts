@@ -1,3 +1,6 @@
+// Registry of the editor instance and saved state for each open tab, kept outside React so typing
+// never re-renders the app. Exposes the active tab's editor to the toolbar.
+
 import type { Editor } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { useSyncExternalStore } from 'react';

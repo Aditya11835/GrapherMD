@@ -1,3 +1,5 @@
+// Public API of the Bin feature.
+
 export { BinButton } from './BinButton';
 export { DeleteVaultDialog } from './DeleteVaultDialog';
 export { startBinMaintenance } from './binMaintenance';

@@ -1,3 +1,5 @@
+// React hooks that subscribe to the open tabs, the active tab, or one tab.
+
 import { useSyncExternalStore } from 'react';
 import { type DocumentTab, tabsStore } from './tabsStore';
 

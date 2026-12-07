@@ -1,3 +1,6 @@
+// IPC handlers for the file system channels (list, read, write, move, copy, remove, exists).
+// Every path argument is checked against the allow-list in pathAccess before touching the disk.
+
 import { app, ipcMain } from 'electron';
 import type { Dirent } from 'node:fs';
 import fs from 'node:fs/promises';

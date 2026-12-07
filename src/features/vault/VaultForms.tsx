@@ -1,3 +1,5 @@
+// Forms to create a vault (optionally importing a copy of a folder) and to rename a vault.
+
 import { useState, type FormEvent } from 'react';
 import { fileSystem } from '../../adapters';
 import { Button, DialogActions, FolderIcon, TextField } from '../../components';

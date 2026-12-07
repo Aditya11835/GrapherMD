@@ -1,3 +1,5 @@
+// Settings dialog: shows the vaults location and lets the user move all vaults to a new folder.
+
 import { useState } from 'react';
 import { fileSystem } from '../../adapters';
 import { Button, ConfirmDialog, Dialog, DialogActions, FolderIcon } from '../../components';

@@ -1,3 +1,6 @@
+// Saving tabs: Save, Save all, and Save As. Serializes the editor content back to Markdown
+// (restoring the title line and heading levels for vault pages) and records the saved state.
+
 import { fileSystem } from '../../adapters';
 import { findTab, moveTabToFile, reloadTab, setTabUnsaved, tabsStore } from '../document';
 import { notifyError } from '../notifications';

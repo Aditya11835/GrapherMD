@@ -1,3 +1,6 @@
+// The themed window title bar that replaces the system one. Holds the tab strip; empty areas drag
+// the window and native window buttons are drawn over its reserved edge.
+
 import { TabStrip } from './TabStrip';
 import { useWindowChrome } from './useWindowChrome';
 import './title-bar.css';

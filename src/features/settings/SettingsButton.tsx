@@ -1,3 +1,5 @@
+// Sidebar button that opens the settings dialog.
+
 import { useState } from 'react';
 import { SettingsIcon } from '../../components';
 import { SettingsDialog } from './SettingsDialog';

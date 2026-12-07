@@ -1,3 +1,6 @@
+// Keeps the Bin current: loads it for the vaults location, purges items past the retention period,
+// and repeats when the location changes and hourly while the app is open.
+
 import { notifyError } from '../notifications';
 import { vaultStore } from '../vault';
 import { loadBinItems } from './binManifest';

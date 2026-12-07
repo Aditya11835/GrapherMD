@@ -1,3 +1,6 @@
+// Data model of the Bin: vault and page items, the manifest file, retention period, and pure helpers
+// for Bin paths and expiry. Shared by the renderer Bin feature and its maintenance tasks.
+
 import { isNonEmptyString, isRecord, readStringArray } from './guards';
 import { parsePageTitles } from './pageTitles';
 import { joinPath } from './paths';

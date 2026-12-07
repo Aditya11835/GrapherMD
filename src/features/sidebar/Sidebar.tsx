@@ -1,3 +1,5 @@
+// The sidebar: vault switcher, New page button, page tree, and the Bin and Settings buttons.
+
 import { useState } from 'react';
 import { Button, PlusIcon } from '../../components';
 import type { VaultRegistryEntry } from '../../core/appConfig';

@@ -1,3 +1,6 @@
+// What links mean in the app: describes a link for styling and tooltips, and opens it (browser for
+// web links, a tab for pages, creating a missing page where the link points).
+
 import { fileSystem } from '../../adapters';
 import { isExternalHref, resolveLinkTarget } from '../../core/linkPaths';
 import { getBaseName, getDirName, hasMarkdownExtension, stripMarkdownExtension, toPosixPath } from '../../core/paths';

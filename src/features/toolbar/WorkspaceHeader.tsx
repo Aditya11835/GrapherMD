@@ -1,3 +1,6 @@
+// Header above the editor: sidebar toggle, undo and redo, breadcrumb title, save, theme, and full
+// screen controls.
+
 import { IconButton, SaveIcon } from '../../components';
 import { SidebarToggle } from '../sidebar';
 import { ThemeToggle } from '../theme';

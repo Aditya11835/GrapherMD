@@ -1,3 +1,5 @@
+// Public API of the document feature: the open tabs and their state.
+
 export {
   activateTab,
   activeTab,

@@ -1,3 +1,5 @@
+// Toolbar button that switches between the dark and light themes.
+
 import { IconButton, MoonIcon, SunIcon } from '../../components';
 import { toggleTheme } from './themeStore';
 import { useTheme } from './useTheme';

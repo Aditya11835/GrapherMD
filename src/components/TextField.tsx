@@ -1,3 +1,5 @@
+// Labeled text input with an optional hint line, used by forms across the app.
+
 import { useId, type InputHTMLAttributes } from 'react';
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {

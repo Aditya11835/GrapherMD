@@ -1,3 +1,5 @@
+// Types for slash commands and the context the editor provides to them.
+
 import type { Editor, Range } from '@tiptap/core';
 export interface SlashCommandContext {
   canCreateSubPage: () => boolean;

@@ -1,3 +1,6 @@
+// FileSystemAdapter implementation for the desktop app.
+// Each method calls the preload bridge, which forwards to a main-process IPC handler.
+
 import type { FileSystemAdapter } from '../FileSystemAdapter';
 import { callDesktopApi, getDesktopApi } from './getDesktopApi';
 

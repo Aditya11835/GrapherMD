@@ -1,4 +1,5 @@
-// Line-level helpers that skip fenced code blocks and inline code, where "#" and "[..](..)" are literal.
+// Text-level Markdown helpers that work line by line and skip fenced and inline code, where "#"
+// and "[..](..)" are literal: finding and rewriting links, and shifting heading levels.
 
 const FENCE_PATTERN = /^ {0,3}(`{3,}|~{3,})/;
 const INLINE_CODE_PATTERN = /(`+)[^`]*?\1/g;

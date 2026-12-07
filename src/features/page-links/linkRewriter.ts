@@ -1,3 +1,6 @@
+// Rewrites links after pages move or are renamed, in files on disk and in open tabs, so every
+// link keeps pointing at the same page. Link text equal to the old title takes the new title.
+
 import { fileSystem } from '../../adapters';
 import { isExternalHref, linkHrefBetween, resolveLinkTarget } from '../../core/linkPaths';
 import { rewriteMarkdownLinks, type MarkdownLink } from '../../core/markdownText';

@@ -1,3 +1,5 @@
+// Shared types for the sidebar: page tree nodes, row handlers, and the sidebar's props.
+
 import type { PageTreeNode } from '../../core/pageTree';
 import type { VaultPage } from '../vault';
 

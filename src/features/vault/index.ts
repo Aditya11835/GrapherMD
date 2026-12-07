@@ -1,3 +1,5 @@
+// Public API of the vault feature.
+
 export { VaultSwitcher } from './VaultSwitcher';
 export { WelcomeScreen } from './WelcomeScreen';
 export {

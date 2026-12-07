@@ -1,3 +1,6 @@
+// Breadcrumb in the workspace header: the active page's vault and parents, its title, and an
+// unsaved-changes dot.
+
 import { useActiveTabId, useTab } from '../document';
 import type { ActiveDocumentInfo } from '../workspace';
 

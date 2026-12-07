@@ -1,3 +1,5 @@
+// Store and helpers for app notifications: info and error messages that dismiss themselves.
+
 import { createStore } from '../../core/createStore';
 
 export type NotificationTone = 'error' | 'info';

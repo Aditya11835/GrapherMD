@@ -1,3 +1,6 @@
+// Discovers vaults in the vaults location (folders with .vault/vault.json) and resolves repeated
+// ids and names from hand-copied folders.
+
 import { fileSystem } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { getBaseName, joinPath, safeFileStem } from '../../core/paths';

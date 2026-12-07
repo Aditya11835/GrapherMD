@@ -1,3 +1,6 @@
+// Store of vault state (status, config, vaults, active vault, pages) with React hooks and helpers
+// that require an active vault or vaults location.
+
 import { useSyncExternalStore } from 'react';
 import { platformShell } from '../../adapters';
 import { createEmptyAppConfig, type AppConfig, type VaultRegistryEntry } from '../../core/appConfig';

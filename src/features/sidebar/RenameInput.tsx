@@ -1,3 +1,5 @@
+// Inline text field for renaming a page in the tree; Enter commits, Escape cancels.
+
 import { useRef, type KeyboardEvent } from 'react';
 
 interface RenameInputProps {

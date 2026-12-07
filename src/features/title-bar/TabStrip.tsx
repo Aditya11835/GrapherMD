@@ -1,3 +1,6 @@
+// The strip of page tabs in the title bar: activate, close (button or middle-click), unsaved dot,
+// location hints for repeated titles, and sideways wheel scrolling.
+
 import { useEffect, useRef, type MouseEvent, type WheelEvent } from 'react';
 import { CloseIcon } from '../../components';
 import { activateTab, useActiveTabId, useTabs, type DocumentTab } from '../document';

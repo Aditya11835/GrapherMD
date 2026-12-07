@@ -1,3 +1,5 @@
+// Toolbar button that collapses or expands the sidebar.
+
 import { IconButton, SidebarIcon } from '../../components';
 import { toggleSidebar, useIsSidebarCollapsed } from './sidebarStore';
 

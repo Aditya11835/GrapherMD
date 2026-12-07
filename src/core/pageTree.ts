@@ -1,3 +1,6 @@
+// Builds the sidebar's page tree from a flat page list (pages, sub-page folders, or both) and
+// flattens it into visible rows for the expanded nodes. Marks siblings that share a title.
+
 import { getBaseName, getDirName, stripMarkdownExtension } from './paths';
 
 export interface TreePageSource {
