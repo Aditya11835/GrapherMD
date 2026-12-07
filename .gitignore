@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Vite & TypeScript Build Outputs
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Electron Build & Packaging Outputs
+dist-electron/
+release/
+out/
+build/
+
+# Capacitor Mobile Native Artifacts (when added)
+android/app/build/
+ios/App/Pods/
+.capacitor/
+
+# Logs & Runtime Diagnostics
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment Variables & OAuth Secrets (Google Drive API keys)
+.env
+.env.local
+.env.*.local
+client_secret*.json
+
+# Local Test Vaults & Scratch Markdown Files
+test-vault/
+*.vault
+
+# Editor & OS Files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Coding agent skills, instructions, and temporary files
+CLAUDE.md
+.claude/
