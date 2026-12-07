@@ -46,7 +46,3 @@ test-vault/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Coding agent skills, instructions, and temporary files
-CLAUDE.md
-.claude/
