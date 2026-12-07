@@ -1,0 +1,17 @@
+import type { PlatformShell } from '../PlatformShell';
+import { callDesktopApi, getDesktopApi } from './getDesktopApi';
+
+const bridge = () => getDesktopApi().shell;
+
+export const electronShell: PlatformShell = {
+  get platform() {
+    return bridge().platform;
+  },
+  toggleFullScreen: () => callDesktopApi(() => bridge().toggleFullScreen()),
+  onFullScreenChange: (listener) => bridge().onFullScreenChange(listener),
+  setDirtyState: (hasUnsavedChanges) => bridge().setDirtyState(hasUnsavedChanges),
+  onCloseRequested: (listener) => bridge().onCloseRequested(listener),
+  confirmClose: () => bridge().confirmClose(),
+  readAppConfig: () => callDesktopApi(() => bridge().readAppConfig()),
+  writeAppConfig: (config) => callDesktopApi(() => bridge().writeAppConfig(config)),
+};

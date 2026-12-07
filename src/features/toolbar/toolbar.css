@@ -1,0 +1,29 @@
+.workspace-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--header-height);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.workspace-header__group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.workspace-header__group:last-child {
+  justify-content: flex-end;
+}
+
+.workspace-header__title {
+  max-width: 48vw;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-ui);
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

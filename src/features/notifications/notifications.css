@@ -1,0 +1,39 @@
+.notification-region {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 20;
+  display: grid;
+  gap: var(--space-2);
+  width: min(360px, calc(100vw - var(--space-6)));
+  pointer-events: none;
+}
+
+.notification {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border-radius: var(--radius-menu);
+  background: var(--raised);
+  box-shadow: var(--shadow-floating);
+  pointer-events: auto;
+  animation: notification-enter var(--duration-settle) var(--ease-out);
+}
+
+.notification--error {
+  border-left: 3px solid var(--danger);
+}
+
+.notification__message {
+  flex: 1;
+  margin: 5px 0 0;
+  line-height: 1.5;
+}
+
+@keyframes notification-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

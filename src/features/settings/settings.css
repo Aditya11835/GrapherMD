@@ -1,0 +1,45 @@
+.location-path {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: var(--canvas);
+  font-family: var(--font-code);
+  font-size: var(--text-ui-small);
+}
+
+.location-path svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.location-path span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.location-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.settings-section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.settings-section__title {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: 600;
+}
+
+.settings-section__hint {
+  margin: 0;
+  color: var(--text-muted);
+}
