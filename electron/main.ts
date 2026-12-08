@@ -6,6 +6,7 @@ import { app, BrowserWindow, Menu } from 'electron';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadAppConfig } from './ipc/appConfigStore';
+import { registerConfigHandlers } from './ipc/configHandlers';
 import { registerDialogHandlers } from './ipc/dialogHandlers';
 import { registerFsHandlers } from './ipc/fsHandlers';
 import { attachWindowBehavior, registerWindowHandlers } from './ipc/windowHandlers';
@@ -71,6 +72,7 @@ async function startApp(): Promise<void> {
   installApplicationMenu();
   registerFsHandlers();
   registerDialogHandlers();
+  registerConfigHandlers();
   registerWindowHandlers();
   await loadAppConfig();
   createMainWindow();
