@@ -1,31 +1,21 @@
 // Electron main process entry point.
-// Creates the app window with the themed, hidden title bar, installs the minimal application menu,
-// and registers every IPC handler module before the window loads.
+// Applies the graphics startup switches (restarting a packaged Linux build once if the GPU driver
+// environment needs it), creates the workspace window, installs the minimal application menu, and
+// registers every IPC handler module before the window loads. Closing the workspace also closes
+// the settings window.
 
-import { app, BrowserWindow, Menu } from 'electron';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { app, Menu, type BrowserWindow } from 'electron';
+import { createAppWindow } from './appWindows';
+import { applyGraphicsSwitches, relaunchWithGpuEnvironment } from './graphicsSwitches';
 import { loadAppConfig } from './ipc/appConfigStore';
 import { registerConfigHandlers } from './ipc/configHandlers';
 import { registerDialogHandlers } from './ipc/dialogHandlers';
 import { registerFsHandlers } from './ipc/fsHandlers';
-import { attachWindowBehavior, registerWindowHandlers } from './ipc/windowHandlers';
+import { registerSettingsHandlers } from './ipc/settingsHandlers';
+import { registerWindowHandlers } from './ipc/windowHandlers';
+import { closeSettingsWindow } from './settingsWindow';
 
-const electronDistDir = path.dirname(fileURLToPath(import.meta.url));
-const rendererIndexPath = path.join(electronDistDir, '../dist/index.html');
-const devServerUrl = process.env.VITE_DEV_SERVER_URL;
-
-// Matches the dark theme canvas so resizes and the first frame never flash white.
-const WINDOW_BACKGROUND_COLOR = '#1B1D1C';
-// The renderer draws the title bar (with the tab strip); these match its height and dark surface
-// until the renderer sends the active theme's colors.
-const TITLE_BAR_HEIGHT = 38;
-const TITLE_BAR_OVERLAY = { color: '#212423', symbolColor: '#D3D8D3', height: TITLE_BAR_HEIGHT };
-
-function titleBarOptions(): Electron.BrowserWindowConstructorOptions {
-  if (process.platform === 'darwin') return { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 12 } };
-  return { titleBarStyle: 'hidden', titleBarOverlay: TITLE_BAR_OVERLAY };
-}
+let workspaceWindow: BrowserWindow | null = null;
 
 function installApplicationMenu(): void {
   // macOS needs Edit menu roles for clipboard shortcuts; elsewhere the default menu's reload
@@ -38,33 +28,13 @@ function installApplicationMenu(): void {
 }
 
 function createMainWindow(): void {
-  const mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 820,
-    minWidth: 720,
-    minHeight: 480,
-    show: false,
-    title: 'Markdown Editor',
-    backgroundColor: WINDOW_BACKGROUND_COLOR,
-    ...titleBarOptions(),
-    webPreferences: {
-      preload: path.join(electronDistDir, 'preload.mjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      spellcheck: true,
-    },
+  const mainWindow = createAppWindow({ view: 'workspace', title: 'Markdown Editor', width: 1280, height: 820, minWidth: 720, minHeight: 480 });
+  workspaceWindow = mainWindow;
+  // Settings only make sense beside the workspace, and would otherwise keep the app running.
+  mainWindow.on('closed', () => {
+    if (workspaceWindow === mainWindow) workspaceWindow = null;
+    closeSettingsWindow();
   });
-
-  const appUrl = devServerUrl ?? pathToFileURL(rendererIndexPath).href;
-  attachWindowBehavior(mainWindow, appUrl);
-  mainWindow.once('ready-to-show', () => mainWindow.show());
-
-  if (devServerUrl) {
-    void mainWindow.loadURL(devServerUrl);
-    return;
-  }
-  void mainWindow.loadFile(rendererIndexPath);
 }
 
 async function startApp(): Promise<void> {
@@ -74,16 +44,20 @@ async function startApp(): Promise<void> {
   registerDialogHandlers();
   registerConfigHandlers();
   registerWindowHandlers();
+  registerSettingsHandlers(() => workspaceWindow);
   await loadAppConfig();
   createMainWindow();
 }
 
 app.on('activate', () => {
-  if (app.isReady() && BrowserWindow.getAllWindows().length === 0) createMainWindow();
+  if (app.isReady() && !workspaceWindow) createMainWindow();
 });
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
-void startApp();
+if (!relaunchWithGpuEnvironment()) {
+  applyGraphicsSwitches();
+  void startApp();
+}

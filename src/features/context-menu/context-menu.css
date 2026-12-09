@@ -1,0 +1,129 @@
+/*
+  Styles for the app's right-click menu and its Styles submenu: rows with a glyph column, label,
+  and shortcut hint, plus separators, disabled rows, and the checked state of active styles.
+*/
+
+.context-menu {
+  position: fixed;
+  z-index: 45;
+  display: grid;
+  min-width: 200px;
+  padding: var(--space-1);
+  border-radius: var(--radius-menu);
+  background: var(--raised);
+  box-shadow: var(--shadow-floating);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  animation: context-menu-open 90ms var(--ease-out);
+}
+
+.context-menu--submenu {
+  min-width: 232px;
+}
+
+@keyframes context-menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.context-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.context-menu__item:focus {
+  outline: none;
+  background: var(--row-active);
+}
+
+.context-menu__item:disabled {
+  color: var(--text-muted);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.context-menu__glyph {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  color: var(--text-muted);
+  font-family: var(--font-reading);
+  font-size: 13px;
+}
+
+.context-menu__glyph--bold {
+  font-weight: 750;
+}
+
+.context-menu__glyph--italic {
+  font-style: italic;
+}
+
+.context-menu__glyph--strike {
+  text-decoration: line-through;
+}
+
+.context-menu__glyph--underline {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.context-menu__glyph--code {
+  font-family: var(--font-code);
+  font-size: 10px;
+}
+
+.context-menu__glyph--clear {
+  font-size: 12px;
+  text-decoration: line-through;
+}
+
+.context-menu__item[aria-checked='true'] .context-menu__glyph {
+  color: var(--ink);
+}
+
+.context-menu__label {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.context-menu__check {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ink);
+}
+
+.context-menu__shortcut {
+  flex-shrink: 0;
+  margin-left: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  white-space: nowrap;
+}
+
+.context-menu__arrow {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: var(--space-3);
+  color: var(--text-muted);
+}
+
+.context-menu__separator {
+  height: 1px;
+  margin: var(--space-1) var(--space-1);
+  background: var(--hairline);
+}

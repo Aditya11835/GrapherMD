@@ -47,6 +47,8 @@
   --danger: #d99088;
   --link: #79a8f2;
   --window-edge: #3d4a5c;
+  --inline-code-text: #e8968b;
+  --inline-code-background: rgb(211 216 211 / 0.08);
 
   --row-hover: rgb(211 216 211 / 0.06);
   --row-active: rgb(147 171 218 / 0.14);
@@ -68,6 +70,8 @@
   --danger: #a9443b;
   --link: #1f5fc4;
   --window-edge: #b9c4d6;
+  --inline-code-text: #b8433a;
+  --inline-code-background: rgb(38 42 40 / 0.06);
 
   --row-hover: rgb(38 42 40 / 0.05);
   --row-active: rgb(58 87 148 / 0.11);

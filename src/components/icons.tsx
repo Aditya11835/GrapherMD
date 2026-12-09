@@ -119,3 +119,35 @@ export const ExternalLinkIcon = (props: IconProps) => (
 export const UnlinkIcon = (props: IconProps) => (
   <Icon {...props}><path d="M6.5 9.5 5 11a2.1 2.1 0 0 1-3-3l1.5-1.5M9.5 6.5 11 5a2.1 2.1 0 0 1 3 3l-1.5 1.5M3 3l10 10" /></Icon>
 );
+
+export const NewPageIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7.5A.5.5 0 0 1 3.5 13V3a.5.5 0 0 1 .5-.5Z" />
+    <path d="M8 7.25v4M6 9.25h4" />
+  </Icon>
+);
+
+export const SortIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M5 3v10M2.75 10.75 5 13l2.25-2.25M11 13V3M8.75 5.25 11 3l2.25 2.25" /></Icon>
+);
+
+export const ExpandAllIcon = (props: IconProps) => (
+  <Icon {...props}><path d="m5 6 3-3 3 3M5 10l3 3 3-3" /></Icon>
+);
+
+export const CollapseAllIcon = (props: IconProps) => (
+  <Icon {...props}><path d="m5 3 3 3 3-3M5 13l3-3 3 3" /></Icon>
+);
+
+export const SearchIcon = (props: IconProps) => (
+  <Icon {...props}><circle cx="7" cy="7" r="4.25" /><path d="m10.25 10.25 3 3" /></Icon>
+);
+
+export const PaletteIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M8 2.5a5.5 5.5 0 1 0 0 11c.8 0 1.2-.5 1.2-1.1 0-.7-.5-1-.5-1.6 0-.6.5-1 1.1-1h1.4a2.3 2.3 0 0 0 2.3-2.3c0-2.8-2.5-5-5.5-5Z" />
+    <circle cx="5.25" cy="7" r=".6" fill="currentColor" stroke="none" />
+    <circle cx="7.5" cy="5" r=".6" fill="currentColor" stroke="none" />
+    <circle cx="10.25" cy="5.75" r=".6" fill="currentColor" stroke="none" />
+  </Icon>
+);

@@ -1,13 +1,13 @@
-// The sidebar: vault switcher, New page button, page tree, and the Bin and Settings buttons.
+// The sidebar: vault switcher, page actions (new, sort, expand, collapse), page tree, and the Bin
+// and Settings buttons.
 
 import { useState } from 'react';
-import { Button, PlusIcon } from '../../components';
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { BinButton, DeleteVaultDialog } from '../bin';
 import { SettingsButton } from '../settings';
 import { useActiveVault, useVaultPages, VaultSwitcher } from '../vault';
 import { PageTree } from './PageTree';
-import { startRenamingPage } from './pageTreeStore';
+import { SidebarActions } from './SidebarActions';
 import { useIsSidebarCollapsed } from './sidebarStore';
 import type { SidebarProps } from './types';
 import './sidebar.css';
@@ -18,19 +18,11 @@ export function Sidebar({ onOpenPage, onCreatePage, onSwitchVault }: SidebarProp
   const hasPages = useVaultPages().length > 0;
   const [vaultAwaitingDelete, setVaultAwaitingDelete] = useState<VaultRegistryEntry | null>(null);
 
-  const createTopLevelPage = async () => {
-    const createdPage = await onCreatePage();
-    if (createdPage) startRenamingPage(createdPage.relativePath);
-  };
-
   return (
     <aside className="sidebar" aria-label="Pages" inert={isCollapsed}>
       <div className="sidebar__header">
         <VaultSwitcher onSwitchVault={onSwitchVault} onRequestDeleteVault={setVaultAwaitingDelete} />
-        <Button variant="secondary" className="sidebar__new-page" onClick={createTopLevelPage} disabled={!activeVault}>
-          <PlusIcon />
-          New page
-        </Button>
+        <SidebarActions onCreatePage={onCreatePage} />
       </div>
 
       <nav className="sidebar__pages" aria-label="Vault pages">

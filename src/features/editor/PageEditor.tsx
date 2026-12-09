@@ -6,6 +6,7 @@ import { fileSystem } from '../../adapters';
 import { LoadedEditor } from './LoadedEditor';
 import { contentForEditor, type EditorContentSource } from './pageMarkdown';
 import type { EditorFileInfo, EditorHost } from './types';
+import './code.css';
 import './editor.css';
 import './links.css';
 

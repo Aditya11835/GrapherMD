@@ -1,5 +1,6 @@
 /*
-  Styles for the shared UI primitives: buttons, icon buttons, dialogs, and text fields.
+  Styles for the shared UI primitives: buttons, icon buttons, hint toolbars, dialogs, and text
+  fields.
 */
 
 .button {
@@ -72,6 +73,38 @@
 .icon-button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.hint-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* The first hint waits, then fades in slowly; once warm, hints switch almost instantly. */
+.hint-toolbar__hint {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-row);
+  background: var(--text);
+  color: var(--canvas);
+  font-size: var(--text-ui-small);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 90ms ease;
+}
+
+.hint-toolbar__hint[data-visible] {
+  opacity: 1;
+  transition: opacity 250ms ease 450ms;
+}
+
+.hint-toolbar__hint[data-visible][data-warm] {
+  transition: opacity 60ms ease;
 }
 
 .dialog {

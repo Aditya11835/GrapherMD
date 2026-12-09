@@ -1,0 +1,54 @@
+/*
+  Styles for the sidebar's Sort pages dropdown: a small floating list with the current order
+  checked.
+*/
+
+.sort-menu-control {
+  display: contents;
+}
+
+.sort-menu {
+  position: fixed;
+  z-index: 45;
+  display: grid;
+  min-width: 196px;
+  padding: var(--space-1);
+  border-radius: var(--radius-menu);
+  background: var(--raised);
+  box-shadow: var(--shadow-floating);
+  animation: sort-menu-open var(--duration-quick) var(--ease-out);
+}
+
+@keyframes sort-menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.sort-menu__choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sort-menu__choice:focus {
+  outline: none;
+  background: var(--row-active);
+}
+
+.sort-menu__check {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ink);
+}

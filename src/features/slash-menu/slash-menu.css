@@ -1,5 +1,5 @@
 /*
-  Styles for the slash menu.
+  Styles for the slash menu: the scrolling list, its rows, glyph tiles, and the empty message.
 */
 
 .slash-menu {
@@ -9,6 +9,7 @@
   max-height: min(340px, calc(100vh - 16px));
   padding: var(--space-1);
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: var(--radius-menu);
   background: var(--raised);
   box-shadow: var(--shadow-floating);

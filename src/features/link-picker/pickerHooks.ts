@@ -1,7 +1,6 @@
-// Hooks used by the link picker: expanded tree rows, closing on an outside press, and placing the
-// bubble next to the caret.
+// Hooks used by the link picker: expanded tree rows and placing the bubble next to the caret.
 
-import { useEffect, useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react';
+import { useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react';
 import { floatingPositionNear, type AnchorRect } from '../../components';
 
 export function useExpandedKeys(initialKeys: string[]) {
@@ -15,17 +14,6 @@ export function useExpandedKeys(initialKeys: string[]) {
     });
   const toggleExpanded = (expandKey: string) => setExpanded(expandKey, !expandedKeys.has(expandKey));
   return { expandedKeys, setExpanded, toggleExpanded };
-}
-
-// Capture phase, so a press on the editor closes the picker before the editor reacts to it.
-export function useOutsidePress(elementRef: RefObject<HTMLElement | null>, onOutsidePress: () => void): void {
-  useEffect(() => {
-    const handlePress = (event: MouseEvent) => {
-      if (event.target instanceof Node && !elementRef.current?.contains(event.target)) onOutsidePress();
-    };
-    document.addEventListener('mousedown', handlePress, true);
-    return () => document.removeEventListener('mousedown', handlePress, true);
-  }, [elementRef, onOutsidePress]);
 }
 
 // Places the picker next to its anchor and keeps the highlighted option scrolled into view. It starts

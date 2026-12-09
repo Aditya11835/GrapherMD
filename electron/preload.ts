@@ -3,7 +3,8 @@
 // each method forwards to one IPC channel.
 
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { WindowFrameState } from '../src/adapters/PlatformShell';
+import type { VaultRelocationRequest, WindowFrameState } from '../src/adapters/PlatformShell';
+import type { AppConfig } from '../src/core/appConfig';
 import type { DesktopApi } from '../src/adapters/electron/desktopApiContract';
 import { IpcChannel } from './ipc/channels';
 
@@ -44,6 +45,12 @@ const desktopApi: DesktopApi = {
     confirmClose: () => ipcRenderer.send(IpcChannel.confirmClose),
     readAppConfig: () => ipcRenderer.invoke(IpcChannel.readAppConfig),
     writeAppConfig: (config) => ipcRenderer.invoke(IpcChannel.writeAppConfig, config),
+    onAppConfigChange: (listener) => subscribe<AppConfig>(IpcChannel.appConfigChanged, listener),
+    openSettingsWindow: () => ipcRenderer.send(IpcChannel.openSettings),
+    requestVaultRelocation: (targetPath) => ipcRenderer.invoke(IpcChannel.requestVaultRelocation, targetPath),
+    onVaultRelocationRequested: (listener) => subscribe<VaultRelocationRequest>(IpcChannel.vaultRelocationRequested, listener),
+    finishVaultRelocation: (requestId, errorMessage) =>
+      ipcRenderer.send(IpcChannel.vaultRelocationFinished, { requestId, errorMessage }),
   },
 };
 

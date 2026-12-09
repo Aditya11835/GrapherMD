@@ -1,18 +1,13 @@
-// Sidebar button that opens the settings dialog.
+// Sidebar button that opens the settings window, or brings it to the front if it is already open.
 
-import { useState } from 'react';
+import { platformShell } from '../../adapters';
 import { SettingsIcon } from '../../components';
-import { SettingsDialog } from './SettingsDialog';
 
 export function SettingsButton() {
-  const [isOpen, setIsOpen] = useState(false);
   return (
-    <>
-      <button type="button" className="footer-button" onClick={() => setIsOpen(true)}>
-        <SettingsIcon />
-        <span>Settings</span>
-      </button>
-      <SettingsDialog isOpen={isOpen} onClose={() => setIsOpen(false)} />
-    </>
+    <button type="button" className="footer-button" onClick={() => platformShell.openSettingsWindow()}>
+      <SettingsIcon />
+      <span>Settings</span>
+    </button>
   );
 }

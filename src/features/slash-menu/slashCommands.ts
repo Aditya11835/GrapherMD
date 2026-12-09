@@ -6,23 +6,32 @@ import type { SlashCommandContext, SlashCommandItem } from './types';
 
 const removeTrigger = (editor: Editor, range: Range) => editor.chain().focus().deleteRange(range);
 
+type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+const HEADING_DESCRIPTIONS: Record<HeadingLevel, string> = {
+  1: 'Large section heading',
+  2: 'Medium section heading',
+  3: 'Small section heading',
+  4: 'Subsection heading',
+  5: 'Minor heading',
+  6: 'Smallest heading',
+};
+
+const HEADING_COMMANDS: SlashCommandItem[] = ([1, 2, 3, 4, 5, 6] as const).map((level) => ({
+  id: `heading-${level}`,
+  title: `Heading ${level}`,
+  description: HEADING_DESCRIPTIONS[level],
+  glyph: `H${level}`,
+  keywords: [`h${level}`, 'heading'],
+  run: (editor, range) => removeTrigger(editor, range).setHeading({ level }).run(),
+}));
+
 export const SLASH_COMMANDS: SlashCommandItem[] = [
   {
     id: 'text', title: 'Text', description: 'Plain paragraph', glyph: 'Aa', keywords: ['paragraph', 'plain', 'p'],
     run: (editor, range) => removeTrigger(editor, range).setParagraph().run(),
   },
-  {
-    id: 'heading-1', title: 'Heading 1', description: 'Large section heading', glyph: 'H1', keywords: ['h1', 'title'],
-    run: (editor, range) => removeTrigger(editor, range).setHeading({ level: 1 }).run(),
-  },
-  {
-    id: 'heading-2', title: 'Heading 2', description: 'Medium section heading', glyph: 'H2', keywords: ['h2', 'subtitle'],
-    run: (editor, range) => removeTrigger(editor, range).setHeading({ level: 2 }).run(),
-  },
-  {
-    id: 'heading-3', title: 'Heading 3', description: 'Small section heading', glyph: 'H3', keywords: ['h3'],
-    run: (editor, range) => removeTrigger(editor, range).setHeading({ level: 3 }).run(),
-  },
+  ...HEADING_COMMANDS,
   {
     id: 'bulleted-list', title: 'Bulleted list', description: 'Simple list with bullets', glyph: '•', keywords: ['bullet', 'unordered', 'ul'],
     run: (editor, range) => removeTrigger(editor, range).toggleBulletList().run(),
@@ -36,7 +45,7 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     run: (editor, range) => removeTrigger(editor, range).toggleTaskList().run(),
   },
   {
-    id: 'blockquote', title: 'Blockquote', description: 'Quoted text', glyph: '“', keywords: ['quote', 'citation'],
+    id: 'quote', title: 'Quote', description: 'Quoted text set off by a bar', glyph: '\u201C', keywords: ['blockquote', 'citation'],
     run: (editor, range) => removeTrigger(editor, range).setBlockquote().run(),
   },
   {

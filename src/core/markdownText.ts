@@ -1,10 +1,9 @@
-// Text-level Markdown helpers that work line by line and skip fenced and inline code, where "#"
-// and "[..](..)" are literal: finding and rewriting links, and shifting heading levels.
+// Text-level Markdown helpers that work line by line and skip fenced and inline code, where
+// "[..](..)" is literal: finding and rewriting links.
 
 const FENCE_PATTERN = /^ {0,3}(`{3,}|~{3,})/;
 const INLINE_CODE_PATTERN = /(`+)[^`]*?\1/g;
 const MARKDOWN_LINK_PATTERN = /(!?)\[([^\]\n]*)\]\((<[^>\n]+>|[^)\s]+)((?:\s+"[^"\n]*")?)\)/g;
-const ATX_HEADING_PATTERN = /^( {0,3})(#{1,6})(?=\s|$)/;
 
 function mapProseLines(text: string, mapLine: (line: string) => string): string {
   let openFence: string | null = null;
@@ -59,14 +58,4 @@ export function findMarkdownLinks(text: string): MarkdownLink[] {
     return null;
   });
   return links;
-}
-
-// Page titles occupy "#", so in the file every heading sits one level below what the editor shows.
-export function shiftAtxHeadings(text: string, levelChange: 1 | -1): string {
-  return mapProseLines(text, (line) =>
-    line.replace(ATX_HEADING_PATTERN, (_whole, indent: string, hashes: string) => {
-      const nextLevel = Math.min(6, Math.max(1, hashes.length + levelChange));
-      return `${indent}${'#'.repeat(nextLevel)}`;
-    }),
-  );
 }

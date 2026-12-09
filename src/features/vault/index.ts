@@ -19,6 +19,7 @@ export { uniqueFolderPath, uniquePageStem } from './uniquePaths';
 export { readPageTitles, updatePageTitles } from './pageTitlesFile';
 export {
   activePageRelativePath,
+  markPageEdited,
   requireActiveVault,
   requireVaultsRootPath,
   updateAppConfig,

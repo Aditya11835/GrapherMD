@@ -1,5 +1,5 @@
-// Store of vault state (status, config, vaults, active vault, pages) with React hooks and helpers
-// that require an active vault or vaults location.
+// Store of vault state (status, config, vaults, active vault, pages) with React hooks, helpers
+// that require an active vault or vaults location, and in-place updates of a page's edit time.
 
 import { useSyncExternalStore } from 'react';
 import { platformShell } from '../../adapters';
@@ -34,6 +34,20 @@ export async function updateAppConfig(applyUpdate: (current: AppConfig) => AppCo
   const nextConfig = applyUpdate(vaultStore.getState().appConfig);
   await platformShell.writeAppConfig(nextConfig);
   vaultStore.setState({ appConfig: nextConfig });
+}
+
+function withPageEditTime(pages: VaultPage[], filePath: string, modifiedAt: number): VaultPage[] {
+  if (!pages.some((page) => isSamePath(page.path, filePath))) return pages;
+  return pages.map((page) => (isSamePath(page.path, filePath) ? { ...page, modifiedAt } : page));
+}
+
+// A save does not rescan the vault, so the saved page's edit time is updated here for sorting.
+export function markPageEdited(filePath: string, modifiedAt: number): void {
+  const { pages, pagesByVaultId } = vaultStore.getState();
+  const nextPagesByVaultId = Object.fromEntries(
+    Object.entries(pagesByVaultId).map(([vaultId, vaultPages]) => [vaultId, withPageEditTime(vaultPages, filePath, modifiedAt)]),
+  );
+  vaultStore.setState({ pages: withPageEditTime(pages, filePath, modifiedAt), pagesByVaultId: nextPagesByVaultId });
 }
 
 const selectStatus = () => vaultStore.getState().status;

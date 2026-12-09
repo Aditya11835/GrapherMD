@@ -8,7 +8,7 @@ import { electronShell } from './electron/electronShell';
 import { readJsonFile as readJsonWith, writeJsonFile as writeJsonWith } from './jsonFiles';
 
 export type { FileSystemAdapter, VaultFileEntry } from './FileSystemAdapter';
-export type { PlatformShell, TitleBarColors, Unsubscribe, WindowFrameState } from './PlatformShell';
+export type { PlatformShell, TitleBarColors, Unsubscribe, VaultRelocationRequest, WindowFrameState } from './PlatformShell';
 
 // v0.1.0 ships the desktop target only; web and Capacitor adapters slot in here later.
 export const fileSystem: FileSystemAdapter = electronFsAdapter;

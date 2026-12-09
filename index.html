@@ -6,9 +6,20 @@
     <meta name="color-scheme" content="dark light" />
     <title>Markdown Editor</title>
     <script>
-      // Runs before first paint so a stored light theme never flashes dark. Key must match themeStore.ts.
+      // Runs before first paint so the window never flashes the wrong theme. Keys must match
+      // themeStore.ts and defaultTheme.ts. The workspace opens with the default theme setting
+      // ('system' follows the OS) and shares it with other windows; the settings window takes the
+      // theme the workspace is showing now.
       try {
-        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+        var isSettingsWindow = new URLSearchParams(location.search).get('window') === 'settings';
+        var theme = localStorage.getItem('theme');
+        if (!isSettingsWindow) {
+          var defaultTheme = localStorage.getItem('default-theme') || 'dark';
+          var prefersLight = matchMedia('(prefers-color-scheme: light)').matches;
+          theme = defaultTheme === 'system' ? (prefersLight ? 'light' : 'dark') : defaultTheme;
+          localStorage.setItem('theme', theme);
+        }
+        if (theme === 'light') document.documentElement.dataset.theme = 'light';
       } catch {}
     </script>
   </head>

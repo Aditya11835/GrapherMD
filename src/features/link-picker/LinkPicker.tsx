@@ -2,13 +2,14 @@
 // and pages. Choosing an option resolves the editor's request; it can also create a page.
 
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useOutsidePress } from '../../components';
 import { isExternalHref } from '../../core/linkPaths';
 import type { LinkPickerRequest } from '../editor';
 import { notify } from '../notifications';
 import { createPage, findVaultOfPath, usePagesByVaultId, useRegisteredVaults, vaultStore } from '../vault';
 import { finishLinkPicker, useLinkPickerState } from './linkPickerStore';
 import { buildPickerOptions, expandKeyOf, vaultExpandKey, type PickerOption } from './pickerOptions';
-import { useExpandedKeys, useOutsidePress, usePickerPlacement } from './pickerHooks';
+import { useExpandedKeys, usePickerPlacement } from './pickerHooks';
 import { pickerKeyActions } from './pickerKeys';
 import { PickerOptionRow } from './PickerOptionRow';
 import './link-picker.css';

@@ -1,5 +1,5 @@
 /*
-  Styles for the sidebar, the vault header, and the page tree rows.
+  Styles for the sidebar, the vault header and page actions row, and the page tree rows.
 */
 
 .sidebar {
@@ -26,9 +26,8 @@
   padding: var(--space-2) var(--space-2) var(--space-3);
 }
 
-.sidebar__new-page {
-  justify-content: flex-start;
-  width: 100%;
+.sidebar__actions {
+  padding: 0 2px;
 }
 
 .sidebar__pages {

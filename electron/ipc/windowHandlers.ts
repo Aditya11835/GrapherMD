@@ -1,17 +1,9 @@
-// Window behavior wired in the main process: context menu, unsaved-changes close guard, F11 and
-// devtools shortcuts, frame state events (maximized, full screen), title bar overlay colors,
-// and the navigation guard that sends web links to the system browser.
+// Window behavior wired in the main process: unsaved-changes close guard, F11 and devtools
+// shortcuts, frame state events (maximized, full screen), title bar overlay colors, and the
+// navigation guard that sends web links to the system browser. The renderer draws its own
+// right-click menu.
 
-import {
-  app,
-  BrowserWindow,
-  ipcMain,
-  Menu,
-  shell,
-  type ContextMenuParams,
-  type IpcMainEvent,
-  type MenuItemConstructorOptions,
-} from 'electron';
+import { app, BrowserWindow, ipcMain, shell, type IpcMainEvent } from 'electron';
 import type { TitleBarColors, WindowFrameState } from '../../src/adapters/PlatformShell';
 import { IpcChannel } from './channels';
 
@@ -40,46 +32,6 @@ function closeStateFor(window: BrowserWindow): WindowCloseState {
 
 function windowFromEvent(event: IpcMainEvent): BrowserWindow | null {
   return BrowserWindow.fromWebContents(event.sender);
-}
-
-function buildContextMenuTemplate(params: ContextMenuParams): MenuItemConstructorOptions[] {
-  const { editFlags } = params;
-  if (!params.isEditable) {
-    return [
-      { role: 'copy', enabled: editFlags.canCopy },
-      { role: 'selectAll', enabled: editFlags.canSelectAll },
-    ];
-  }
-  return [
-    { role: 'undo', enabled: editFlags.canUndo },
-    { role: 'redo', enabled: editFlags.canRedo },
-    { type: 'separator' },
-    { role: 'cut', enabled: editFlags.canCut },
-    { role: 'copy', enabled: editFlags.canCopy },
-    { role: 'paste', enabled: editFlags.canPaste },
-    { type: 'separator' },
-    { role: 'selectAll', enabled: editFlags.canSelectAll },
-  ];
-}
-
-function attachContextMenu(window: BrowserWindow): void {
-  let openMenu: Menu | null = null;
-  window.webContents.on('context-menu', (_event, params) => {
-    // Some window managers (WSLg among them) leave a native menu open when the user right-clicks
-    // elsewhere, so the previous menu is closed before a new one opens.
-    openMenu?.closePopup(window);
-    openMenu = null;
-    const hasSelection = params.selectionText.trim().length > 0;
-    if (!params.isEditable && !hasSelection) return;
-    const menu = Menu.buildFromTemplate(buildContextMenuTemplate(params));
-    openMenu = menu;
-    menu.popup({
-      window,
-      callback: () => {
-        if (openMenu === menu) openMenu = null;
-      },
-    });
-  });
 }
 
 function attachCloseGuard(window: BrowserWindow): void {
@@ -141,7 +93,6 @@ function attachNavigationGuard(window: BrowserWindow, appUrl: string): void {
 }
 
 export function attachWindowBehavior(window: BrowserWindow, appUrl: string): void {
-  attachContextMenu(window);
   attachCloseGuard(window);
   attachKeyboardShortcuts(window);
   attachFrameStateEvents(window);

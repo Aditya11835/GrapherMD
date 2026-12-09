@@ -15,6 +15,7 @@ import {
   setRenamingNode,
   toggleNodeExpanded,
   useExpandedIds,
+  usePageSortOrder,
   useRenamingNodeId,
 } from './pageTreeStore';
 import { PageTreeRow } from './PageTreeRow';
@@ -32,10 +33,11 @@ export function PageTree({ onOpenPage, onCreatePage }: PageTreeProps) {
   const activeFilePath = useActiveFilePath();
   const expandedIds = useExpandedIds();
   const renamingNodeId = useRenamingNodeId();
+  const sortOrder = usePageSortOrder();
 
   useEffect(() => loadPageTreeForVault(activeVaultId), [activeVaultId]);
 
-  const tree = useMemo(() => buildPageTree(pages), [pages]);
+  const tree = useMemo(() => buildPageTree(pages, sortOrder), [pages, sortOrder]);
   const visibleRows = useMemo(() => flattenVisibleTree(tree, expandedIds), [tree, expandedIds]);
   const activeRelativePath = useMemo(
     () => (activeFilePath ? (pages.find((page) => isSamePath(page.path, activeFilePath))?.relativePath ?? null) : null),

@@ -1,21 +1,30 @@
-// State of the page tree: expanded nodes (remembered per vault) and which row is being renamed.
-// Other features use it to reveal a page or start renaming it.
+// State of the page tree: expanded nodes (remembered per vault), the sort order (remembered for all
+// vaults), and which row is being renamed. Other features use it to reveal or rename a page.
 
 import { useSyncExternalStore } from 'react';
 import { createStore } from '../../core/createStore';
 import { readStringArray } from '../../core/guards';
-import { ancestorNodeIds, pageNodeIdOf } from '../../core/pageTree';
+import { ancestorNodeIds, PAGE_SORT_ORDERS, pageNodeIdOf, type PageSortOrder } from '../../core/pageTree';
 
 interface PageTreeState {
   vaultId: string | null;
   expandedIds: ReadonlySet<string>;
   renamingNodeId: string | null;
+  sortOrder: PageSortOrder;
+}
+
+const SORT_ORDER_STORAGE_KEY = 'page-sort-order';
+
+function readSortOrder(): PageSortOrder {
+  const storedOrder = localStorage.getItem(SORT_ORDER_STORAGE_KEY);
+  return PAGE_SORT_ORDERS.find((sortOrder) => sortOrder === storedOrder) ?? 'title-ascending';
 }
 
 export const pageTreeStore = createStore<PageTreeState>({
   vaultId: null,
   expandedIds: new Set(),
   renamingNodeId: null,
+  sortOrder: readSortOrder(),
 });
 
 const storageKey = (vaultId: string) => `expanded-pages:${vaultId}`;
@@ -52,12 +61,22 @@ export function expandNodes(nodeIds: string[]): void {
   saveExpandedIds(new Set([...expandedIds, ...missingIds]));
 }
 
+export function collapseAllNodes(): void {
+  if (pageTreeStore.getState().expandedIds.size > 0) saveExpandedIds(new Set());
+}
+
+export function setPageSortOrder(sortOrder: PageSortOrder): void {
+  localStorage.setItem(SORT_ORDER_STORAGE_KEY, sortOrder);
+  pageTreeStore.setState({ sortOrder });
+}
+
 export function setRenamingNode(renamingNodeId: string | null): void {
   pageTreeStore.setState({ renamingNodeId });
 }
 
 const selectExpandedIds = () => pageTreeStore.getState().expandedIds;
 const selectRenamingNodeId = () => pageTreeStore.getState().renamingNodeId;
+const selectSortOrder = () => pageTreeStore.getState().sortOrder;
 
 export function useExpandedIds(): ReadonlySet<string> {
   return useSyncExternalStore(pageTreeStore.subscribe, selectExpandedIds);
@@ -65,6 +84,10 @@ export function useExpandedIds(): ReadonlySet<string> {
 
 export function useRenamingNodeId(): string | null {
   return useSyncExternalStore(pageTreeStore.subscribe, selectRenamingNodeId);
+}
+
+export function usePageSortOrder(): PageSortOrder {
+  return useSyncExternalStore(pageTreeStore.subscribe, selectSortOrder);
 }
 
 // Expands every parent of a page so it is visible in the tree.

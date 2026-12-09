@@ -1,0 +1,60 @@
+/*
+  Styles for code in the editor: inline code as a tinted span within the text, code blocks, and the
+  Copy button that floats over the hovered block.
+*/
+
+.page-editor__content code {
+  padding: 0.15em 0.35em;
+  border-radius: var(--radius-row);
+  background: var(--inline-code-background);
+  color: var(--inline-code-text);
+  font-family: var(--font-code);
+  font-size: 0.85em;
+  overflow-wrap: break-word;
+}
+
+.page-editor__content pre {
+  padding: var(--space-3) var(--space-4);
+  white-space: pre-wrap;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-menu);
+  background: var(--surface);
+  line-height: 1.55;
+}
+
+.page-editor__content pre code {
+  padding: 0;
+  background: none;
+  color: var(--text);
+}
+
+.code-copy-button {
+  position: absolute;
+  z-index: 1;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: var(--raised);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui-small);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  animation: code-copy-button-in var(--duration-quick) ease;
+}
+
+.code-copy-button[hidden] {
+  display: none;
+}
+
+.code-copy-button:hover {
+  color: var(--text);
+}
+
+@keyframes code-copy-button-in {
+  from {
+    opacity: 0;
+  }
+}

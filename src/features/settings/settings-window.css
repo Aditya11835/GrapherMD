@@ -1,0 +1,261 @@
+/*
+  Layout of the settings window: a themed title bar that drags the window and leaves room for the
+  native window buttons, a side navigation with search, and a scrolling column of setting cards.
+*/
+
+.settings-window {
+  display: grid;
+  grid-template-rows: var(--titlebar-height) minmax(0, 1fr);
+  height: 100vh;
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.settings-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: env(titlebar-area-x, 0px);
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface);
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+:root[data-platform='darwin'] .settings-title-bar {
+  padding-left: 80px;
+}
+
+.settings-title-bar__title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-ui);
+  font-weight: 600;
+}
+
+.settings-window__body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+  overflow-y: auto;
+  border-right: 1px solid var(--hairline);
+  background: var(--surface);
+}
+
+.settings-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  height: 32px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: var(--canvas);
+  color: var(--text-muted);
+}
+
+.settings-search:focus-within {
+  border-color: var(--text-muted);
+}
+
+.settings-search svg {
+  flex-shrink: 0;
+}
+
+.settings-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-ui);
+}
+
+.settings-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.settings-nav__section {
+  display: grid;
+  gap: 2px;
+}
+
+.settings-nav__label {
+  margin: 0 0 var(--space-1);
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  font-weight: 500;
+}
+
+.settings-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 6px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-ui);
+  text-align: left;
+  cursor: default;
+}
+
+.settings-nav__item:hover {
+  background: var(--row-hover);
+}
+
+.settings-nav__item[aria-current='page'] {
+  background: var(--row-active);
+}
+
+.settings-nav__item svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.settings-content {
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.settings-content__column {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.settings-panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.settings-panel__heading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.settings-card {
+  padding: 0 var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-dialog);
+  background: var(--surface);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
+}
+
+.setting-row + .setting-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.setting-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting-row__name {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: 500;
+}
+
+.setting-row__description {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  line-height: 1.45;
+}
+
+.setting-row__control {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 55%;
+}
+
+.settings-empty {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.segmented-choice {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: var(--canvas);
+}
+
+.segmented-choice__option {
+  padding: 4px var(--space-3);
+  border: 0;
+  border-radius: calc(var(--radius-row) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-ui);
+  cursor: default;
+}
+
+.segmented-choice__option:hover {
+  color: var(--text);
+}
+
+.segmented-choice__option[aria-checked='true'] {
+  background: var(--row-active);
+  color: var(--text);
+}
+
+.vault-location {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.vault-location__row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The path gives way first on narrow windows, so the button always stays whole. */
+.vault-location__row .location-path {
+  flex: 0 1 auto;
+  max-width: 320px;
+}
+
+.vault-location__row button {
+  flex-shrink: 0;
+}
+
+.vault-location__status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  text-align: right;
+}
+
+.vault-location__status[data-kind='failed'] {
+  color: var(--danger);
+}

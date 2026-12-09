@@ -19,4 +19,9 @@ export const electronShell: PlatformShell = {
   confirmClose: () => bridge().confirmClose(),
   readAppConfig: () => callDesktopApi(() => bridge().readAppConfig()),
   writeAppConfig: (config) => callDesktopApi(() => bridge().writeAppConfig(config)),
+  onAppConfigChange: (listener) => bridge().onAppConfigChange(listener),
+  openSettingsWindow: () => bridge().openSettingsWindow(),
+  requestVaultRelocation: (targetPath) => callDesktopApi(() => bridge().requestVaultRelocation(targetPath)),
+  onVaultRelocationRequested: (listener) => bridge().onVaultRelocationRequested(listener),
+  finishVaultRelocation: (requestId, errorMessage) => bridge().finishVaultRelocation(requestId, errorMessage),
 };

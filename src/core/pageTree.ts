@@ -1,12 +1,18 @@
-// Builds the sidebar's page tree from a flat page list (pages, sub-page folders, or both) and
-// flattens it into visible rows for the expanded nodes. Marks siblings that share a title.
+// Builds the sidebar's page tree from a flat page list (pages, sub-page folders, or both), sorted
+// by name or by last edit, and flattens it into visible rows for the expanded nodes. Marks
+// siblings that share a title.
 
 import { getBaseName, getDirName, stripMarkdownExtension } from './paths';
 
 export interface TreePageSource {
   relativePath: string;
   title: string;
+  modifiedAt: number;
 }
+
+export type PageSortOrder = 'title-ascending' | 'title-descending' | 'edited-newest' | 'edited-oldest';
+
+export const PAGE_SORT_ORDERS: readonly PageSortOrder[] = ['title-ascending', 'title-descending', 'edited-newest', 'edited-oldest'];
 
 // A node is a page, a folder of sub-pages, or both ("Parent.md" plus "Parent/").
 export interface PageTreeNode<Page extends TreePageSource> {
@@ -16,6 +22,8 @@ export interface PageTreeNode<Page extends TreePageSource> {
   page: Page | null;
   children: PageTreeNode<Page>[];
   hasSiblingWithSameTitle: boolean;
+  // The newest edit of this page or any page below it, so a folder sorts by its latest activity.
+  latestModifiedAt: number;
 }
 
 export interface VisibleTreeRow<Page extends TreePageSource> {
@@ -36,9 +44,17 @@ export function pageNodeIdOf(relativePath: string): string {
   return pageNodeId(stripMarkdownExtension(relativePath));
 }
 
-function compareNodes<Page extends TreePageSource>(first: PageTreeNode<Page>, second: PageTreeNode<Page>): number {
-  return titleCollator.compare(first.title, second.title) || titleCollator.compare(first.id, second.id);
-}
+type NodeComparer = <Page extends TreePageSource>(first: PageTreeNode<Page>, second: PageTreeNode<Page>) => number;
+
+const compareByTitle: NodeComparer = (first, second) =>
+  titleCollator.compare(first.title, second.title) || titleCollator.compare(first.id, second.id);
+
+const NODE_COMPARERS: Record<PageSortOrder, NodeComparer> = {
+  'title-ascending': compareByTitle,
+  'title-descending': (first, second) => compareByTitle(second, first),
+  'edited-newest': (first, second) => second.latestModifiedAt - first.latestModifiedAt || compareByTitle(first, second),
+  'edited-oldest': (first, second) => first.latestModifiedAt - second.latestModifiedAt || compareByTitle(first, second),
+};
 
 function markRepeatedTitles<Page extends TreePageSource>(siblings: PageTreeNode<Page>[]): void {
   const titleCounts = new Map<string, number>();
@@ -46,14 +62,19 @@ function markRepeatedTitles<Page extends TreePageSource>(siblings: PageTreeNode<
   for (const node of siblings) node.hasSiblingWithSameTitle = (titleCounts.get(node.title) ?? 0) > 1;
 }
 
-function finishTree<Page extends TreePageSource>(nodes: PageTreeNode<Page>[]): PageTreeNode<Page>[] {
+// Children are finished first, so each node's latest edit is known before its siblings are sorted.
+function finishTree<Page extends TreePageSource>(nodes: PageTreeNode<Page>[], compareNodes: NodeComparer): PageTreeNode<Page>[] {
+  for (const node of nodes) {
+    finishTree(node.children, compareNodes);
+    const childModifiedTimes = node.children.map((child) => child.latestModifiedAt);
+    node.latestModifiedAt = Math.max(node.page?.modifiedAt ?? 0, ...childModifiedTimes);
+  }
   nodes.sort(compareNodes);
   markRepeatedTitles(nodes);
-  for (const node of nodes) finishTree(node.children);
   return nodes;
 }
 
-export function buildPageTree<Page extends TreePageSource>(pages: Page[]): PageTreeNode<Page>[] {
+export function buildPageTree<Page extends TreePageSource>(pages: Page[], sortOrder: PageSortOrder = 'title-ascending'): PageTreeNode<Page>[] {
   const rootNodes: PageTreeNode<Page>[] = [];
   const nodesById = new Map<string, PageTreeNode<Page>>();
 
@@ -63,7 +84,7 @@ export function buildPageTree<Page extends TreePageSource>(pages: Page[]): PageT
     if (existingNode) return existingNode;
 
     const title = getBaseName(folderRelativePath);
-    const node: PageTreeNode<Page> = { id, title, folderRelativePath, page: null, children: [], hasSiblingWithSameTitle: false };
+    const node: PageTreeNode<Page> = { id, title, folderRelativePath, page: null, children: [], hasSiblingWithSameTitle: false, latestModifiedAt: 0 };
     nodesById.set(id, node);
     const parentFolder = getDirName(folderRelativePath);
     const siblings = parentFolder ? ensureNode(parentFolder).children : rootNodes;
@@ -76,7 +97,7 @@ export function buildPageTree<Page extends TreePageSource>(pages: Page[]): PageT
     node.page = page;
     node.title = page.title;
   }
-  return finishTree(rootNodes);
+  return finishTree(rootNodes, NODE_COMPARERS[sortOrder]);
 }
 
 export function flattenVisibleTree<Page extends TreePageSource>(
@@ -98,6 +119,11 @@ export function ancestorNodeIds(relativePath: string): string[] {
     ancestorIds.push(pageNodeId(folder));
   }
   return ancestorIds;
+}
+
+// Every node that has sub-pages: the folders above each page.
+export function parentNodeIds(relativePaths: string[]): string[] {
+  return [...new Set(relativePaths.flatMap(ancestorNodeIds))];
 }
 
 // Names already used in a folder, as page files ("Name.md") or sub-page folders ("Name/").

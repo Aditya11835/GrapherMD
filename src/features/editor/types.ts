@@ -23,7 +23,7 @@ export interface LinkPickerRequest {
 export type LinkPickerResult = LinkTarget | 'remove' | null;
 
 export interface EditorFileInfo {
-  // Vault pages keep their title as the first "# " line, with every other heading one level lower.
+  // Vault pages keep their title as the first "# " line of the file.
   isVaultPage: boolean;
   title: string;
 }

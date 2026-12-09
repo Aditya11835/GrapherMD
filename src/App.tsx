@@ -1,14 +1,16 @@
 // Top-level app shell: title bar with tabs, sidebar, workspace header, and one editor per open tab.
-// Also mounts the app-wide overlays (slash menu, link picker, unsaved prompt, notifications) and the
-// hooks for shortcuts, tab persistence, close guarding, and link maintenance.
+// Also mounts the app-wide overlays (slash menu, right-click menu, link picker, unsaved prompt,
+// notifications) and the hooks for shortcuts, tab persistence, close guarding, link maintenance,
+// page edit times, and vault moves asked for in the settings window.
 
 import { Button, PlusIcon } from './components';
 import { useActiveTabId, useTabs } from './features/document';
+import { ContextMenu } from './features/context-menu';
 import { PageEditor } from './features/editor';
 import { LinkPicker } from './features/link-picker';
 import { NotificationRegion } from './features/notifications';
 import { useLinkMaintenance } from './features/page-links';
-import { LocationSetupScreen } from './features/settings';
+import { LocationSetupScreen, useVaultRelocationRequests } from './features/settings';
 import { Sidebar, useIsSidebarCollapsed, useSidebarShortcut } from './features/sidebar';
 import { SlashMenu } from './features/slash-menu';
 import { TitleBar } from './features/title-bar';
@@ -20,6 +22,7 @@ import {
   editorHost,
   openVaultPage,
   requestVaultSwitch,
+  usePageEditTimes,
   useTabSession,
   useWorkspaceShortcuts,
 } from './features/workspace';
@@ -70,7 +73,9 @@ export function App() {
   useWorkspaceShortcuts();
   useWindowCloseGuard();
   useTabSession();
+  usePageEditTimes();
   useLinkMaintenance();
+  useVaultRelocationRequests();
 
   return (
     <div className="app-frame" data-sidebar={isSidebarCollapsed ? 'collapsed' : 'expanded'}>
@@ -85,6 +90,7 @@ export function App() {
         </main>
       </div>
       <SlashMenu />
+      <ContextMenu />
       <LinkPicker />
       <UnsavedChangesDialog />
       <NotificationRegion />

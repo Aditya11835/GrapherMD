@@ -1,10 +1,11 @@
 // Saving tabs: Save, Save all, and Save As. Serializes the editor content back to Markdown
-// (restoring the title line and heading levels for vault pages) and records the saved state.
+// (restoring the title line for vault pages), records the saved state, and announces the save.
 
 import { fileSystem } from '../../adapters';
 import { findTab, moveTabToFile, reloadTab, setTabUnsaved, tabsStore } from '../document';
 import { notifyError } from '../notifications';
 import { editorSessionFor, markSessionSaved } from './editorRegistry';
+import { emitFileSaved } from './fileSavedEvents';
 import { fileTextFromEditor } from './pageMarkdown';
 
 async function writeTab(tabId: string, filePath: string, title: string, isVaultPage: boolean): Promise<boolean> {
@@ -21,6 +22,7 @@ async function writeTab(tabId: string, filePath: string, title: string, isVaultP
   }
   markSessionSaved(tabId, docAtSave);
   setTabUnsaved(tabId, !session.editor.state.doc.eq(docAtSave));
+  emitFileSaved(filePath);
   return true;
 }
 
