@@ -1,5 +1,9 @@
 {
-  "name": "markdown-editor",
+  "name": "graphermd",
+  "productName": "GrapherMD",
+  "description": "Local-first Markdown note-taking app that stores plain .md files on your own disk.",
+  "author": "Aditya11835",
+  "license": "MIT",
   "private": true,
   "version": "0.1.0",
   "main": "dist-electron/main.js",
@@ -9,7 +13,11 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dist": "npm run build && electron-builder",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -40,5 +48,40 @@
     "vite": "^8.4.0",
     "vite-plugin-electron": "^1.2.0",
     "vite-plugin-electron-renderer": "^1.0.0"
+  },
+  "build": {
+    "appId": "com.graphermd.app",
+    "productName": "GrapherMD",
+    "directories": {
+      "output": "release/${version}",
+      "buildResources": "assets/icons"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "${productName}-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Office"
+    }
   }
 }

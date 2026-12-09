@@ -1,32 +1,166 @@
-# React + TypeScript + Vite
+# GrapherMD
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A local-first Markdown note-taking app. Your notes are plain `.md` files in folders you choose, edited in a clean, block-style writing surface.
 
-Currently, two official plugins are available:
+> Status: **v0.1.0, desktop only (Windows, macOS, Linux).** Sync, web and mobile are planned; see [Roadmap](#roadmap).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Overview
 
-## React Compiler
+### What it is
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+GrapherMD is a note-taking app in the spirit of Obsidian and Notion. Every note is an ordinary Markdown file on your own disk, so you can open it in any other editor, back it up, or put it under version control. Nothing is locked inside a database or a company's cloud.
 
-## Expanding the Oxlint configuration
+The name comes from the Greek *graph-*, "to write": a *grapher* is a writer, and *MD* is Markdown.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+### What it does today
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+- **Vaults and pages:** a vault is a folder of notes, and each page is one Markdown file. A page can have sub-pages, shown as a tree in the sidebar. You can sort the tree, expand or collapse it, and rename pages inline.
+- **A WYSIWYG editor:** you see formatted text, but the file saved to disk is plain Markdown.
+  - Headings from H1 to H6, and bold, italic, strikethrough, underline and inline code.
+  - Bulleted, numbered and task lists, quotes, and dividers.
+  - Code blocks with a Copy button.
+  - A `/` menu for inserting blocks, and a right-click menu with a Styles submenu.
+- **Tabs:** each open page gets a tab, and your tabs come back when you reopen the app. Each tab keeps its own undo history, and the app asks before closing anything with unsaved changes.
+- **Links between pages,** even across vaults. Links stay correct when you rename or move a page, and each page shows which other pages link to it.
+- **A Bin:** deleted pages and vaults can be restored for 7 days.
+- **Settings in their own window:** searchable, covering the default theme (Dark, Light or System) and the location of your vaults.
+- **Dark and light themes,** and hardware-accelerated rendering on the best graphics card available.
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Where it's headed
+
+The finished GrapherMD will run on desktop, in the browser, and on Android and iOS. All versions will read the same plain Markdown files and keep them in step through your own Google Drive. There is no paid sync service: your notes sync through storage you already own.
+
+### Why it exists
+
+GrapherMD was built for two reasons.
+
+1. **To learn by building something real.** It's a hands-on way to learn Electron, React, TypeScript and cross-platform architecture, by making a tool that is actually used every day.
+2. **To fill a personal need.** The goal is an Obsidian-like app for personal notes without a paid subscription for syncing between devices. It should be independent of any one platform, so notes are available on every device.
+
+Owning the code also means any missing feature can be added directly, without waiting for Notion or Obsidian to get to it. If it solves this problem for its author, it may well be useful to others too.
+
+## Installation
+
+### Prerequisites
+
+- **[Git](https://git-scm.com/)**
+- **[Node.js](https://nodejs.org/) 22 or newer**, which includes npm. Vite 8 needs Node 20.19+ or 22.12+; the project is developed on Node 22.
+- **On Linux,** the usual libraries any Electron app needs. Most desktop distributions already have them.
+
+### Run it from source
+
+1. Clone the repository:
+
+   ```bash
+   git clone <your-repo-url> GrapherMD
+   cd GrapherMD
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Start the app in development mode:
+
+   ```bash
+   npm run dev
+   ```
+
+   This starts the Vite dev server and opens the GrapherMD window. Changes to the interface reload instantly, and changes to the main process restart the window.
+
+4. On first launch, choose where your vaults should live. The default is `Documents/GrapherMD Vaults`. Then create your first vault.
+
+Other useful commands:
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-checks everything and builds the production bundle into `dist/` and `dist-electron/` |
+| `npm run typecheck` | Type-checks the interface code (`src/`) |
+| `npx tsc -p tsconfig.node.json` | Type-checks the Electron code and the Vite config |
+| `npm run lint` | Lints `src/` and `electron/` with Oxlint |
+
+### Build an installer
+
+GrapherMD uses [electron-builder](https://www.electron.build/) to package the app. Installers are written to `release/<version>/`.
+
+| Platform | Command | Output |
+|---|---|---|
+| Windows | `npm run dist:win` | `GrapherMD-<version>-Setup.exe` (an installer that lets you choose the install folder) |
+| macOS | `npm run dist:mac` | `GrapherMD-<version>.dmg` |
+| Linux | `npm run dist:linux` | `GrapherMD-<version>.AppImage` and `graphermd-<version>.tar.gz` |
+| The current OS | `npm run dist` | The installer for whatever system you're on |
+
+Steps:
+
+1. Follow steps 1 and 2 of [Run it from source](#run-it-from-source).
+2. Run the command for your platform, for example:
+
+   ```bash
+   npm run dist:linux
+   ```
+
+   The first run downloads Electron and the packaging tools, so it takes a few minutes. Later runs are faster.
+
+3. Find the result in `release/<version>/` and install or run it:
+   - **Windows:** run the `Setup.exe`.
+   - **macOS:** open the `.dmg` and drag GrapherMD into Applications.
+   - **Linux:** make the AppImage executable and run it:
+
+     ```bash
+     chmod +x GrapherMD-<version>.AppImage
+     ./GrapherMD-<version>.AppImage
+     ```
+
+     Or extract the `.tar.gz` and run the `graphermd` binary inside.
+
+Notes:
+
+- **Build on the system you're building for.** macOS installers can only be built on macOS. A Windows installer can be built on Linux only if [Wine](https://www.winehq.org/) is installed, so building it on Windows is simpler.
+- **The builds are not code-signed yet.** Windows SmartScreen and macOS Gatekeeper will warn the first time you open the app.
+  - On Windows, choose "More info", then "Run anyway".
+  - On macOS, right-click the app and choose "Open".
+- **The app uses the default Electron icon** until icon files are added to `assets/icons/` (see the README there for the files and sizes).
+
+## Tech Stack
+
+| Technology | What it is | Why it was picked |
+|---|---|---|
+| [Electron](https://www.electronjs.org/) | Builds desktop apps from web technologies by bundling Chromium and Node.js | One codebase for Windows, macOS and Linux, with full access to the local file system that a local-first notes app needs |
+| [React](https://react.dev/) 19 | Component-based UI library | A mature, well-understood way to build an interactive interface, and the same UI code can later serve the web and mobile versions |
+| [TypeScript](https://www.typescriptlang.org/) | JavaScript with static types, in strict mode | Catches mistakes before they run, and makes the boundaries between layers (UI, platform adapters, main process) explicit and safe to change |
+| [Vite](https://vite.dev/) 8 | Development server and bundler | Very fast startup and instant reloads; [vite-plugin-electron](https://github.com/electron-vite/vite-plugin-electron) builds and restarts the Electron main process alongside the interface |
+| [TipTap](https://tiptap.dev/) 3 (built on [ProseMirror](https://prosemirror.net/)) | A framework for rich-text editors | Gives a Notion-style block editor with full control over behavior, plus `@tiptap/markdown`, which reads and writes Markdown so files stay plain text |
+| [electron-builder](https://www.electron.build/) | Packages Electron apps into installers | One configuration produces a Windows installer, a macOS disk image, and Linux AppImage and archive builds |
+| [Oxlint](https://oxc.rs/) | A JavaScript and TypeScript linter written in Rust | Fast enough to run constantly, and catches common bugs and React hook mistakes |
+| [Fontsource](https://fontsource.org/) | Self-hosted open-source fonts | The fonts ship inside the app, so it works offline and looks the same everywhere. It uses Instrument Sans for the interface, Literata for reading and JetBrains Mono for code |
+
+Planned additions: [Capacitor](https://capacitorjs.com/) for the Android and iOS apps, and the [Google Drive API](https://developers.google.com/drive) for sync.
+
+### How the code is organized
+
+The code is split so the same app can later run on other platforms. All file access goes through a platform adapter (`src/adapters/`), so the web and mobile versions only need new adapters, not a new app.
+
+- `src/core/`: pure logic with no UI or system dependencies.
+- `src/features/`: one self-contained folder per feature (editor, sidebar, settings, and so on).
+- `src/components/`: shared UI building blocks.
+- `electron/`: the desktop main process and a secure bridge to the interface. The bridge runs with `contextIsolation` on, `nodeIntegration` off, and a sandboxed preload script.
+
+## Roadmap
+
+- [x] Desktop app: vaults, pages and sub-pages, tabs, WYSIWYG Markdown editing, links and backlinks, Bin, settings window
+- [ ] Watching files for outside changes, so edits made in other editors show up live
+- [ ] Search across all pages, and find and replace within a page
+- [ ] Images, attachments and tables
+- [ ] Google Drive sync, with a sync status indicator
+- [ ] Command palette
+- [ ] Web version
+- [ ] Android and iOS versions with Capacitor
+- [ ] App icon and code-signed installers
+
+## License
+
+GrapherMD is released under the [MIT License](LICENSE): you may use, copy, change and share it freely, as long as the copyright notice and license text are kept.
+
+The project's dependencies keep their own licenses. Electron, React, TipTap, Vite and the bundled fonts are all under permissive open-source licenses, such as MIT or the SIL Open Font License for the fonts.

@@ -6,7 +6,7 @@
 import { app } from 'electron';
 import { missingGpuEnvironment } from './gpuEnvironment';
 
-const GPU_RELAUNCH_MARKER = 'MARKDOWN_EDITOR_GPU_RELAUNCHED';
+const GPU_RELAUNCH_MARKER = 'GRAPHERMD_GPU_RELAUNCHED';
 
 // Returns true when the app is restarting and must not start up in this process. In development
 // vite.config.ts sets the same variables before Electron starts, so no restart happens there.

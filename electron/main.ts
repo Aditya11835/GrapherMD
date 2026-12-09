@@ -28,7 +28,7 @@ function installApplicationMenu(): void {
 }
 
 function createMainWindow(): void {
-  const mainWindow = createAppWindow({ view: 'workspace', title: 'Markdown Editor', width: 1280, height: 820, minWidth: 720, minHeight: 480 });
+  const mainWindow = createAppWindow({ view: 'workspace', title: 'GrapherMD', width: 1280, height: 820, minWidth: 720, minHeight: 480 });
   workspaceWindow = mainWindow;
   // Settings only make sense beside the workspace, and would otherwise keep the app running.
   mainWindow.on('closed', () => {

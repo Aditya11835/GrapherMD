@@ -1,4 +1,4 @@
-# Markdown Editor
+# GrapherMD
 
 Local-first, cross-platform Markdown editor (Web, Desktop via Electron, Mobile via Capacitor) that stores plain `.md` files locally and syncs with Google Drive.
 

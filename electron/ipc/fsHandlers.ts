@@ -12,7 +12,7 @@ import { copyPath, movePath, pathExists, removePathPermanently } from './fileTra
 import { allowRootPath, expectString, resolveAllowedPath, resolveBinnedPath } from './pathAccess';
 
 const SKIPPED_DIRECTORY_NAMES = new Set(['node_modules']);
-const DEFAULT_VAULTS_FOLDER_NAME = 'Markdown Vaults';
+const DEFAULT_VAULTS_FOLDER_NAME = 'GrapherMD Vaults';
 
 function isVisible(dirent: Dirent): boolean {
   return !dirent.name.startsWith('.') && !SKIPPED_DIRECTORY_NAMES.has(dirent.name);
