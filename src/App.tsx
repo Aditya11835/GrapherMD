@@ -1,12 +1,14 @@
 // Top-level app shell: title bar with tabs, sidebar, workspace header, and one editor per open tab.
-// Also mounts the app-wide overlays (slash menu, right-click menu, link picker, math editor, color
-// menu, unsaved prompt, notifications) and the hooks for shortcuts, tab persistence, close
-// guarding, link maintenance, page edit times, and vault moves asked for in the settings window.
+// Also mounts the find bar and the app-wide overlays (slash menu, right-click menu, link picker,
+// math editor, color menu, unsaved prompt, notifications) and the hooks for shortcuts, tab
+// persistence, close guarding, link maintenance, page edit times, and vault moves asked for in the
+// settings window.
 
 import { Button, PlusIcon } from './components';
 import { useActiveTabId, useTabs } from './features/document';
 import { ContextMenu } from './features/context-menu';
-import { PageEditor } from './features/editor';
+import { PageEditor, useActiveEditor } from './features/editor';
+import { FindBar } from './features/find-replace';
 import { LinkPicker } from './features/link-picker';
 import { MathEditor } from './features/math';
 import { NotificationRegion } from './features/notifications';
@@ -39,6 +41,10 @@ function TabEditors() {
   return tabs.map((tab) => (
     <PageEditor key={`${tab.id}:${tab.sessionId}`} tabId={tab.id} filePath={tab.filePath} isActive={tab.id === activeTabId} host={editorHost} />
   ));
+}
+
+function ActiveFindBar() {
+  return <FindBar editor={useActiveEditor()} />;
 }
 
 function EmptyWorkspace() {
@@ -88,6 +94,7 @@ export function App() {
           <WorkspaceHeader />
           <div className="workspace__body">
             <WorkspaceContent />
+            <ActiveFindBar />
           </div>
         </main>
       </div>

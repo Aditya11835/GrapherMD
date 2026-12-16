@@ -151,3 +151,11 @@ export const PaletteIcon = (props: IconProps) => (
     <circle cx="10.25" cy="5.75" r=".6" fill="currentColor" stroke="none" />
   </Icon>
 );
+
+export const ArrowUpIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M8 13V3.5M4 7.5l4-4 4 4" /></Icon>
+);
+
+export const ArrowDownIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M8 3v9.5M4 8.5l4 4 4-4" /></Icon>
+);

@@ -1,7 +1,7 @@
 // Builds the TipTap extension list for one editor: StarterKit with heading levels and link options,
 // undo history with both Redo keys, code blocks started the same way from fences or the slash menu,
-// no spellcheck inside code, task lists, inline and block math, text and background colors,
-// placeholder, Markdown support, link behavior, the slash menu, and the right-click menu.
+// no spellcheck inside code, task lists, inline and block math, text and background colors, find
+// highlights, placeholder, Markdown support, link behavior, the slash menu, and the right-click menu.
 
 import type { AnyExtension } from '@tiptap/core';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
@@ -9,6 +9,7 @@ import { Placeholder } from '@tiptap/extensions';
 import { Markdown } from '@tiptap/markdown';
 import StarterKit from '@tiptap/starter-kit';
 import { ContextMenuTrigger } from '../context-menu';
+import { FindInPage } from '../find-replace';
 import { MATH_EXTENSIONS } from '../math';
 import { SlashCommand } from '../slash-menu';
 import { BackgroundColor, ColorMenuShortcut, TextColor } from '../text-color';
@@ -55,6 +56,7 @@ export function createEditorExtensions({ host, getSourceFilePath, isVaultPage }:
     TextColor,
     BackgroundColor.configure({ multicolor: true }),
     ColorMenuShortcut,
+    FindInPage,
     Placeholder.configure({ placeholder: 'Write, or type / for blocks' }),
     Markdown.configure({ indentation: { style: 'space', size: 2 } }),
     LinkBehavior.configure({ host, getSourceFilePath }),

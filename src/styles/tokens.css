@@ -51,6 +51,8 @@
   --inline-code-background: rgb(211 216 211 / 0.08);
   --highlight: rgb(226 190 80 / 0.3);
   --highlight-ink: var(--text);
+  --find-match: rgb(147 171 218 / 0.22);
+  --find-match-active: rgb(240 160 80 / 0.55);
 
   --row-hover: rgb(211 216 211 / 0.06);
   --row-active: rgb(147 171 218 / 0.14);
@@ -76,6 +78,8 @@
   --inline-code-background: rgb(38 42 40 / 0.06);
   --highlight: #fbe7a6;
   --highlight-ink: var(--text);
+  --find-match: rgb(58 87 148 / 0.16);
+  --find-match-active: rgb(240 150 60 / 0.5);
 
   --row-hover: rgb(38 42 40 / 0.05);
   --row-active: rgb(58 87 148 / 0.11);
