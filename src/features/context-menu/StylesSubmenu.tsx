@@ -1,9 +1,11 @@
 // The Styles submenu: bold, italic, strikethrough, underline, and inline code (checked when the
-// whole selection has them), plus Clear formatting.
+// whole selection has them), Color for text and background colors, and Clear formatting. With no
+// selection they apply to what is typed next.
 
 import type { Editor } from '@tiptap/core';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { shortcutLabel } from '../../components';
+import { openColorMenu } from '../text-color';
 import { MenuItem } from './MenuItem';
 import { focusMenuItem } from './menuKeyboard';
 import { submenuPositionBeside } from './menuPlacement';
@@ -44,6 +46,13 @@ export function StylesSubmenu({ editor, anchorElement, shouldFocusFirstItem, onC
         />
       ))}
       <div role="separator" className="context-menu__separator" />
+      <MenuItem
+        label="Color"
+        glyph="A"
+        glyphClassName="context-menu__glyph--color"
+        shortcut={shortcutLabel('H', true)}
+        onChoose={() => onChoose(() => openColorMenu(editor))}
+      />
       <MenuItem
         label="Clear formatting"
         glyph="Tx"

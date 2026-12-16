@@ -1,0 +1,156 @@
+/*
+  Styles for the color menu (section headings, color rows with an "A" sample, the custom color view)
+  and for colored and highlighted text in the editor.
+*/
+
+.color-menu {
+  position: fixed;
+  z-index: 45;
+  display: grid;
+  width: 232px;
+  max-height: min(520px, calc(100vh - 16px));
+  padding: var(--space-1);
+  overflow-y: auto;
+  border-radius: var(--radius-menu);
+  background: var(--raised);
+  box-shadow: var(--shadow-floating);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  animation: color-menu-open 90ms var(--ease-out);
+}
+
+@keyframes color-menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.color-menu__heading {
+  padding: 6px var(--space-2) 4px;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  font-weight: 600;
+}
+
+.color-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.color-menu__item:hover,
+.color-menu__item:focus {
+  outline: none;
+  background: var(--row-active);
+}
+
+.color-menu__glyph {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  font-family: var(--font-reading);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.color-menu__glyph--background {
+  color: #1b1d1c;
+}
+
+.color-menu__glyph--background:not([style*='background']) {
+  color: var(--text);
+}
+
+.color-menu__label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.color-menu__check,
+.color-menu__arrow {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.color-menu__check {
+  color: var(--ink);
+}
+
+.color-menu__arrow {
+  color: var(--text-muted);
+}
+
+.color-menu__separator {
+  height: 1px;
+  margin: var(--space-1);
+  background: var(--hairline);
+}
+
+.color-menu__custom {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 var(--space-1) var(--space-1);
+}
+
+.color-menu__custom .color-menu__heading {
+  padding-inline: 0;
+}
+
+.color-menu__preview {
+  margin: 0;
+  padding: 6px var(--space-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: var(--canvas);
+  font-family: var(--font-reading);
+}
+
+.color-menu__preview span {
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.color-menu__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.page-editor__content mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  box-decoration-break: clone;
+}
+
+.page-editor__content mark[data-ink='dark'] {
+  color: #1b1d1c;
+}
+
+.page-editor__content mark[data-ink='light'] {
+  color: #f6f7f5;
+}
+
+/* A text color set around a highlight still wins over the highlight's ink. */
+.page-editor__content span[data-text-color] mark {
+  color: inherit;
+}

@@ -1,6 +1,7 @@
 /*
   Styles for the app's right-click menu and its Styles submenu: rows with a glyph column, label,
-  and shortcut hint, plus separators, disabled rows, and the checked state of active styles.
+  and shortcut hint, plus separators, disabled rows, the checked state of active styles, and the
+  Color sample.
 */
 
 .context-menu {
@@ -77,6 +78,13 @@
 
 .context-menu__glyph--underline {
   text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.context-menu__glyph--color {
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-decoration-color: #d9730d;
   text-underline-offset: 2px;
 }
 

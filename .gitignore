@@ -50,3 +50,7 @@ Thumbs.db
 # Docs
 docs/
 settings.local.json
+
+# CLAUDE
+CLAUDE.md
+.claude/

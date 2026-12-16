@@ -1,5 +1,5 @@
 // The app's right-click menu: Undo, Redo, Cut, Copy, Paste, and Select all, plus a Styles submenu
-// for selected editor text. Opens at the pointer, works with the mouse or the keyboard, and closes
+// in the editor (for the selection, or for what is typed next). Opens at the pointer, works with the mouse or the keyboard, and closes
 // on an outside press, scroll, or Escape.
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
@@ -76,7 +76,7 @@ function OpenContextMenu({ request }: { request: ContextMenuRequest }) {
   const [submenuState, setSubmenuState] = useState<SubmenuState>('closed');
   // Read once: the menu holds focus, so neither the history nor the selection changes while it is open.
   const [commandGroups] = useState(() => commandsFor(target));
-  const styledEditor = target.kind === 'editor' && !target.editor.state.selection.empty ? target.editor : null;
+  const styledEditor = target.kind === 'editor' && target.editor.isEditable ? target.editor : null;
   const position = useMenuAtPointer(menuRef, pointerX, pointerY);
   useOutsidePress(layerRef, closeContextMenu);
   useCloseOnViewportChange();

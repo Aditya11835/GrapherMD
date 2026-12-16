@@ -1,7 +1,8 @@
-// The list of blocks the slash menu can insert (headings, lists, quote, code, divider, link,
+// The list of blocks the slash menu can insert (headings, lists, quote, code, math, divider, link,
 // sub-page, and more) and the filter that matches them to what was typed.
 
 import type { Editor, Range } from '@tiptap/core';
+import { startMathInsertion } from '../math';
 import type { SlashCommandContext, SlashCommandItem } from './types';
 
 const removeTrigger = (editor: Editor, range: Range) => editor.chain().focus().deleteRange(range);
@@ -51,6 +52,20 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
   {
     id: 'code-block', title: 'Code block', description: 'Monospaced code', glyph: '{ }', keywords: ['code', 'pre', 'snippet'],
     run: (editor, range) => removeTrigger(editor, range).setCodeBlock().run(),
+  },
+  {
+    id: 'math-block', title: 'Math block', description: 'Display equation in TeX, like $$ $$', glyph: '\u2211', keywords: ['math', 'equation', 'latex', 'tex', 'formula', 'katex', '$$'],
+    run: (editor, range) => {
+      removeTrigger(editor, range).run();
+      startMathInsertion(editor, true);
+    },
+  },
+  {
+    id: 'inline-math', title: 'Inline math', description: 'TeX formula within a line, like $ $', glyph: '\u221A', keywords: ['math', 'equation', 'latex', 'tex', 'formula', 'katex', '$'],
+    run: (editor, range) => {
+      removeTrigger(editor, range).run();
+      startMathInsertion(editor, false);
+    },
   },
   {
     id: 'divider', title: 'Divider', description: 'Horizontal rule between sections', glyph: '—', keywords: ['hr', 'rule', 'separator', 'line'],

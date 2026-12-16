@@ -49,6 +49,8 @@
   --window-edge: #3d4a5c;
   --inline-code-text: #e8968b;
   --inline-code-background: rgb(211 216 211 / 0.08);
+  --highlight: rgb(226 190 80 / 0.3);
+  --highlight-ink: var(--text);
 
   --row-hover: rgb(211 216 211 / 0.06);
   --row-active: rgb(147 171 218 / 0.14);
@@ -72,6 +74,8 @@
   --window-edge: #b9c4d6;
   --inline-code-text: #b8433a;
   --inline-code-background: rgb(38 42 40 / 0.06);
+  --highlight: #fbe7a6;
+  --highlight-ink: var(--text);
 
   --row-hover: rgb(38 42 40 / 0.05);
   --row-active: rgb(58 87 148 / 0.11);

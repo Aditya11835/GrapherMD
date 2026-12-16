@@ -1,0 +1,111 @@
+/*
+  Styles for math in the editor (inline formulas, display blocks, TeX errors) and for the math
+  editor bubble with its TeX field, live preview, and key hints.
+*/
+
+.page-editor__content .tiptap-mathematics-render {
+  border-radius: var(--radius-row);
+  cursor: pointer;
+}
+
+.page-editor__content .tiptap-mathematics-render:hover {
+  background: var(--row-hover);
+}
+
+.page-editor__content .tiptap-mathematics-render.ProseMirror-selectednode {
+  background: var(--ink-wash);
+  outline: none;
+}
+
+.page-editor__content span.tiptap-mathematics-render {
+  padding: 0 2px;
+}
+
+.page-editor__content div.tiptap-mathematics-render {
+  margin: var(--space-3) 0;
+  padding: var(--space-2) 0;
+  overflow-x: auto;
+}
+
+.page-editor__content .katex-display {
+  margin: 0;
+}
+
+.page-editor__content .inline-math-error,
+.page-editor__content .block-math-error,
+.page-editor__content .katex-error {
+  color: var(--danger);
+  font-family: var(--font-code);
+  font-size: 0.85em;
+}
+
+.math-editor {
+  position: fixed;
+  z-index: 45;
+  display: grid;
+  gap: var(--space-2);
+  width: min(420px, calc(100vw - 16px));
+  padding: var(--space-2);
+  border-radius: var(--radius-menu);
+  background: var(--raised);
+  box-shadow: var(--shadow-floating);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  animation: math-editor-open var(--duration-quick) var(--ease-out);
+}
+
+@keyframes math-editor-open {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.math-editor__input {
+  padding: 6px var(--space-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+  outline: none;
+  resize: vertical;
+}
+
+.math-editor__input:focus {
+  border-color: var(--ink);
+}
+
+.math-editor__preview {
+  min-height: 28px;
+  max-height: 200px;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: auto;
+  color: var(--text);
+  font-size: 15px;
+  text-align: center;
+}
+
+.math-editor__preview .katex-display {
+  margin: 0;
+}
+
+.math-editor__preview--empty {
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+}
+
+.math-editor__preview--error {
+  color: var(--danger);
+  font-size: var(--text-ui-small);
+  text-align: left;
+}
+
+.math-editor__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+}

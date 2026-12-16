@@ -1,18 +1,20 @@
 // Top-level app shell: title bar with tabs, sidebar, workspace header, and one editor per open tab.
-// Also mounts the app-wide overlays (slash menu, right-click menu, link picker, unsaved prompt,
-// notifications) and the hooks for shortcuts, tab persistence, close guarding, link maintenance,
-// page edit times, and vault moves asked for in the settings window.
+// Also mounts the app-wide overlays (slash menu, right-click menu, link picker, math editor, color
+// menu, unsaved prompt, notifications) and the hooks for shortcuts, tab persistence, close
+// guarding, link maintenance, page edit times, and vault moves asked for in the settings window.
 
 import { Button, PlusIcon } from './components';
 import { useActiveTabId, useTabs } from './features/document';
 import { ContextMenu } from './features/context-menu';
 import { PageEditor } from './features/editor';
 import { LinkPicker } from './features/link-picker';
+import { MathEditor } from './features/math';
 import { NotificationRegion } from './features/notifications';
 import { useLinkMaintenance } from './features/page-links';
 import { LocationSetupScreen, useVaultRelocationRequests } from './features/settings';
 import { Sidebar, useIsSidebarCollapsed, useSidebarShortcut } from './features/sidebar';
 import { SlashMenu } from './features/slash-menu';
+import { ColorMenu } from './features/text-color';
 import { TitleBar } from './features/title-bar';
 import { WorkspaceHeader } from './features/toolbar';
 import { UnsavedChangesDialog, useWindowCloseGuard } from './features/unsaved-guard';
@@ -92,6 +94,8 @@ export function App() {
       <SlashMenu />
       <ContextMenu />
       <LinkPicker />
+      <MathEditor />
+      <ColorMenu />
       <UnsavedChangesDialog />
       <NotificationRegion />
     </div>

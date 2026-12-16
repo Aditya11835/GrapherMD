@@ -1,6 +1,8 @@
-// The inline styles the Styles submenu offers, toggling one style, and clearing them all.
+// The inline styles the Styles submenu offers, toggling one style, and clearing them all,
+// text and background colors included.
 
 import type { Editor } from '@tiptap/core';
+import { BACKGROUND_COLOR_MARK, hasAnyColor, TEXT_COLOR_MARK } from '../text-color';
 import type { StyleAction, StyleMarkName } from './types';
 
 export const STYLE_ACTIONS: StyleAction[] = [
@@ -16,12 +18,13 @@ export function toggleStyle(editor: Editor, markName: StyleMarkName): void {
 }
 
 export function hasAnyStyle(editor: Editor): boolean {
-  return STYLE_ACTIONS.some((action) => editor.isActive(action.markName));
+  return hasAnyColor(editor) || STYLE_ACTIONS.some((action) => editor.isActive(action.markName));
 }
 
 // Links are kept: they are content rather than formatting.
 export function clearFormatting(editor: Editor): void {
   const chain = editor.chain().focus();
   for (const action of STYLE_ACTIONS) chain.unsetMark(action.markName);
+  chain.unsetMark(TEXT_COLOR_MARK).unsetMark(BACKGROUND_COLOR_MARK);
   chain.run();
 }
