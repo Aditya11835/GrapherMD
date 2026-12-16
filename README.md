@@ -16,9 +16,8 @@ The name comes from the Greek *graph-*, "to write": a *grapher* is a writer, and
 
 - **Vaults and pages:** a vault is a folder of notes, and each page is one Markdown file. A page can have sub-pages, shown as a tree in the sidebar. You can sort the tree, expand or collapse it, and rename pages inline.
 - **A WYSIWYG editor:** you see formatted text, but the file saved to disk is plain Markdown.
-  - Headings from H1 to H6, and bold, italic, strikethrough, underline and inline code.
-  - Bulleted, numbered and task lists, quotes, and dividers.
-  - Code blocks with a Copy button.
+  - Headings, text styles, text and background colors, lists, quotes, and code blocks.
+  - LaTeX math, inline (`$...$`) or as blocks (`$$...$$`).
   - A `/` menu for inserting blocks, and a right-click menu with a Styles submenu.
 - **Tabs:** each open page gets a tab, and your tabs come back when you reopen the app. Each tab keeps its own undo history, and the app asks before closing anything with unsaved changes.
 - **Links between pages,** even across vaults. Links stay correct when you rename or move a page, and each page shows which other pages link to it.
@@ -131,7 +130,7 @@ Notes:
 | [React](https://react.dev/) 19 | Component-based UI library | A mature, well-understood way to build an interactive interface, and the same UI code can later serve the web and mobile versions |
 | [TypeScript](https://www.typescriptlang.org/) | JavaScript with static types, in strict mode | Catches mistakes before they run, and makes the boundaries between layers (UI, platform adapters, main process) explicit and safe to change |
 | [Vite](https://vite.dev/) 8 | Development server and bundler | Very fast startup and instant reloads; [vite-plugin-electron](https://github.com/electron-vite/vite-plugin-electron) builds and restarts the Electron main process alongside the interface |
-| [TipTap](https://tiptap.dev/) 3 (built on [ProseMirror](https://prosemirror.net/)) | A framework for rich-text editors | Gives a Notion-style block editor with full control over behavior, plus `@tiptap/markdown`, which reads and writes Markdown so files stay plain text |
+| [TipTap](https://tiptap.dev/) 3 (built on [ProseMirror](https://prosemirror.net/)) | A framework for rich-text editors | Gives a Notion-style block editor with full control over behavior, plus `@tiptap/markdown`, which reads and writes Markdown so files stay plain text. Math is rendered with [KaTeX](https://katex.org/) |
 | [electron-builder](https://www.electron.build/) | Packages Electron apps into installers | One configuration produces a Windows installer, a macOS disk image, and Linux AppImage and archive builds |
 | [Oxlint](https://oxc.rs/) | A JavaScript and TypeScript linter written in Rust | Fast enough to run constantly, and catches common bugs and React hook mistakes |
 | [Fontsource](https://fontsource.org/) | Self-hosted open-source fonts | The fonts ship inside the app, so it works offline and looks the same everywhere. It uses Instrument Sans for the interface, Literata for reading and JetBrains Mono for code |
@@ -163,4 +162,4 @@ The code is split so the same app can later run on other platforms. All file acc
 
 GrapherMD is released under the [MIT License](LICENSE): you may use, copy, change and share it freely, as long as the copyright notice and license text are kept.
 
-The project's dependencies keep their own licenses. Electron, React, TipTap, Vite and the bundled fonts are all under permissive open-source licenses, such as MIT or the SIL Open Font License for the fonts.
+The project's dependencies keep their own licenses. Electron, React, TipTap, KaTeX, Vite and the bundled fonts are all under permissive open-source licenses, such as MIT or the SIL Open Font License for the fonts.
