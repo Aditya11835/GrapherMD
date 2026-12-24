@@ -7,6 +7,7 @@ export { ColorPicker } from './ColorPicker';
 export { ConfirmDialog } from './ConfirmDialog';
 export { Dialog, DialogActions } from './Dialog';
 export { HintButton, HintToolbar } from './HintToolbar';
+export { Switch } from './Switch';
 export { TextField } from './TextField';
 export * from './icons';
 export { floatingPositionNear, type AnchorRect } from './floatingPosition';

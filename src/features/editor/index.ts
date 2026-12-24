@@ -1,7 +1,8 @@
 // Public API of the editor feature.
 
 export { PageEditor } from './PageEditor';
-export { saveActiveTab, saveActiveTabAs, saveTab, saveTabs } from './documentActions';
+export { autosaveTabs, saveActiveTab, saveActiveTabAs, saveTab, saveTabs } from './documentActions';
+export { setAutosaveEnabled, useAutosaveEnabled } from './autosavePreference';
 export { editorSessionFor, useActiveEditor } from './editorRegistry';
 export { onFileSaved } from './fileSavedEvents';
 export { REFRESH_LINKS_META } from './linkBehavior';

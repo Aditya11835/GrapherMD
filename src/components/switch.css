@@ -1,0 +1,41 @@
+/*
+  The on/off switch: a pill-shaped track whose thumb slides right and takes the accent ink when on.
+*/
+
+.switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--canvas);
+  cursor: default;
+  transition: background var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
+}
+
+.switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform var(--duration-quick) var(--ease-out), background var(--duration-quick) var(--ease-out);
+}
+
+.switch[aria-checked='true'] {
+  border-color: var(--ink);
+  background: var(--ink-wash);
+}
+
+.switch[aria-checked='true'] .switch__thumb {
+  background: var(--ink);
+  transform: translateX(14px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

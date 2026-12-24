@@ -22,10 +22,10 @@ The name comes from the Greek *graph-*, "to write": a *grapher* is a writer, and
   - Images, added from the `/` menu, pasted, or dropped onto the page. Images are copied into the vault's `attachments` folder and can be resized by dragging; the width is saved in the Markdown (`![alt|320](path)`).
   - File attachments such as PDFs, shown as a file card that opens the file in its default app.
   - Markdown tables with Notion-style editing.
-- **Tabs:** each open page gets a tab, and your tabs come back when you reopen the app. Each tab keeps its own undo history, and the app asks before closing anything with unsaved changes.
+- **Tabs:** each open page gets a tab, and your tabs come back when you reopen the app. Each tab keeps its own undo history. Pages save themselves a second after you stop typing (and when you switch away from the app), and the app only asks before closing if a page could not be saved. Autosave can be turned off in Settings.
 - **Links between pages,** even across vaults. Links stay correct when you rename or move a page, and each page shows which other pages link to it.
 - **A Bin:** deleted pages and vaults can be restored for 7 days.
-- **Settings in their own window:** searchable, covering the default theme (Dark, Light or System) and the location of your vaults.
+- **Settings in their own window:** searchable, covering the default theme (Dark, Light or System), the location of your vaults, and autosave.
 - **Dark and light themes,** and hardware-accelerated rendering on the best graphics card available.
 
 ### Where it's headed
@@ -154,9 +154,10 @@ The code is split so the same app can later run on other platforms. All file acc
 - [x] Desktop app: vaults, pages and sub-pages, tabs, WYSIWYG Markdown editing, links and backlinks, Bin, settings window
 - [x] Find and replace within a page
 - [x] Images, attachments and tables
-- [ ] Watching files for outside changes, so edits made in other editors show up live
+- [x] Autosave a second or two after you stop typing, so pages rarely sit with unsaved edits
 - [ ] Google Drive sync, with a sync status indicator
-- [ ] Web version
+  - Changes made on other devices show up in open tabs and the sidebar
+  - When a page was edited on two devices, both versions are kept: yours stays as `Ideas.md`, the other is saved as `Ideas (conflict, phone, 2026-12-24).md`, and a notice tells you to merge them
 - [ ] Android and iOS versions with Capacitor
 - [ ] App icon and code-signed installers
 

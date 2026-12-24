@@ -1,5 +1,5 @@
 // Connects a tab's editor to the rest of the app: registers it, refreshes link styles when pages
-// change, and tracks unsaved changes.
+// change, tracks unsaved changes, and autosaves.
 
 import type { Editor } from '@tiptap/core';
 import { useEffect } from 'react';
@@ -7,6 +7,7 @@ import { registerEditorSession, unregisterEditorSession } from './editorRegistry
 import { REFRESH_LINKS_META } from './linkBehavior';
 import type { EditorContentSource } from './pageMarkdown';
 import type { EditorFileInfo, EditorHost } from './types';
+import { useAutosave } from './useAutosave';
 import { useUnsavedTracking } from './useUnsavedTracking';
 
 interface EditorSessionOptions {
@@ -30,4 +31,5 @@ export function useEditorSession({ tabId, editor, content, fileInfo, host }: Edi
   );
 
   useUnsavedTracking(editor, tabId);
+  useAutosave(editor, tabId);
 }

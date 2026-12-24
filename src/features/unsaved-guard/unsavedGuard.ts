@@ -1,11 +1,12 @@
-// Guards against losing edits: asks once before closing tabs with unsaved changes (or the app),
-// then saves, discards, or cancels. Also answers the main process when the window is closed.
+// Guards against losing edits: before closing tabs (or the app) it saves what autosave has not
+// written yet, and asks only about tabs that still could not be saved: save, discard, or cancel.
+// Also answers the main process when the window is closed.
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { platformShell } from '../../adapters';
 import { createStore } from '../../core/createStore';
 import { closeTabs, setTabUnsaved, tabsStore } from '../document';
-import { saveTabs } from '../editor';
+import { autosaveTabs, saveTabs } from '../editor';
 
 export type UnsavedChoice = 'save' | 'discard' | 'cancel';
 
@@ -32,7 +33,9 @@ export function answerUnsavedPrompt(choice: UnsavedChoice): void {
 // Don't save drops them, Cancel keeps everything open. Returns whether the tabs may close.
 export async function confirmCloseTabs(tabIds: Iterable<string>): Promise<boolean> {
   const closingIds = new Set(tabIds);
-  const unsavedTabs = tabsStore.getState().tabs.filter((tab) => closingIds.has(tab.id) && tab.hasUnsavedChanges);
+  const unsavedTabsOf = () => tabsStore.getState().tabs.filter((tab) => closingIds.has(tab.id) && tab.hasUnsavedChanges);
+  await autosaveTabs(unsavedTabsOf().map((tab) => tab.id));
+  const unsavedTabs = unsavedTabsOf();
   if (unsavedTabs.length === 0) return true;
   const choice = await askForChoice(unsavedTabs.map((tab) => tab.title));
   if (choice === 'cancel') return false;
