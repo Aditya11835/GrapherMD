@@ -1,0 +1,124 @@
+/*
+  Styles for Markdown tables on the page: the scrolling wrapper, cell borders, the header row, cell
+  background colors, selected cells, and the hover controls: row and column grip handles, the drop
+  line shown while one is dragged, and the "+" bars that add a row or column at the table's edge.
+*/
+
+.page-editor__content .tableWrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.page-editor__content table.markdown-table {
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: 0.94em;
+  line-height: 1.5;
+}
+
+.page-editor__content .markdown-table :is(th, td) {
+  position: relative;
+  min-width: 4em;
+  padding: 0.35em 0.7em;
+  border: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.page-editor__content .markdown-table th {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.page-editor__content .markdown-table :is(th, td) > p {
+  margin: 0;
+}
+
+.page-editor__content .markdown-table :is(th, td)[data-ink='dark'] {
+  color: #1b1d1c;
+}
+
+.page-editor__content .markdown-table :is(th, td)[data-ink='light'] {
+  color: #f6f7f5;
+}
+
+.page-editor__content .markdown-table .selectedCell::after {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-wash);
+  content: '';
+  pointer-events: none;
+}
+
+.table-edge-button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--row-hover);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--duration-quick) var(--ease-out);
+}
+
+.table-edge-button:hover {
+  background: var(--row-active);
+  color: var(--ink);
+}
+
+.table-edge-button svg {
+  width: 12px;
+  height: 12px;
+}
+
+.table-line-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+  transition: background var(--duration-quick) var(--ease-out);
+}
+
+.table-line-handle:hover {
+  background: var(--row-hover);
+  color: var(--ink);
+}
+
+.table-line-handle:active {
+  cursor: grabbing;
+}
+
+.table-line-handle svg {
+  width: 12px;
+  height: 12px;
+}
+
+.table-line-handle--column svg {
+  transform: rotate(90deg);
+}
+
+.table-drop-indicator {
+  position: absolute;
+  background: var(--link);
+  pointer-events: none;
+}
+
+.table-drop-indicator--row {
+  height: 2px;
+  margin-top: -1px;
+}
+
+.table-drop-indicator--column {
+  width: 2px;
+  margin-left: -1px;
+}

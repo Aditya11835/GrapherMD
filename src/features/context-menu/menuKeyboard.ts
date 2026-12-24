@@ -1,4 +1,4 @@
-// Keyboard movement inside the right-click menu and its submenu: arrows, Home and End move between
+// Keyboard movement inside the right-click menu and its submenus: arrows, Home and End move between
 // items (wrapping), and the handler for opening, leaving, and closing menus from the keyboard.
 
 import type { KeyboardEvent } from 'react';
@@ -28,8 +28,8 @@ export function focusMenuItem(menuElement: HTMLElement, target: FocusTarget): vo
 
 interface MenuKeyContext {
   rootMenu: HTMLElement | null;
-  submenuTrigger: HTMLElement | null;
-  openSubmenu: () => void;
+  submenuTriggers: HTMLElement[];
+  openSubmenu: (trigger: HTMLElement) => void;
   closeSubmenu: () => void;
   closeAll: () => void;
 }
@@ -39,10 +39,11 @@ export function handleMenuKey(event: KeyboardEvent<HTMLElement>, context: MenuKe
   if (!currentMenu) return;
   const isInSubmenu = currentMenu !== context.rootMenu;
   const focusTarget = FOCUS_TARGET_BY_KEY[event.key];
+  const focusedTrigger = context.submenuTriggers.find((trigger) => trigger === event.target);
   const keyActions: Partial<Record<string, () => void>> = {
     Escape: isInSubmenu ? context.closeSubmenu : context.closeAll,
     ArrowLeft: isInSubmenu ? context.closeSubmenu : undefined,
-    ArrowRight: event.target === context.submenuTrigger ? context.openSubmenu : undefined,
+    ArrowRight: focusedTrigger ? () => context.openSubmenu(focusedTrigger) : undefined,
     // Focus stays inside the menu until it closes.
     Tab: () => undefined,
   };

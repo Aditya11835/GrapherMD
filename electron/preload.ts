@@ -23,6 +23,8 @@ const desktopApi: DesktopApi = {
     listDirectories: (directoryPath) => ipcRenderer.invoke(IpcChannel.listDirectories, directoryPath),
     readTextFile: (filePath) => ipcRenderer.invoke(IpcChannel.readTextFile, filePath),
     writeTextFile: (filePath, content) => ipcRenderer.invoke(IpcChannel.writeTextFile, filePath, content),
+    writeBinaryFile: (filePath, bytes) => ipcRenderer.invoke(IpcChannel.writeBinaryFile, filePath, bytes),
+    getFileSize: (filePath) => ipcRenderer.invoke(IpcChannel.getFileSize, filePath),
     ensureDirectory: (directoryPath) => ipcRenderer.invoke(IpcChannel.ensureDirectory, directoryPath),
     movePath: (fromPath, toPath) => ipcRenderer.invoke(IpcChannel.movePath, fromPath, toPath),
     copyPath: (fromPath, toPath) => ipcRenderer.invoke(IpcChannel.copyPath, fromPath, toPath),
@@ -32,6 +34,7 @@ const desktopApi: DesktopApi = {
     showOpenMarkdownDialog: () => ipcRenderer.invoke(IpcChannel.showOpenMarkdownDialog),
     showSaveMarkdownDialog: (defaultPath) =>
       ipcRenderer.invoke(IpcChannel.showSaveMarkdownDialog, defaultPath),
+    showOpenAttachmentDialog: (kind) => ipcRenderer.invoke(IpcChannel.showOpenAttachmentDialog, kind),
   },
   shell: {
     platform: process.platform,
@@ -51,6 +54,7 @@ const desktopApi: DesktopApi = {
     onVaultRelocationRequested: (listener) => subscribe<VaultRelocationRequest>(IpcChannel.vaultRelocationRequested, listener),
     finishVaultRelocation: (requestId, errorMessage) =>
       ipcRenderer.send(IpcChannel.vaultRelocationFinished, { requestId, errorMessage }),
+    openFileExternally: (filePath) => ipcRenderer.invoke(IpcChannel.openFileExternally, filePath),
   },
 };
 

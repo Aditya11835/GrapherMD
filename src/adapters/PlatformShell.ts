@@ -1,6 +1,7 @@
 // Platform-neutral contract for window and app-shell services: full screen, frame state, title bar
-// colors, the unsaved-changes close handshake, reading, writing and watching the app config, and the
-// settings window (opening it, and handing a vault move from it to the workspace).
+// colors, the unsaved-changes close handshake, reading, writing and watching the app config, the
+// settings window (opening it, and handing a vault move from it to the workspace), and opening an
+// attached file in the system's default app.
 
 import type { AppConfig } from '../core/appConfig';
 
@@ -36,4 +37,6 @@ export interface PlatformShell {
   requestVaultRelocation(targetPath: string): Promise<void>;
   onVaultRelocationRequested(listener: (request: VaultRelocationRequest) => void): Unsubscribe;
   finishVaultRelocation(requestId: number, errorMessage: string | null): void;
+  // Programs are shown in their folder instead of being run.
+  openFileExternally(filePath: string): Promise<void>;
 }

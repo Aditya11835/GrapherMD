@@ -1,4 +1,4 @@
-// Places the Styles submenu beside its menu row: to the right when it fits, otherwise to the left,
+// Places a submenu beside its menu row: to the right when it fits, otherwise to the left,
 // and always inside the window.
 
 import type { CSSProperties } from 'react';

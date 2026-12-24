@@ -18,7 +18,10 @@ The name comes from the Greek *graph-*, "to write": a *grapher* is a writer, and
 - **A WYSIWYG editor:** you see formatted text, but the file saved to disk is plain Markdown.
   - Headings, text styles, text and background colors, lists, quotes, and code blocks.
   - LaTeX math, inline (`$...$`) or as blocks (`$$...$$`).
-  - A `/` menu for inserting blocks, and a right-click menu with a Styles submenu.
+  - A `/` menu for inserting blocks, and a right-click menu with Styles and Table submenus.  
+  - Images, added from the `/` menu, pasted, or dropped onto the page. Images are copied into the vault's `attachments` folder and can be resized by dragging; the width is saved in the Markdown (`![alt|320](path)`).
+  - File attachments such as PDFs, shown as a file card that opens the file in its default app.
+  - Markdown tables with Notion-style editing.
 - **Tabs:** each open page gets a tab, and your tabs come back when you reopen the app. Each tab keeps its own undo history, and the app asks before closing anything with unsaved changes.
 - **Links between pages,** even across vaults. Links stay correct when you rename or move a page, and each page shows which other pages link to it.
 - **A Bin:** deleted pages and vaults can be restored for 7 days.
@@ -149,12 +152,10 @@ The code is split so the same app can later run on other platforms. All file acc
 ## Roadmap
 
 - [x] Desktop app: vaults, pages and sub-pages, tabs, WYSIWYG Markdown editing, links and backlinks, Bin, settings window
-- [ ] Watching files for outside changes, so edits made in other editors show up live
 - [x] Find and replace within a page
-- [ ] Search across all pages
-- [ ] Images, attachments and tables
+- [x] Images, attachments and tables
+- [ ] Watching files for outside changes, so edits made in other editors show up live
 - [ ] Google Drive sync, with a sync status indicator
-- [ ] Command palette
 - [ ] Web version
 - [ ] Android and iOS versions with Capacitor
 - [ ] App icon and code-signed installers

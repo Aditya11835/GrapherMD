@@ -1,7 +1,9 @@
-// The EditorHost given to every editor: wires the editor to vaults, the link picker, links, and
-// backlinks, so the editor feature stays independent of them.
+// The EditorHost given to every editor: wires the editor to vaults, the link picker, links,
+// backlinks, and each vault's attachments folder, so the editor feature stays independent of them.
 
-import { pageTitleFromPath } from '../../core/paths';
+import { ATTACHMENTS_FOLDER_NAME } from '../../core/attachmentFiles';
+import { joinPath, pageTitleFromPath } from '../../core/paths';
+import type { AttachmentLocation } from '../attachments';
 import type { EditorHost } from '../editor';
 import { requestLinkTarget } from '../link-picker';
 import { notifyError } from '../notifications';
@@ -30,6 +32,11 @@ function subscribeToLinkTargets(listener: () => void): () => void {
   });
 }
 
+function attachmentLocationFor(filePath: string): AttachmentLocation | null {
+  const vault = findVaultOfPath(filePath);
+  return vault ? { vaultRootPath: vault.rootPath, folderPath: joinPath(vault.rootPath, ATTACHMENTS_FOLDER_NAME) } : null;
+}
+
 // What the editor needs from the rest of the app, wired once so the editor feature stays independent.
 export const editorHost: EditorHost = {
   describeFile: (filePath) => {
@@ -43,5 +50,6 @@ export const editorHost: EditorHost = {
   pickLinkTarget: requestLinkTarget,
   createSubPage,
   subscribeToLinkTargets,
+  attachmentLocationFor,
   renderPageFooter: (tabId) => <PageFooter tabId={tabId} />,
 };

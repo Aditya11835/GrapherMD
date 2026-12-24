@@ -1,6 +1,6 @@
-// The color menu, opened beside the selection: pick a common text or background color, return to
-// the default, or choose any custom color by picker or RGB hex code. Arrow keys move between rows;
-// Escape or a press outside closes it.
+// The color menu, opened beside the selection: pick a common text or background color (or, for table
+// cells, the cell color), return to the default, or choose any custom color by picker or RGB hex
+// code. Arrow keys move between rows; Escape or a press outside closes it.
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { floatingPositionNear, useOutsidePress } from '../../components';
@@ -8,7 +8,7 @@ import { activeColorOf, applyColor } from './colorCommands';
 import { closeColorMenu, useColorMenuState } from './colorMenuStore';
 import { ColorRows } from './ColorRows';
 import { CustomColorPanel } from './CustomColorPanel';
-import type { ColorMenuRequest, ColorTarget } from './types';
+import type { ColorMenuRequest, ColorSection } from './types';
 import './color-menu.css';
 
 const ROW_SELECTOR = '.color-menu__item';
@@ -21,29 +21,37 @@ function moveRowFocus(menuElement: HTMLElement, step: 1 | -1): void {
   rows[nextIndex]?.focus();
 }
 
-function useMenuPlacement(request: ColorMenuRequest, customTarget: ColorTarget | null) {
+function useMenuPlacement(request: ColorMenuRequest, customSection: ColorSection | null) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<CSSProperties>({ opacity: 0 });
   useLayoutEffect(() => {
     const menuElement = menuRef.current;
     if (!menuElement) return;
     setPosition(floatingPositionNear(request.anchorRect, menuElement));
-    if (!customTarget) menuElement.querySelector<HTMLButtonElement>(`${ROW_SELECTOR}[aria-checked='true']`)?.focus();
-  }, [request, customTarget]);
+    if (!customSection) menuElement.querySelector<HTMLButtonElement>(`${ROW_SELECTOR}[aria-checked='true']`)?.focus();
+  }, [request, customSection]);
   return { menuRef, position };
+}
+
+function sectionsFor({ editor, cellColor }: ColorMenuRequest): ColorSection[] {
+  if (cellColor) return [{ key: 'cell', title: 'Cell color', palette: 'background', ...cellColor }];
+  return [
+    { key: 'text', title: 'Text color', palette: 'text', activeColor: activeColorOf(editor, 'text'), apply: (color) => applyColor(editor, 'text', color) },
+    { key: 'background', title: 'Background color', palette: 'background', activeColor: activeColorOf(editor, 'background'), apply: (color) => applyColor(editor, 'background', color) },
+  ];
 }
 
 function OpenColorMenu({ request }: { request: ColorMenuRequest }) {
   const { editor } = request;
-  const [customTarget, setCustomTarget] = useState<ColorTarget | null>(null);
+  const [customSection, setCustomSection] = useState<ColorSection | null>(null);
   // Read once: the menu holds focus, so the selection cannot change while it is open.
-  const [activeColors] = useState(() => ({ text: activeColorOf(editor, 'text'), background: activeColorOf(editor, 'background') }));
-  const { menuRef, position } = useMenuPlacement(request, customTarget);
+  const [sections] = useState(() => sectionsFor(request));
+  const { menuRef, position } = useMenuPlacement(request, customSection);
   useOutsidePress(menuRef, closeColorMenu);
 
-  const choose = (target: ColorTarget, color: string | null) => {
+  const choose = (section: ColorSection, color: string | null) => {
     closeColorMenu();
-    applyColor(editor, target, color);
+    section.apply(color);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -53,7 +61,7 @@ function OpenColorMenu({ request }: { request: ColorMenuRequest }) {
       editor.commands.focus();
       return;
     }
-    if (customTarget || !menuRef.current) return;
+    if (customSection || !menuRef.current) return;
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     moveRowFocus(menuRef.current, event.key === 'ArrowDown' ? 1 : -1);
@@ -61,15 +69,16 @@ function OpenColorMenu({ request }: { request: ColorMenuRequest }) {
 
   return (
     <div ref={menuRef} className="color-menu" style={position} role="menu" aria-label="Color" onKeyDown={handleKeyDown}>
-      {customTarget ? (
+      {customSection ? (
         <CustomColorPanel
-          target={customTarget}
-          activeColor={activeColors[customTarget]}
-          onApply={(color) => choose(customTarget, color)}
-          onBack={() => setCustomTarget(null)}
+          target={customSection.palette}
+          title={customSection.title}
+          activeColor={customSection.activeColor}
+          onApply={(color) => choose(customSection, color)}
+          onBack={() => setCustomSection(null)}
         />
       ) : (
-        <ColorRows activeColors={activeColors} onChoose={choose} onCustom={setCustomTarget} />
+        <ColorRows sections={sections} onChoose={choose} onCustom={setCustomSection} />
       )}
     </div>
   );

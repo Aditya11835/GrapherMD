@@ -1,10 +1,13 @@
 // One tab's editor once its file is loaded: the page title field, the TipTap editor, the code block
-// Copy button, and the page footer. Creates the editor with Markdown content and registers it for its tab.
+// Copy button, the table controls (row and column handles, "+" bars), and the page footer. Creates
+// the editor with Markdown content and registers it for its tab.
 
 import type { Editor } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useState, type MouseEvent } from 'react';
 import { findTab, useTab } from '../document';
+import { openTableLineMenu } from '../context-menu';
+import { TableControls } from '../tables';
 import { CodeBlockCopyButton } from './CodeBlockCopyButton';
 import { createEditorExtensions } from './editorExtensions';
 import type { EditorContentSource } from './pageMarkdown';
@@ -62,6 +65,7 @@ export function LoadedEditor({ tabId, initialFilePath, fileInfo, content, host }
       />
       <EditorContent editor={editor} className="page-editor" />
       <CodeBlockCopyButton editor={editor} />
+      <TableControls editor={editor} onOpenLineMenu={openTableLineMenu} />
       {host.renderPageFooter(tabId)}
     </div>
   );

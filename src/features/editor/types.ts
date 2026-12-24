@@ -2,6 +2,7 @@
 // picker requests and results, and the EditorHost interface the app provides.
 
 import type { ReactNode } from 'react';
+import type { AttachmentLocation } from '../attachments';
 
 export type LinkKind = 'web' | 'page' | 'subpage' | 'missing';
 
@@ -37,5 +38,7 @@ export interface EditorHost {
   pickLinkTarget: (request: LinkPickerRequest) => Promise<LinkPickerResult>;
   createSubPage: (parentFilePath: string) => Promise<{ filePath: string; title: string } | null>;
   subscribeToLinkTargets: (listener: () => void) => () => void;
+  // Where images and files added to this file are stored; null outside a vault.
+  attachmentLocationFor: (filePath: string) => AttachmentLocation | null;
   renderPageFooter: (tabId: string) => ReactNode;
 }

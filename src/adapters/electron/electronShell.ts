@@ -24,4 +24,5 @@ export const electronShell: PlatformShell = {
   requestVaultRelocation: (targetPath) => callDesktopApi(() => bridge().requestVaultRelocation(targetPath)),
   onVaultRelocationRequested: (listener) => bridge().onVaultRelocationRequested(listener),
   finishVaultRelocation: (requestId, errorMessage) => bridge().finishVaultRelocation(requestId, errorMessage),
+  openFileExternally: (filePath) => callDesktopApi(() => bridge().openFileExternally(filePath)),
 };

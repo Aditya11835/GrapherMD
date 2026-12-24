@@ -1,11 +1,12 @@
 // Reading and applying the text and background color of the editor selection, resetting both to
-// the default, and opening the color menu beside the selection.
+// the default, and opening the color menu beside the selection (or for table cells).
 
 import type { Editor } from '@tiptap/core';
 import { BACKGROUND_COLOR_MARK } from './backgroundColorMark';
+import type { AnchorRect } from '../../components';
 import { openColorMenuRequest } from './colorMenuStore';
 import { TEXT_COLOR_MARK } from './textColorMark';
-import type { ColorTarget } from './types';
+import type { CellColorChoice, ColorTarget } from './types';
 
 const MARK_NAME_BY_TARGET: Record<ColorTarget, string> = { text: TEXT_COLOR_MARK, background: BACKGROUND_COLOR_MARK };
 
@@ -52,6 +53,10 @@ function resetColors(editor: Editor): void {
 export function resetColorsOrOpenMenu(editor: Editor): void {
   if (hasColorInSelection(editor)) resetColors(editor);
   else openColorMenu(editor);
+}
+
+export function openCellColorMenu(editor: Editor, anchorRect: AnchorRect, cellColor: CellColorChoice): void {
+  openColorMenuRequest({ editor, anchorRect, cellColor });
 }
 
 export function openColorMenu(editor: Editor): void {

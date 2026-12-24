@@ -9,6 +9,7 @@ import type { ColorTarget } from './types';
 
 interface CustomColorPanelProps {
   target: ColorTarget;
+  title: string;
   activeColor: string | null;
   onApply: (color: string) => void;
   onBack: () => void;
@@ -20,13 +21,13 @@ function previewStyle(target: ColorTarget, hexColor: string) {
   return { backgroundColor: hexColor, color: ink === 'dark' ? '#1b1d1c' : '#f6f7f5' };
 }
 
-export function CustomColorPanel({ target, activeColor, onApply, onBack }: CustomColorPanelProps) {
+export function CustomColorPanel({ target, title, activeColor, onApply, onBack }: CustomColorPanelProps) {
   const [pickedColor, setPickedColor] = useState(() => hexToHsv(normalizeHexColor(activeColor ?? '') ?? startingCustomColor(target)));
   const pickedHexColor = hsvToHex(pickedColor);
   const apply = () => onApply(pickedHexColor);
   return (
-    <div className="color-menu__custom" role="group" aria-label={target === 'text' ? 'Custom text color' : 'Custom background color'}>
-      <div className="color-menu__heading">{target === 'text' ? 'Custom text color' : 'Custom background color'}</div>
+    <div className="color-menu__custom" role="group" aria-label={`Custom ${title.toLowerCase()}`}>
+      <div className="color-menu__heading">Custom {title.toLowerCase()}</div>
       <ColorPicker color={pickedColor} onColorChange={setPickedColor} onSubmit={apply} />
       <p className="color-menu__preview">
         <span style={previewStyle(target, pickedHexColor)}>The quick brown fox</span>

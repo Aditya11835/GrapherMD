@@ -1,7 +1,9 @@
-// IPC handlers for native dialogs: pick a folder, open a Markdown file, and Save As.
-// Paths the user picks here are added to the allow-list so the renderer may then access them.
+// IPC handlers for native dialogs: pick a folder, open a Markdown file, Save As, and pick images or
+// files to attach. Paths the user picks here are added to the allow-list so the renderer may then
+// access them.
 
 import { BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { IMAGE_DIALOG_EXTENSIONS } from '../../src/core/attachmentFiles';
 import { IpcChannel } from './channels';
 import { allowFilePath, allowRootPath, expectString } from './pathAccess';
 
@@ -47,8 +49,21 @@ async function showSaveMarkdownDialog(event: IpcMainInvokeEvent, defaultPath: un
   return result.filePath;
 }
 
+async function showOpenAttachmentDialog(event: IpcMainInvokeEvent, kind: unknown): Promise<string[]> {
+  const isImagePicker = kind === 'image';
+  const result = await dialog.showOpenDialog(senderWindow(event), {
+    title: isImagePicker ? 'Add images' : 'Attach files',
+    properties: ['openFile', 'multiSelections'],
+    filters: isImagePicker ? [{ name: 'Images', extensions: IMAGE_DIALOG_EXTENSIONS }] : [],
+  });
+  if (result.canceled) return [];
+  for (const filePath of result.filePaths) allowFilePath(filePath);
+  return result.filePaths;
+}
+
 export function registerDialogHandlers(): void {
   ipcMain.handle(IpcChannel.pickDirectory, pickDirectory);
   ipcMain.handle(IpcChannel.showOpenMarkdownDialog, showOpenMarkdownDialog);
   ipcMain.handle(IpcChannel.showSaveMarkdownDialog, showSaveMarkdownDialog);
+  ipcMain.handle(IpcChannel.showOpenAttachmentDialog, showOpenAttachmentDialog);
 }

@@ -159,3 +159,18 @@ export const ArrowUpIcon = (props: IconProps) => (
 export const ArrowDownIcon = (props: IconProps) => (
   <Icon {...props}><path d="M8 3v9.5M4 8.5l4 4 4-4" /></Icon>
 );
+
+export const PaperclipIcon = (props: IconProps) => (
+  <Icon {...props}><path d="m12.75 7.5-4.9 4.9a3 3 0 0 1-4.25-4.25l5.3-5.3a2 2 0 0 1 2.83 2.83l-5.3 5.3a1 1 0 0 1-1.42-1.41L9.9 4.6" /></Icon>
+);
+
+export const GripIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="6" cy="4" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="10" cy="4" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="6" cy="8" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="10" cy="8" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="6" cy="12" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="10" cy="12" r=".9" fill="currentColor" stroke="none" />
+  </Icon>
+);

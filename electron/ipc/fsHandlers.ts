@@ -1,5 +1,6 @@
-// IPC handlers for the file system channels (list, read, write, move, copy, remove, exists).
-// Every path argument is checked against the allow-list in pathAccess before touching the disk.
+// IPC handlers for the file system channels (list, read, write text or bytes, file size, move, copy,
+// remove, exists). Every path argument is checked against the allow-list in pathAccess before
+// touching the disk.
 
 import { app, ipcMain } from 'electron';
 import type { Dirent } from 'node:fs';
@@ -53,6 +54,20 @@ async function listDirectories(directoryPath: string): Promise<string[]> {
   return dirents.filter((dirent) => dirent.isDirectory() && isVisible(dirent)).map((dirent) => dirent.name);
 }
 
+function expectBytes(value: unknown): Uint8Array {
+  if (!(value instanceof Uint8Array)) throw new Error('Expected the file content to be bytes.');
+  return value;
+}
+
+async function fileSize(filePath: string): Promise<number | null> {
+  try {
+    const stats = await fs.stat(filePath);
+    return stats.isFile() ? stats.size : null;
+  } catch {
+    return null;
+  }
+}
+
 function defaultVaultsRootPath(): string {
   const defaultPath = path.join(app.getPath('documents'), DEFAULT_VAULTS_FOLDER_NAME);
   allowRootPath(defaultPath);
@@ -73,6 +88,10 @@ export function registerFsHandlers(): void {
   ipcMain.handle(IpcChannel.writeTextFile, (_event, filePath: unknown, content: unknown) =>
     writeFileAtomic(resolveAllowedPath(filePath), expectString(content, 'content')),
   );
+  ipcMain.handle(IpcChannel.writeBinaryFile, (_event, filePath: unknown, bytes: unknown) =>
+    writeFileAtomic(resolveAllowedPath(filePath), expectBytes(bytes)),
+  );
+  ipcMain.handle(IpcChannel.getFileSize, (_event, filePath: unknown) => fileSize(resolveAllowedPath(filePath)));
   ipcMain.handle(IpcChannel.ensureDirectory, async (_event, directoryPath: unknown) => {
     await fs.mkdir(resolveAllowedPath(directoryPath), { recursive: true });
   });

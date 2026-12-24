@@ -3,6 +3,8 @@
 
 import { useSyncExternalStore } from 'react';
 import { createStore } from '../../core/createStore';
+import type { Editor } from '@tiptap/core';
+import type { TableAxis } from '../tables';
 import type { ContextMenuRequest } from './types';
 
 interface ContextMenuState {
@@ -18,6 +20,11 @@ export function openContextMenu(request: ContextMenuRequest): void {
 
 export function closeContextMenu(): void {
   if (contextMenuStore.getState().request) contextMenuStore.setState({ request: null });
+}
+
+// Opened by a row or column handle, after it has selected that row or column.
+export function openTableLineMenu(editor: Editor, axis: TableAxis, pointerX: number, pointerY: number): void {
+  openContextMenu({ target: { kind: 'table-line', editor, axis }, pointerX, pointerY });
 }
 
 const selectState = () => contextMenuStore.getState();

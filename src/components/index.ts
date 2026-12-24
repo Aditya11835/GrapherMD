@@ -11,4 +11,4 @@ export { TextField } from './TextField';
 export * from './icons';
 export { floatingPositionNear, type AnchorRect } from './floatingPosition';
 export { useOutsidePress } from './useOutsidePress';
-export { altShortcutLabel, isReplaceOnPrimaryOptionF, redoShortcutLabel, replaceShortcutLabel, shortcutLabel } from './shortcutLabel';
+export { altShortcutLabel, isReplaceOnPrimaryOptionF, primaryAltShortcutLabel, redoShortcutLabel, replaceShortcutLabel, shortcutLabel } from './shortcutLabel';

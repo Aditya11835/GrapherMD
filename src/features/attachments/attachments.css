@@ -1,0 +1,142 @@
+/*
+  Styles for attachments on the page: image blocks with their resize handles and loading and missing
+  states, images inside text, and file cards with name and size.
+*/
+
+.image-block {
+  display: flex;
+}
+
+.image-block__frame {
+  position: relative;
+  max-width: 100%;
+}
+
+.image-block__image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-row);
+}
+
+.image-block__frame.has-width .image-block__image {
+  width: 100%;
+}
+
+.image-block.is-selected .image-block__frame {
+  border-radius: var(--radius-row);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.image-block__loading {
+  width: min(100%, 360px);
+  height: 200px;
+  border-radius: var(--radius-row);
+  background: var(--row-hover);
+}
+
+.image-block__handle {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: min(48px, 40%);
+  border-radius: 3px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--canvas);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--duration-quick) var(--ease-out);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.image-block__handle--left {
+  left: 8px;
+}
+
+.image-block__handle--right {
+  right: 8px;
+}
+
+.image-block:hover .image-block__handle,
+.image-block.is-selected .image-block__handle {
+  opacity: 0.75;
+}
+
+.attachment-missing {
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--hairline);
+  border-radius: var(--radius-row);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+}
+
+.attachment-missing--inline {
+  padding: 0 var(--space-1);
+}
+
+.inline-image img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.inline-image.is-selected img {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.file-attachment__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-attachment__card:hover:not(:disabled) {
+  background: var(--row-hover);
+}
+
+.file-attachment__card:disabled {
+  cursor: default;
+}
+
+.file-attachment.is-selected .file-attachment__card {
+  border-color: var(--ink);
+  background: var(--ink-wash);
+}
+
+.file-attachment.is-missing .file-attachment__card {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.file-attachment__icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.file-attachment__name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-attachment__detail {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+}

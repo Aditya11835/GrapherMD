@@ -37,6 +37,6 @@ const readOnlyCommands = (): MenuCommand[][] => [
   [{ label: 'Copy', shortcut: shortcutLabel('C'), isDisabled: false, run: () => document.execCommand('copy') }],
 ];
 
-export function fieldMenuCommands(target: Exclude<ContextMenuTarget, { kind: 'editor' }>): MenuCommand[][] {
+export function fieldMenuCommands(target: Extract<ContextMenuTarget, { kind: 'text-field' | 'read-only' }>): MenuCommand[][] {
   return target.kind === 'text-field' ? textFieldCommands(target.field, target.canUndo, target.canRedo) : readOnlyCommands();
 }

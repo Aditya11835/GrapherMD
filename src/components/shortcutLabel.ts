@@ -18,6 +18,11 @@ export function altShortcutLabel(key: string): string {
   return `${isMac ? 'Option' : 'Alt'}+${key}`;
 }
 
+// Ctrl+Alt+key, or Cmd+Option+key on macOS.
+export function primaryAltShortcutLabel(key: string): string {
+  return `${primaryModifierLabel}+${altShortcutLabel(key)}`;
+}
+
 export function redoShortcutLabel(): string {
   return isRedoOnCtrlY ? shortcutLabel('Y') : shortcutLabel('Z', true);
 }

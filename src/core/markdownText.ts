@@ -1,5 +1,5 @@
 // Text-level Markdown helpers that work line by line and skip fenced and inline code, where
-// "[..](..)" is literal: finding and rewriting links.
+// "[..](..)" is literal: finding and rewriting links and images (whose targets are attached files).
 
 const FENCE_PATTERN = /^ {0,3}(`{3,}|~{3,})/;
 const INLINE_CODE_PATTERN = /(`+)[^`]*?\1/g;
@@ -37,15 +37,17 @@ export interface MarkdownLink {
   href: string;
 }
 
-// Rewrites [label](href) links; return null from rewriteLink to keep a link unchanged. Images are skipped.
+// Rewrites [label](href) links and ![alt](src) images; return null from rewriteLink to keep one unchanged.
 export function rewriteMarkdownLinks(text: string, rewriteLink: (link: MarkdownLink) => MarkdownLink | null): string {
   return mapProseLines(text, (line) =>
     mapOutsideInlineCode(line, (segment) =>
       segment.replace(MARKDOWN_LINK_PATTERN, (whole, imageMarker: string, label: string, rawHref: string, linkTitle: string) => {
-        if (imageMarker) return whole;
-        const href = rawHref.startsWith('<') ? rawHref.slice(1, -1) : rawHref;
+        const isAngleBracketed = rawHref.startsWith('<');
+        const href = isAngleBracketed ? rawHref.slice(1, -1) : rawHref;
         const rewritten = rewriteLink({ label, href });
-        return rewritten ? `[${rewritten.label}](${rewritten.href}${linkTitle})` : whole;
+        if (!rewritten) return whole;
+        const nextHref = isAngleBracketed ? `<${rewritten.href}>` : rewritten.href;
+        return `${imageMarker}[${rewritten.label}](${nextHref}${linkTitle})`;
       }),
     ),
   );

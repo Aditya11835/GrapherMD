@@ -3,13 +3,12 @@
 // selection they apply to what is typed next.
 
 import type { Editor } from '@tiptap/core';
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState } from 'react';
 import { shortcutLabel } from '../../components';
 import { openColorMenu } from '../text-color';
 import { MenuItem } from './MenuItem';
-import { focusMenuItem } from './menuKeyboard';
-import { submenuPositionBeside } from './menuPlacement';
 import { clearFormatting, hasAnyStyle, STYLE_ACTIONS, toggleStyle } from './styleActions';
+import { useSubmenuPlacement } from './useSubmenuPlacement';
 
 interface StylesSubmenuProps {
   editor: Editor;
@@ -20,17 +19,10 @@ interface StylesSubmenuProps {
 
 export function StylesSubmenu({ editor, anchorElement, shouldFocusFirstItem, onChoose }: StylesSubmenuProps) {
   const submenuRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState<CSSProperties>({ opacity: 0 });
+  const position = useSubmenuPlacement(submenuRef, anchorElement, shouldFocusFirstItem);
   // Read once: the selection cannot change while the menu holds focus.
   const [activeMarkNames] = useState(() => new Set(STYLE_ACTIONS.filter((action) => editor.isActive(action.markName)).map((action) => action.markName)));
   const [canClearFormatting] = useState(() => hasAnyStyle(editor));
-
-  useLayoutEffect(() => {
-    const submenuElement = submenuRef.current;
-    if (!submenuElement) return;
-    setPosition(submenuPositionBeside(anchorElement.getBoundingClientRect(), submenuElement));
-    if (shouldFocusFirstItem) focusMenuItem(submenuElement, 'first');
-  }, [anchorElement, shouldFocusFirstItem]);
 
   return (
     <div ref={submenuRef} className="context-menu context-menu--submenu" style={position} role="menu" aria-label="Styles">

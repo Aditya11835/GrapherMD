@@ -39,6 +39,10 @@ export function hideSlashMenu(): void {
   slashMenuStore.setState(closedState);
 }
 
+export function isSlashMenuOpen(): boolean {
+  return slashMenuStore.getState().isOpen;
+}
+
 export function moveSlashSelection(step: 1 | -1): void {
   const { items, selectedIndex } = slashMenuStore.getState();
   if (items.length === 0) return;

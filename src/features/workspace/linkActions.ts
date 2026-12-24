@@ -1,7 +1,9 @@
 // What links mean in the app: describes a link for styling and tooltips, and opens it (browser for
-// web links, a tab for pages, creating a missing page where the link points).
+// web links, a tab for pages, creating a missing page where the link points, and the system's
+// default app for attached files).
 
-import { fileSystem } from '../../adapters';
+import { fileSystem, platformShell } from '../../adapters';
+import { isAttachmentHref } from '../../core/attachmentFiles';
 import { isExternalHref, resolveLinkTarget } from '../../core/linkPaths';
 import { getBaseName, getDirName, hasMarkdownExtension, stripMarkdownExtension, toPosixPath } from '../../core/paths';
 import type { LinkDescription } from '../editor';
@@ -26,6 +28,7 @@ function pageLocation({ vault, page }: LocatedPage): string {
 export function describeLink(href: string, sourceFilePath: string): LinkDescription {
   if (isExternalHref(href)) return { kind: 'web', destination: `${href} (opens in your browser)` };
   const targetPath = resolveLinkTarget(sourceFilePath, href);
+  if (targetPath && isAttachmentHref(href)) return { kind: 'page', destination: `${getBaseName(targetPath)} (opens in its default app)` };
   const target = targetPath ? locatePage(targetPath) : null;
   if (!target) {
     const canCreate = targetPath !== null && hasMarkdownExtension(targetPath) && findVaultOfPath(targetPath) !== null;
@@ -37,7 +40,12 @@ export function describeLink(href: string, sourceFilePath: string): LinkDescript
 }
 
 async function openMissingTarget(targetPath: string, label: string): Promise<void> {
-  if (await fileSystem.pathExists(targetPath)) {
+  const isExisting = await fileSystem.pathExists(targetPath);
+  if (isExisting && !hasMarkdownExtension(targetPath)) {
+    await platformShell.openFileExternally(targetPath);
+    return;
+  }
+  if (isExisting) {
     openFileInTab(targetPath);
     return;
   }

@@ -1,5 +1,5 @@
-// The list of blocks the slash menu can insert (headings, lists, quote, code, math, divider, link,
-// sub-page, and more) and the filter that matches them to what was typed.
+// The list of blocks the slash menu can insert (headings, lists, quote, code, math, table, divider,
+// image, file, link, sub-page, and more) and the filter that matches them to what was typed.
 
 import type { Editor, Range } from '@tiptap/core';
 import { startMathInsertion } from '../math';
@@ -68,8 +68,29 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     },
   },
   {
+    id: 'table', title: 'Table', description: 'Markdown table with a header row', glyph: '\u229E', keywords: ['table', 'grid', 'columns', 'rows', 'spreadsheet'],
+    isAvailable: (_context, editor) => !editor.isActive('table'),
+    run: (editor, range) => removeTrigger(editor, range).insertMarkdownTable().run(),
+  },
+  {
     id: 'divider', title: 'Divider', description: 'Horizontal rule between sections', glyph: '—', keywords: ['hr', 'rule', 'separator', 'line'],
     run: (editor, range) => removeTrigger(editor, range).setHorizontalRule().run(),
+  },
+  {
+    id: 'image', title: 'Image', description: 'Add an image from your computer', glyph: '\u25A3', keywords: ['image', 'picture', 'photo', 'img', 'screenshot'],
+    isAvailable: (context) => context.canAttachFiles(),
+    run: (editor, range, context) => {
+      removeTrigger(editor, range).run();
+      context.attachFiles(editor, 'image');
+    },
+  },
+  {
+    id: 'file', title: 'File', description: 'Attach a file from your computer', glyph: '\u2398', keywords: ['file', 'attachment', 'attach', 'upload', 'pdf', 'document'],
+    isAvailable: (context) => context.canAttachFiles(),
+    run: (editor, range, context) => {
+      removeTrigger(editor, range).run();
+      context.attachFiles(editor, 'file');
+    },
   },
   {
     id: 'link', title: 'Link', description: 'Link a page or a web address', glyph: '\u2197', keywords: ['link', 'url', 'web', 'page', 'reference'],
@@ -96,8 +117,8 @@ function matchRank(command: SlashCommandItem, normalizedQuery: string): number {
   return title.includes(normalizedQuery) ? 3 : -1;
 }
 
-export function filterSlashCommands(query: string, context: SlashCommandContext): SlashCommandItem[] {
-  const availableCommands = SLASH_COMMANDS.filter((command) => command.isAvailable?.(context) ?? true);
+export function filterSlashCommands(query: string, context: SlashCommandContext, editor: Editor): SlashCommandItem[] {
+  const availableCommands = SLASH_COMMANDS.filter((command) => command.isAvailable?.(context, editor) ?? true);
   const normalizedQuery = query.trim().toLowerCase();
   if (!normalizedQuery) return availableCommands;
   return availableCommands

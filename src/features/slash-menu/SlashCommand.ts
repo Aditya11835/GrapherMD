@@ -34,7 +34,15 @@ export const SlashCommand = Extension.create<{ context: SlashCommandContext }>({
   name: 'slashCommand',
 
   addOptions() {
-    return { context: { canCreateSubPage: () => false, insertSubPage: () => undefined, openLinkPicker: () => undefined } };
+    return {
+      context: {
+        canCreateSubPage: () => false,
+        insertSubPage: () => undefined,
+        openLinkPicker: () => undefined,
+        canAttachFiles: () => false,
+        attachFiles: () => undefined,
+      },
+    };
   },
 
   addProseMirrorPlugins() {
@@ -46,7 +54,7 @@ export const SlashCommand = Extension.create<{ context: SlashCommandContext }>({
         char: '/',
         // Code is literal text; a "/" there is a path or a comment, not a command.
         allow: ({ state, range }) => !state.doc.resolve(range.from).parent.type.spec.code,
-        items: ({ query }) => filterSlashCommands(query, context),
+        items: ({ query, editor }) => filterSlashCommands(query, context, editor),
         command: ({ editor, range, props: item }) => item.run(editor, range, context),
         render: () => ({
           onStart: syncMenu,
