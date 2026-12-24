@@ -150,7 +150,8 @@ The code is split so the same app can later run on other platforms. All file acc
 
 - [x] Desktop app: vaults, pages and sub-pages, tabs, WYSIWYG Markdown editing, links and backlinks, Bin, settings window
 - [ ] Watching files for outside changes, so edits made in other editors show up live
-- [ ] Search across all pages, and find and replace within a page
+- [x] Find and replace within a page
+- [ ] Search across all pages
 - [ ] Images, attachments and tables
 - [ ] Google Drive sync, with a sync status indicator
 - [ ] Command palette

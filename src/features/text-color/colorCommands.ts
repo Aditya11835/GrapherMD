@@ -1,5 +1,5 @@
-// Reading and applying the text and background color of the editor selection, and opening the
-// color menu beside the selection.
+// Reading and applying the text and background color of the editor selection, resetting both to
+// the default, and opening the color menu beside the selection.
 
 import type { Editor } from '@tiptap/core';
 import { BACKGROUND_COLOR_MARK } from './backgroundColorMark';
@@ -28,6 +28,30 @@ export function applyColor(editor: Editor, target: ColorTarget, color: string | 
 
 export function hasAnyColor(editor: Editor): boolean {
   return editor.isActive(TEXT_COLOR_MARK) || editor.isActive(BACKGROUND_COLOR_MARK);
+}
+
+function hasColorInSelection(editor: Editor): boolean {
+  const { empty, from, to } = editor.state.selection;
+  if (empty) return activeColorOf(editor, 'text') !== null || activeColorOf(editor, 'background') !== null;
+  let hasColor = false;
+  editor.state.doc.nodesBetween(from, to, (node) => {
+    if (node.marks.some((mark) => Object.values(MARK_NAME_BY_TARGET).includes(mark.type.name) && mark.attrs.color)) hasColor = true;
+    return !hasColor;
+  });
+  return hasColor;
+}
+
+// Both colors go back to the default in one step: on the selection, or at the caret for what is
+// typed next.
+function resetColors(editor: Editor): void {
+  editor.chain().focus().unsetMark(TEXT_COLOR_MARK).unsetMark(BACKGROUND_COLOR_MARK).run();
+}
+
+// The shortcut first clears a color in use, so typing can go on in default colors; pressed again
+// with no color in use, it opens the menu.
+export function resetColorsOrOpenMenu(editor: Editor): void {
+  if (hasColorInSelection(editor)) resetColors(editor);
+  else openColorMenu(editor);
 }
 
 export function openColorMenu(editor: Editor): void {
