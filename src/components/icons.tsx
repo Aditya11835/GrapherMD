@@ -174,3 +174,7 @@ export const GripIcon = (props: IconProps) => (
     <circle cx="10" cy="12" r=".9" fill="currentColor" stroke="none" />
   </Icon>
 );
+
+export const CloudIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M4.75 12.5a3 3 0 0 1-.4-5.97 4 4 0 0 1 7.7-.78 3.4 3.4 0 0 1-.4 6.75Z" /></Icon>
+);

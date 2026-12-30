@@ -1,5 +1,6 @@
-// IPC for the settings window: opening it, and relaying a vault relocation from it to the workspace
-// window, which owns the open tabs and vault state and so performs the move itself.
+// IPC for the settings window: opening it (optionally at a category), and relaying a vault relocation
+// or a sync from it to the workspace window, which owns the open tabs and vault state and so
+// performs them itself.
 
 import { ipcMain, type BrowserWindow } from 'electron';
 import type { VaultRelocationRequest } from '../../src/adapters/PlatformShell';
@@ -30,7 +31,8 @@ function requestRelocation(workspaceWindow: BrowserWindow, targetPath: string): 
 }
 
 export function registerSettingsHandlers(getWorkspaceWindow: () => BrowserWindow | null): void {
-  ipcMain.on(IpcChannel.openSettings, () => openSettingsWindow());
+  ipcMain.on(IpcChannel.openSettings, (_event, categoryId: unknown) => openSettingsWindow(typeof categoryId === 'string' ? categoryId : null));
+  ipcMain.on(IpcChannel.requestWorkspaceSync, () => getWorkspaceWindow()?.webContents.send(IpcChannel.workspaceSyncRequested));
   ipcMain.handle(IpcChannel.requestVaultRelocation, (_event, targetPath: unknown) => {
     if (typeof targetPath !== 'string' || targetPath.length === 0) throw new Error('Choose a folder for your vaults.');
     const workspaceWindow = getWorkspaceWindow();

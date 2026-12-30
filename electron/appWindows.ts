@@ -22,6 +22,8 @@ export type AppView = 'workspace' | 'settings';
 
 export interface AppWindowOptions {
   view: AppView;
+  // Extra ?name=value pairs for the view, such as the settings category to open at.
+  viewQuery?: Record<string, string>;
   title: string;
   width: number;
   height: number;
@@ -34,8 +36,8 @@ function titleBarOptions(): Electron.BrowserWindowConstructorOptions {
   return { titleBarStyle: 'hidden', titleBarOverlay: TITLE_BAR_OVERLAY };
 }
 
-function loadView(window: BrowserWindow, view: AppView): void {
-  const query: Record<string, string> = view === 'workspace' ? {} : { window: view };
+function loadView(window: BrowserWindow, view: AppView, viewQuery: Record<string, string>): void {
+  const query: Record<string, string> = view === 'workspace' ? { ...viewQuery } : { ...viewQuery, window: view };
   if (!devServerUrl) {
     void window.loadFile(rendererIndexPath, { query });
     return;
@@ -45,7 +47,7 @@ function loadView(window: BrowserWindow, view: AppView): void {
   void window.loadURL(viewUrl.href);
 }
 
-export function createAppWindow({ view, ...size }: AppWindowOptions): BrowserWindow {
+export function createAppWindow({ view, viewQuery = {}, ...size }: AppWindowOptions): BrowserWindow {
   const window = new BrowserWindow({
     ...size,
     show: false,
@@ -61,6 +63,6 @@ export function createAppWindow({ view, ...size }: AppWindowOptions): BrowserWin
   });
   attachWindowBehavior(window, devServerUrl ?? pathToFileURL(rendererIndexPath).href);
   window.once('ready-to-show', () => window.show());
-  loadView(window, view);
+  loadView(window, view, viewQuery);
   return window;
 }

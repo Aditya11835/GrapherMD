@@ -1,8 +1,9 @@
 // The settings window's content: a themed title bar, the side navigation with search, and either
 // the selected category's settings or every setting matching the search. Ctrl+F (Cmd+F) jumps to
-// the search field.
+// the search field. Opens at the category asked for (such as Sync, from the sync setup prompt).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { platformShell } from '../../adapters';
 import { useWindowChrome } from '../title-bar';
 import { FIRST_CATEGORY_ID, SETTINGS_SECTIONS } from './settingsCatalog';
 import { SettingsNav } from './SettingsNav';
@@ -11,6 +12,14 @@ import { filterSettings } from './settingsSearch';
 import type { SettingsSection } from './types';
 import './settings.css';
 import './settings-window.css';
+import './sync-settings.css';
+
+const categoryIds = SETTINGS_SECTIONS.flatMap((section) => section.categories.map((category) => category.id));
+
+function initialCategoryId(): string {
+  const requestedId = new URLSearchParams(window.location.search).get('category');
+  return requestedId && categoryIds.includes(requestedId) ? requestedId : FIRST_CATEGORY_ID;
+}
 
 function useSearchShortcut(focusSearch: () => void): void {
   useEffect(() => {
@@ -35,7 +44,7 @@ export function SettingsWindow() {
   useWindowChrome();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
-  const [selectedCategoryId, setSelectedCategoryId] = useState(FIRST_CATEGORY_ID);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(initialCategoryId);
   const visibleSections = useMemo(() => filterSettings(SETTINGS_SECTIONS, query), [query]);
   const isSearching = query.trim().length > 0;
   const selectedCategory = SETTINGS_SECTIONS.flatMap((section) => section.categories).find(({ id }) => id === selectedCategoryId);
@@ -45,6 +54,7 @@ export function SettingsWindow() {
     setQuery('');
     setSelectedCategoryId(categoryId);
   };
+  useEffect(() => platformShell.onShowSettingsCategory((categoryId) => categoryIds.includes(categoryId) && selectCategory(categoryId)), []);
 
   return (
     <div className="settings-window">

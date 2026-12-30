@@ -1,4 +1,5 @@
-// Window behavior wired in the main process: unsaved-changes close guard, F11 and devtools
+// Window behavior wired in the main process: the close guard (unsaved changes, or close tasks such
+// as a final sync, make closing wait for the renderer), F11 and devtools
 // shortcuts, frame state events (maximized, full screen), title bar overlay colors, and the
 // navigation guard that sends web links to the system browser. The renderer draws its own
 // right-click menu.
@@ -17,6 +18,7 @@ function isTitleBarColors(value: unknown): value is TitleBarColors {
 
 interface WindowCloseState {
   hasUnsavedChanges: boolean;
+  hasCloseTasks: boolean;
   isCloseConfirmed: boolean;
 }
 
@@ -25,7 +27,7 @@ const closeStateByWindowId = new Map<number, WindowCloseState>();
 function closeStateFor(window: BrowserWindow): WindowCloseState {
   const existingState = closeStateByWindowId.get(window.id);
   if (existingState) return existingState;
-  const initialState: WindowCloseState = { hasUnsavedChanges: false, isCloseConfirmed: false };
+  const initialState: WindowCloseState = { hasUnsavedChanges: false, hasCloseTasks: false, isCloseConfirmed: false };
   closeStateByWindowId.set(window.id, initialState);
   return initialState;
 }
@@ -37,13 +39,16 @@ function windowFromEvent(event: IpcMainEvent): BrowserWindow | null {
 function attachCloseGuard(window: BrowserWindow): void {
   window.on('close', (event) => {
     const closeState = closeStateFor(window);
-    if (!closeState.hasUnsavedChanges || closeState.isCloseConfirmed) return;
+    const isWaitingOnRenderer = closeState.hasUnsavedChanges || closeState.hasCloseTasks;
+    if (!isWaitingOnRenderer || closeState.isCloseConfirmed) return;
     event.preventDefault();
     window.webContents.send(IpcChannel.closeRequested);
   });
   // A crashed renderer cannot answer the close prompt, so stop blocking the close button.
   window.webContents.on('render-process-gone', () => {
-    closeStateFor(window).hasUnsavedChanges = false;
+    const closeState = closeStateFor(window);
+    closeState.hasUnsavedChanges = false;
+    closeState.hasCloseTasks = false;
   });
   window.on('closed', () => closeStateByWindowId.delete(window.id));
 }
@@ -119,6 +124,11 @@ export function registerWindowHandlers(): void {
     const window = windowFromEvent(event);
     if (!window) return;
     closeStateFor(window).hasUnsavedChanges = hasUnsavedChanges === true;
+  });
+  ipcMain.on(IpcChannel.setHasCloseTasks, (event, hasCloseTasks: unknown) => {
+    const window = windowFromEvent(event);
+    if (!window) return;
+    closeStateFor(window).hasCloseTasks = hasCloseTasks === true;
   });
   ipcMain.on(IpcChannel.confirmClose, (event) => {
     const window = windowFromEvent(event);

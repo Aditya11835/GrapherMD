@@ -1,6 +1,7 @@
 // Guards against losing edits: before closing tabs (or the app) it saves what autosave has not
 // written yet, and asks only about tabs that still could not be saved: save, discard, or cancel.
-// Also answers the main process when the window is closed.
+// Also answers the main process when the window is closed, after running the close tasks other
+// features register (such as a final sync).
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { platformShell } from '../../adapters';
@@ -61,12 +62,25 @@ export function useUnsavedPromptTitles(): string[] | null {
   return useSyncExternalStore(unsavedGuardStore.subscribe, selectPromptTitles);
 }
 
-async function closeWindowIfConfirmed(): Promise<void> {
-  const allTabIds = tabsStore.getState().tabs.map((tab) => tab.id);
-  if (await confirmCloseTabs(allTabIds)) platformShell.confirmClose();
+type CloseTask = () => Promise<void>;
+
+const closeTasks = new Set<CloseTask>();
+
+// Runs once the user has agreed to close; a failing task never keeps the window open.
+export function registerCloseTask(task: CloseTask): () => void {
+  closeTasks.add(task);
+  return () => closeTasks.delete(task);
 }
 
-// The main process holds the window open only while a tab has unsaved changes, and asks here first.
+async function closeWindowIfConfirmed(): Promise<void> {
+  const allTabIds = tabsStore.getState().tabs.map((tab) => tab.id);
+  if (!(await confirmCloseTabs(allTabIds))) return;
+  await Promise.all([...closeTasks].map((task) => task().catch(() => undefined)));
+  platformShell.confirmClose();
+}
+
+// The main process holds the window open only while a tab has unsaved changes or a close task is
+// pending, and asks here first.
 export function useWindowCloseGuard(): void {
   useEffect(() => platformShell.onCloseRequested(() => void closeWindowIfConfirmed()), []);
 }

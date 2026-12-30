@@ -1,8 +1,9 @@
 // Sandboxed preload script: the only bridge between the renderer and the main process.
-// Exposes a typed `window.desktopApi` (file system and window shell) through contextBridge;
-// each method forwards to one IPC channel.
+// Exposes a typed `window.desktopApi` (file system, window shell, and the Google account used by
+// sync) through contextBridge; each method forwards to one IPC channel.
 
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import type { CloudAccount } from '../src/adapters/CloudAccount';
 import type { VaultRelocationRequest, WindowFrameState } from '../src/adapters/PlatformShell';
 import type { AppConfig } from '../src/core/appConfig';
 import type { DesktopApi } from '../src/adapters/electron/desktopApiContract';
@@ -24,6 +25,9 @@ const desktopApi: DesktopApi = {
     readTextFile: (filePath) => ipcRenderer.invoke(IpcChannel.readTextFile, filePath),
     writeTextFile: (filePath, content) => ipcRenderer.invoke(IpcChannel.writeTextFile, filePath, content),
     writeBinaryFile: (filePath, bytes) => ipcRenderer.invoke(IpcChannel.writeBinaryFile, filePath, bytes),
+    readBinaryFile: (filePath) => ipcRenderer.invoke(IpcChannel.readBinaryFile, filePath),
+    listSyncFiles: (rootPath) => ipcRenderer.invoke(IpcChannel.listSyncFiles, rootPath),
+    hashFile: (filePath) => ipcRenderer.invoke(IpcChannel.hashFile, filePath),
     getFileSize: (filePath) => ipcRenderer.invoke(IpcChannel.getFileSize, filePath),
     ensureDirectory: (directoryPath) => ipcRenderer.invoke(IpcChannel.ensureDirectory, directoryPath),
     movePath: (fromPath, toPath) => ipcRenderer.invoke(IpcChannel.movePath, fromPath, toPath),
@@ -44,17 +48,30 @@ const desktopApi: DesktopApi = {
     onWindowFrameStateChange: (listener) => subscribe<WindowFrameState>(IpcChannel.windowFrameStateChanged, listener),
     setTitleBarColors: (colors) => ipcRenderer.send(IpcChannel.setTitleBarColors, colors),
     setDirtyState: (hasUnsavedChanges) => ipcRenderer.send(IpcChannel.setDirtyState, hasUnsavedChanges),
+    setHasCloseTasks: (hasCloseTasks) => ipcRenderer.send(IpcChannel.setHasCloseTasks, hasCloseTasks),
     onCloseRequested: (listener) => subscribe<void>(IpcChannel.closeRequested, listener),
     confirmClose: () => ipcRenderer.send(IpcChannel.confirmClose),
     readAppConfig: () => ipcRenderer.invoke(IpcChannel.readAppConfig),
     writeAppConfig: (config) => ipcRenderer.invoke(IpcChannel.writeAppConfig, config),
     onAppConfigChange: (listener) => subscribe<AppConfig>(IpcChannel.appConfigChanged, listener),
-    openSettingsWindow: () => ipcRenderer.send(IpcChannel.openSettings),
+    openSettingsWindow: (categoryId) => ipcRenderer.send(IpcChannel.openSettings, categoryId),
+    onShowSettingsCategory: (listener) => subscribe<string>(IpcChannel.showSettingsCategory, listener),
     requestVaultRelocation: (targetPath) => ipcRenderer.invoke(IpcChannel.requestVaultRelocation, targetPath),
     onVaultRelocationRequested: (listener) => subscribe<VaultRelocationRequest>(IpcChannel.vaultRelocationRequested, listener),
     finishVaultRelocation: (requestId, errorMessage) =>
       ipcRenderer.send(IpcChannel.vaultRelocationFinished, { requestId, errorMessage }),
     openFileExternally: (filePath) => ipcRenderer.invoke(IpcChannel.openFileExternally, filePath),
+    requestWorkspaceSync: () => ipcRenderer.send(IpcChannel.requestWorkspaceSync),
+    onWorkspaceSyncRequested: (listener) => subscribe<void>(IpcChannel.workspaceSyncRequested, listener),
+  },
+  cloudAccount: {
+    getAccount: () => ipcRenderer.invoke(IpcChannel.getCloudAccount),
+    signIn: () => ipcRenderer.invoke(IpcChannel.signInToCloud),
+    cancelSignIn: () => ipcRenderer.send(IpcChannel.cancelCloudSignIn),
+    signOut: () => ipcRenderer.invoke(IpcChannel.signOutOfCloud),
+    onAccountChange: (listener) => subscribe<CloudAccount | null>(IpcChannel.cloudAccountChanged, listener),
+    request: (request) => ipcRenderer.invoke(IpcChannel.cloudRequest, request),
+    getDeviceName: () => ipcRenderer.invoke(IpcChannel.getDeviceName),
   },
 };
 

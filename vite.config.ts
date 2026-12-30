@@ -1,7 +1,8 @@
 // Vite build for the renderer plus the Electron main and preload bundles. Also sets the Linux GPU
-// driver environment before the dev server starts Electron.
+// driver environment before the dev server starts Electron, and bakes the Google sign-in client
+// (from .env.local, never committed) into the main bundle only.
 
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import electron from 'vite-plugin-electron/simple';
 import { missingGpuEnvironment } from './electron/gpuEnvironment.ts';
@@ -10,17 +11,25 @@ import { missingGpuEnvironment } from './electron/gpuEnvironment.ts';
 // enough for the GPU driver variables to reach Chromium's GPU process.
 Object.assign(process.env, missingGpuEnvironment(process.env));
 
-export default defineConfig({
+const GOOGLE_CLIENT_KEYS = ['GRAPHERMD_GOOGLE_CLIENT_ID', 'GRAPHERMD_GOOGLE_CLIENT_SECRET'];
+
+function googleClientDefines(mode: string): Record<string, string> {
+  const environment = loadEnv(mode, process.cwd(), 'GRAPHERMD_');
+  return Object.fromEntries(GOOGLE_CLIENT_KEYS.map((key) => [`process.env.${key}`, JSON.stringify(environment[key] ?? '')]));
+}
+
+export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [
     react(),
     electron({
       main: {
         entry: 'electron/main.ts',
+        vite: { define: googleClientDefines(mode) },
       },
       preload: {
         input: 'electron/preload.ts',
       },
     }),
   ],
-});
+}));

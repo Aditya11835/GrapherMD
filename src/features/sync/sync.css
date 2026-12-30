@@ -1,0 +1,57 @@
+/*
+  The sync setup card in the bottom-right corner of the workspace. It sits under the notification
+  stack, so a notification shown at the same time stays readable.
+*/
+
+.sync-prompt {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 19;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: min(340px, calc(100vw - var(--space-6)));
+  padding: var(--space-4) var(--space-2) var(--space-4) var(--space-4);
+  border-radius: var(--radius-menu);
+  background: var(--raised);
+  box-shadow: var(--shadow-floating);
+  animation: sync-prompt-enter var(--duration-settle) var(--ease-out);
+}
+
+.sync-prompt__icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--ink);
+}
+
+.sync-prompt__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sync-prompt__title {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: 600;
+}
+
+.sync-prompt__description {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  line-height: 1.45;
+}
+
+.sync-prompt__close {
+  flex-shrink: 0;
+}
+
+@keyframes sync-prompt-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

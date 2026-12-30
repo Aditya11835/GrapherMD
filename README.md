@@ -2,7 +2,7 @@
 
 A local-first Markdown note-taking app. Your notes are plain `.md` files in folders you choose, edited in a clean, block-style writing surface.
 
-> Status: **v0.1.0, desktop only (Windows, macOS, Linux).** Sync, web and mobile are planned; see [Roadmap](#roadmap).
+> Status: **v0.1.0, desktop only (Windows, macOS, Linux).** Web and mobile are planned; see [Roadmap](#roadmap).
 
 ## Overview
 
@@ -25,7 +25,12 @@ The name comes from the Greek *graph-*, "to write": a *grapher* is a writer, and
 - **Tabs:** each open page gets a tab, and your tabs come back when you reopen the app. Each tab keeps its own undo history. Pages save themselves a second after you stop typing (and when you switch away from the app), and the app only asks before closing if a page could not be saved. Autosave can be turned off in Settings.
 - **Links between pages,** even across vaults. Links stay correct when you rename or move a page, and each page shows which other pages link to it.
 - **A Bin:** deleted pages and vaults can be restored for 7 days.
-- **Settings in their own window:** searchable, covering the default theme (Dark, Light or System), the location of your vaults, and autosave.
+- **Google Drive sync:** sign in with Google and your vaults sync through a `GrapherMD` folder in your own Drive.
+  - Choose which vaults sync, and how often: every hour, 6 hours, 12 hours or day, plus when the app opens and before it closes. Or choose Manual only and use Sync now.
+  - Pages, attachments and page titles sync. A page deleted on one device goes to the Bin on the others.
+  - If a page was changed on two devices, both versions are kept, for example `Ideas.md` and `Ideas (conflict, phone, 2026-12-24).md`, so nothing is lost.
+  - GrapherMD can only see the files it creates in your Drive, never the rest of it.
+- **Settings in their own window:** searchable, covering the default theme (Dark, Light or System), the location of your vaults, autosave, and sync.
 - **Dark and light themes,** and hardware-accelerated rendering on the best graphics card available.
 
 ### Where it's headed
@@ -73,6 +78,15 @@ Owning the code also means any missing feature can be added directly, without wa
    This starts the Vite dev server and opens the GrapherMD window. Changes to the interface reload instantly, and changes to the main process restart the window.
 
 4. On first launch, choose where your vaults should live. The default is `Documents/GrapherMD Vaults`. Then create your first vault.
+
+5. Optional, for Google Drive sync: create a Google Cloud project with the Google Drive API turned on and a **Desktop app** OAuth client that asks for the `drive.file`, `openid` and email scopes. Put its credentials in a `.env.local` file in the project root, which git ignores:
+
+   ```
+   GRAPHERMD_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+   GRAPHERMD_GOOGLE_CLIENT_SECRET=your-client-secret
+   ```
+
+   They are built into the desktop app's main process only. Without them, everything except sync works.
 
 Other useful commands:
 
@@ -138,7 +152,9 @@ Notes:
 | [Oxlint](https://oxc.rs/) | A JavaScript and TypeScript linter written in Rust | Fast enough to run constantly, and catches common bugs and React hook mistakes |
 | [Fontsource](https://fontsource.org/) | Self-hosted open-source fonts | The fonts ship inside the app, so it works offline and looks the same everywhere. It uses Instrument Sans for the interface, Literata for reading and JetBrains Mono for code |
 
-Planned additions: [Capacitor](https://capacitorjs.com/) for the Android and iOS apps, and the [Google Drive API](https://developers.google.com/drive) for sync.
+Sync uses the [Google Drive API](https://developers.google.com/drive) with the `drive.file` scope. Sign-in runs in the system browser, and the saved sign-in is encrypted with the operating system's keychain through Electron's `safeStorage`.
+
+Planned addition: [Capacitor](https://capacitorjs.com/) for the Android and iOS apps.
 
 ### How the code is organized
 
@@ -147,6 +163,7 @@ The code is split so the same app can later run on other platforms. All file acc
 - `src/core/`: pure logic with no UI or system dependencies.
 - `src/features/`: one self-contained folder per feature (editor, sidebar, settings, and so on).
 - `src/components/`: shared UI building blocks.
+- `src/sync/`: the Google Drive sync engine (Drive client, sync manifest, conflict handling), free of UI code.
 - `electron/`: the desktop main process and a secure bridge to the interface. The bridge runs with `contextIsolation` on, `nodeIntegration` off, and a sandboxed preload script.
 
 ## Roadmap
@@ -155,7 +172,7 @@ The code is split so the same app can later run on other platforms. All file acc
 - [x] Find and replace within a page
 - [x] Images, attachments and tables
 - [x] Autosave a second or two after you stop typing, so pages rarely sit with unsaved edits
-- [ ] Google Drive sync, with a sync status indicator
+- [x] Google Drive sync, with a sync status indicator
   - Changes made on other devices show up in open tabs and the sidebar
   - When a page was edited on two devices, both versions are kept: yours stays as `Ideas.md`, the other is saved as `Ideas (conflict, phone, 2026-12-24).md`, and a notice tells you to merge them
 - [ ] Android and iOS versions with Capacitor

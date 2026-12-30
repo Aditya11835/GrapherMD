@@ -1,18 +1,21 @@
 // Electron main process entry point.
 // Applies the graphics startup switches (restarting a packaged Linux build once if the GPU driver
-// environment needs it), declares the scheme that shows vault images, creates the workspace window,
-// installs the minimal application menu, and registers every IPC handler module before the window
-// loads. Closing the workspace also closes the settings window.
+// environment needs it), declares the scheme that shows vault images, loads the saved Google account,
+// creates the workspace window, installs the minimal application menu, and registers every IPC
+// handler module before the window loads. Closing the workspace also closes the settings window.
 
 import { app, Menu, type BrowserWindow } from 'electron';
 import { createAppWindow } from './appWindows';
 import { applyGraphicsSwitches, relaunchWithGpuEnvironment } from './graphicsSwitches';
 import { loadAppConfig } from './ipc/appConfigStore';
 import { declareLocalFileScheme, registerAttachmentHandlers } from './ipc/attachmentHandlers';
+import { registerCloudAccountHandlers } from './ipc/cloudAccountHandlers';
 import { registerConfigHandlers } from './ipc/configHandlers';
 import { registerDialogHandlers } from './ipc/dialogHandlers';
 import { registerFsHandlers } from './ipc/fsHandlers';
+import { loadStoredAccount } from './ipc/googleTokens';
 import { registerSettingsHandlers } from './ipc/settingsHandlers';
+import { registerSyncFileHandlers } from './ipc/syncFileHandlers';
 import { registerWindowHandlers } from './ipc/windowHandlers';
 import { closeSettingsWindow } from './settingsWindow';
 
@@ -47,7 +50,9 @@ async function startApp(): Promise<void> {
   registerWindowHandlers();
   registerSettingsHandlers(() => workspaceWindow);
   registerAttachmentHandlers();
-  await loadAppConfig();
+  registerSyncFileHandlers();
+  registerCloudAccountHandlers();
+  await Promise.all([loadAppConfig(), loadStoredAccount()]);
   createMainWindow();
 }
 

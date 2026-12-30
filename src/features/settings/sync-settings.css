@@ -1,0 +1,88 @@
+/*
+  Styles for the Sync settings: the account row, the vault checklist with its Select all and
+  Deselect all buttons, and the status lines under Sign in and Sync now.
+*/
+
+.sync-account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sync-account--stacked {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.sync-account__email {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sync-setting__status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+  text-align: right;
+}
+
+.sync-setting__status[data-kind='failed'] {
+  color: var(--danger);
+}
+
+.sync-vaults {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 220px;
+}
+
+.sync-vaults__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.sync-vaults__list {
+  max-height: 240px;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-row);
+  background: var(--canvas);
+  list-style: none;
+}
+
+.sync-vaults__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px var(--space-2);
+  border-radius: calc(var(--radius-row) - 2px);
+}
+
+.sync-vaults__row:hover {
+  background: var(--row-hover);
+}
+
+.sync-vaults__row input {
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.sync-vaults__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sync-vaults__tag {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: var(--text-ui-small);
+}

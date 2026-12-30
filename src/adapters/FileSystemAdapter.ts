@@ -9,6 +9,13 @@ export interface VaultFileEntry {
   modifiedAt: number;
 }
 
+// A file as sync sees it: its path inside the vault, size in bytes, and last change time.
+export interface SyncFileEntry {
+  relativePath: string;
+  size: number;
+  modifiedAt: number;
+}
+
 // Images limits the picker to image files; file accepts anything.
 export type AttachmentPickerKind = 'image' | 'file';
 
@@ -19,6 +26,11 @@ export interface FileSystemAdapter {
   readTextFile(filePath: string): Promise<string>;
   writeTextFile(filePath: string, content: string): Promise<void>;
   writeBinaryFile(filePath: string, bytes: Uint8Array): Promise<void>;
+  readBinaryFile(filePath: string): Promise<Uint8Array>;
+  // Every visible file in the folder and its subfolders; hidden (dot) entries are left out.
+  listSyncFiles(rootPath: string): Promise<SyncFileEntry[]>;
+  // MD5 as lower-case hex, the checksum Google Drive reports for its files.
+  hashFile(filePath: string): Promise<string>;
   // Null when nothing is there.
   getFileSize(filePath: string): Promise<number | null>;
   // A URL an <img> can load the file from.
