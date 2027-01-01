@@ -1,5 +1,6 @@
 // Page operations inside a vault: create pages (with a title line and unique file name), create a
-// page at a link's path, and rename pages, moving the file and sub-page folder with the title.
+// page at a link's path, rename pages (moving the file and sub-page folder with the title), and move
+// a page with its sub-pages under another page.
 
 import { fileSystem } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
@@ -78,8 +79,13 @@ async function stemForTitle(vault: VaultRegistryEntry, folderRelativePath: strin
 async function moveNodeOnDisk(vault: VaultRegistryEntry, fromStemPath: string, toStemPath: string): Promise<PathMove[]> {
   const isInNode = (relativePath: string) => stripMarkdownExtension(relativePath) === fromStemPath || isWithinFolder(relativePath, fromStemPath);
   const movedPages = pagesOf(vault).filter((page) => isInNode(page.relativePath));
-  const moves: PathMove[] = [{ fromPath: joinPath(vault.rootPath, `${fromStemPath}.md`), toPath: joinPath(vault.rootPath, `${toStemPath}.md`) }];
-  await fileSystem.movePath(moves[0]?.fromPath ?? '', moves[0]?.toPath ?? '');
+  const moves: PathMove[] = [];
+  const fileMove = { fromPath: joinPath(vault.rootPath, `${fromStemPath}.md`), toPath: joinPath(vault.rootPath, `${toStemPath}.md`) };
+  // A node can be a sub-page folder without a page file of its own.
+  if (await fileSystem.pathExists(fileMove.fromPath)) {
+    await fileSystem.movePath(fileMove.fromPath, fileMove.toPath);
+    moves.push(fileMove);
+  }
   const folderMove = { fromPath: joinPath(vault.rootPath, fromStemPath), toPath: joinPath(vault.rootPath, toStemPath) };
   if (await fileSystem.pathExists(folderMove.fromPath)) {
     await fileSystem.movePath(folderMove.fromPath, folderMove.toPath);
@@ -115,4 +121,25 @@ export async function renamePage(page: VaultPage, newTitle: string): Promise<voi
   await rewriteTitleLineOnDisk(renamedFilePath, page.title, newTitle);
   await refreshVaultPages(vault);
   await emitPathsMoved({ moves, retitled: { filePath: renamedFilePath, previousTitle: page.title, nextTitle: newTitle } });
+}
+
+export function canMovePageNode(fromStemPath: string, targetFolderRelativePath: string): boolean {
+  const isIntoItself = targetFolderRelativePath === fromStemPath || isWithinFolder(targetFolderRelativePath, fromStemPath);
+  return !isIntoItself && getDirName(fromStemPath) !== targetFolderRelativePath;
+}
+
+// Moves a page and its sub-pages under another page, or to the top of the vault when the target folder
+// is ''. It keeps its title; the file gets a numbered name only when the target already uses its name.
+export async function movePageNode(fromStemPath: string, targetFolderRelativePath: string, vault = requireActiveVault()): Promise<void> {
+  if (!canMovePageNode(fromStemPath, targetFolderRelativePath)) return;
+  const fromStem = getBaseName(fromStemPath);
+  const relativePaths = pagesOf(vault).map((page) => page.relativePath);
+  const toStem = await uniquePageStem(vault.rootPath, relativePaths, targetFolderRelativePath, fromStem);
+  const toStemPath = inFolder(targetFolderRelativePath, toStem);
+  const moves = await moveNodeOnDisk(vault, fromStemPath, toStemPath);
+  await updatePageTitles(vault.rootPath, (titles) => movePageNodeTitles(titles, fromStemPath, toStemPath));
+  const previousFolderRelativePath = getDirName(fromStemPath);
+  if (previousFolderRelativePath) await fileSystem.removeEmptyFolder(joinPath(vault.rootPath, previousFolderRelativePath));
+  await refreshVaultPages(vault);
+  await emitPathsMoved({ moves });
 }

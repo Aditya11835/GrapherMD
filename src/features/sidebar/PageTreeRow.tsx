@@ -1,5 +1,5 @@
 // One row of the page tree: expand toggle, title (with a file-name hint for same-titled siblings),
-// inline rename, and hover actions.
+// inline rename, hover actions that stay pinned to the right, and dragging to move the page.
 
 import { memo, type CSSProperties, type KeyboardEvent } from 'react';
 import { ChevronRightIcon, FolderIcon, IconButton, PageIcon, PencilIcon, PlusIcon, TrashIcon } from '../../components';
@@ -13,10 +13,11 @@ interface PageTreeRowProps extends PageTreeHandlers {
   isExpanded: boolean;
   isActive: boolean;
   isRenaming: boolean;
+  isDropTarget: boolean;
 }
 
 export const PageTreeRow = memo(function PageTreeRow(props: PageTreeRowProps) {
-  const { node, depth, isExpanded, isActive, isRenaming, ...handlers } = props;
+  const { node, depth, isExpanded, isActive, isRenaming, isDropTarget, ...handlers } = props;
   const hasChildren = node.children.length > 0;
   const indentStyle = { '--tree-depth': depth } as CSSProperties;
   // Same-titled siblings are told apart by their file names, which are always unique.
@@ -42,7 +43,17 @@ export const PageTreeRow = memo(function PageTreeRow(props: PageTreeRowProps) {
   };
 
   return (
-    <li className="page-row" data-active={isActive || undefined} style={indentStyle}>
+    <li
+      className="page-row"
+      data-active={isActive || undefined}
+      data-drop-target={isDropTarget || undefined}
+      style={indentStyle}
+      draggable
+      onDragStart={(event) => handlers.onDragStart(node, event)}
+      onDragOver={(event) => handlers.onDragOver(node, isExpanded, event)}
+      onDrop={(event) => handlers.onDrop(node, event)}
+      onDragEnd={handlers.onDragEnd}
+    >
       {hasChildren ? (
         <button
           type="button"

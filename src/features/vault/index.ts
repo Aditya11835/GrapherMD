@@ -13,7 +13,7 @@ export {
 } from './vaultSession';
 export { createVault, renameVault } from './vaultLifecycle';
 export { createVaultForSync, readVaultNames } from './syncedVaults';
-export { createPage, createPageAtPath, renamePage } from './pageService';
+export { canMovePageNode, createPage, createPageAtPath, movePageNode, renamePage } from './pageService';
 export { findVaultOfPath, listVaultPages, locatePage, refreshAllVaultPages, storeVaultPages, type LocatedPage } from './vaultPages';
 export { emitPathsMoved, emitVaultContentChanged, onPathsMoved, onVaultContentChanged, type PathMove, type PathsMovedEvent } from './vaultEvents';
 export { uniqueFolderPath, uniquePageStem } from './uniquePaths';

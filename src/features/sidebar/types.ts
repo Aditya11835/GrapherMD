@@ -1,5 +1,6 @@
-// Shared types for the sidebar: page tree nodes, row handlers, and the sidebar's props.
+// Shared types for the sidebar: page tree nodes, row handlers (including dragging), and the sidebar's props.
 
+import type { DragEvent } from 'react';
 import type { PageTreeNode } from '../../core/pageTree';
 import type { VaultPage } from '../vault';
 
@@ -13,6 +14,10 @@ export interface PageTreeHandlers {
   onCancelRename: () => void;
   onAddSubPage: (node: PageNode) => void;
   onDelete: (node: PageNode) => void;
+  onDragStart: (node: PageNode, event: DragEvent) => void;
+  onDragOver: (node: PageNode, isExpanded: boolean, event: DragEvent) => void;
+  onDrop: (node: PageNode, event: DragEvent) => void;
+  onDragEnd: () => void;
 }
 
 export type CreatePageHandler = (parentFolderRelativePath?: string) => Promise<VaultPage | null>;

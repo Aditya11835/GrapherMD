@@ -1,5 +1,5 @@
-// The sidebar: vault switcher, page actions (new, sort, expand, collapse), page tree, and the Bin
-// and Settings buttons.
+// The sidebar: vault switcher, page actions (new, sort, expand, collapse), page tree, the Bin and
+// Settings buttons, and the handle that resizes it.
 
 import { useState } from 'react';
 import type { VaultRegistryEntry } from '../../core/appConfig';
@@ -8,6 +8,8 @@ import { SettingsButton } from '../settings';
 import { useActiveVault, useVaultPages, VaultSwitcher } from '../vault';
 import { PageTree } from './PageTree';
 import { SidebarActions } from './SidebarActions';
+import { SidebarResizer } from './SidebarResizer';
+import { useSidebarWidth } from './sidebarWidth';
 import { useIsSidebarCollapsed } from './sidebarStore';
 import type { SidebarProps } from './types';
 import './sidebar.css';
@@ -17,6 +19,7 @@ export function Sidebar({ onOpenPage, onCreatePage, onSwitchVault }: SidebarProp
   const activeVault = useActiveVault();
   const hasPages = useVaultPages().length > 0;
   const [vaultAwaitingDelete, setVaultAwaitingDelete] = useState<VaultRegistryEntry | null>(null);
+  useSidebarWidth();
 
   return (
     <aside className="sidebar" aria-label="Pages" inert={isCollapsed}>
@@ -37,6 +40,7 @@ export function Sidebar({ onOpenPage, onCreatePage, onSwitchVault }: SidebarProp
         <SettingsButton />
       </div>
 
+      <SidebarResizer />
       <DeleteVaultDialog vault={vaultAwaitingDelete} onClose={() => setVaultAwaitingDelete(null)} />
     </aside>
   );

@@ -1,7 +1,8 @@
-// The sidebar's page tree for the active vault: opening, expanding, renaming, adding sub-pages, and
-// moving pages to the Bin (asking about unsaved edits in tabs that would close).
+// The sidebar's page tree for the active vault: opening, expanding, renaming, adding sub-pages,
+// dragging pages under other pages, and moving pages to the Bin (asking about unsaved edits in tabs
+// that would close). The empty space below the rows takes drops to the top of the vault.
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, type DragEvent } from 'react';
 import { ancestorNodeIds, buildPageTree, flattenVisibleTree, pageNodeIdOf } from '../../core/pageTree';
 import { isSamePath } from '../../core/paths';
 import { movePageNodeToBin, tabIdsInPageNode } from '../bin';
@@ -19,6 +20,7 @@ import {
   useRenamingNodeId,
 } from './pageTreeStore';
 import { PageTreeRow } from './PageTreeRow';
+import { usePageDrag, VAULT_TOP_DROP_ID } from './usePageDrag';
 import type { CreatePageHandler, PageNode, SidebarProps } from './types';
 
 interface PageTreeProps {
@@ -34,6 +36,7 @@ export function PageTree({ onOpenPage, onCreatePage }: PageTreeProps) {
   const expandedIds = useExpandedIds();
   const renamingNodeId = useRenamingNodeId();
   const sortOrder = usePageSortOrder();
+  const pageDrag = usePageDrag();
 
   useEffect(() => loadPageTreeForVault(activeVaultId), [activeVaultId]);
 
@@ -82,25 +85,40 @@ export function PageTree({ onOpenPage, onCreatePage }: PageTreeProps) {
     }
   }, [vaultRootPath]);
 
+  const { drop } = pageDrag;
+  const dropOnRow = useCallback((node: PageNode, event: DragEvent) => void drop(node, event), [drop]);
+
   return (
-    <ul className="page-list">
-      {visibleRows.map(({ node, depth, isExpanded }) => (
-        <PageTreeRow
-          key={node.id}
-          node={node}
-          depth={depth}
-          isExpanded={isExpanded}
-          isActive={node.page !== null && node.page.relativePath === activeRelativePath}
-          isRenaming={node.id === renamingNodeId}
-          onOpen={openNode}
-          onToggle={toggleNode}
-          onStartRename={startRename}
-          onCommitRename={commitRename}
-          onCancelRename={cancelRename}
-          onAddSubPage={addSubPage}
-          onDelete={moveToBin}
-        />
-      ))}
-    </ul>
+    <div
+      className="page-tree"
+      data-drop-target={pageDrag.dropTargetId === VAULT_TOP_DROP_ID || undefined}
+      onDragOver={(event) => pageDrag.dragOver(null, true, event)}
+      onDrop={(event) => void pageDrag.drop(null, event)}
+    >
+      <ul className="page-list">
+        {visibleRows.map(({ node, depth, isExpanded }) => (
+          <PageTreeRow
+            key={node.id}
+            node={node}
+            depth={depth}
+            isExpanded={isExpanded}
+            isActive={node.page !== null && node.page.relativePath === activeRelativePath}
+            isRenaming={node.id === renamingNodeId}
+            isDropTarget={node.id === pageDrag.dropTargetId}
+            onOpen={openNode}
+            onToggle={toggleNode}
+            onStartRename={startRename}
+            onCommitRename={commitRename}
+            onCancelRename={cancelRename}
+            onAddSubPage={addSubPage}
+            onDelete={moveToBin}
+            onDragStart={pageDrag.startDrag}
+            onDragOver={pageDrag.dragOver}
+            onDrop={dropOnRow}
+            onDragEnd={pageDrag.endDrag}
+          />
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark light" />
     <title>GrapherMD</title>
     <script>
-      // Runs before first paint so the window never flashes the wrong theme. Keys must match
+      // Runs before first paint so the window never flashes the wrong theme or sidebar width. Keys must match
       // themeStore.ts and defaultTheme.ts. The workspace opens with the default theme setting
       // ('system' follows the OS) and shares it with other windows; the settings window takes the
       // theme the workspace is showing now.
@@ -20,6 +20,9 @@
           localStorage.setItem('theme', theme);
         }
         if (theme === 'light') document.documentElement.dataset.theme = 'light';
+        // Must match sidebarWidth.ts; the sidebar clamps it to the window once it mounts.
+        var sidebarWidth = Number(localStorage.getItem('sidebar-width'));
+        if (sidebarWidth > 0) document.documentElement.style.setProperty('--sidebar-width', sidebarWidth + 'px');
       } catch {}
     </script>
   </head>
