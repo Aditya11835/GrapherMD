@@ -1,13 +1,18 @@
 # App icons
 
-electron-builder reads the app icon from this folder (`directories.buildResources` in `package.json`). Until these files exist, builds use the default Electron icon.
+The GrapherMD icon is a clay tablet with a reed stylus. The tablet spells the app's name in Old Persian cuneiform: ga-ra-fa / u-ra, then the word divider, read "grafur".
 
-| File | Used for | Format |
+electron-builder reads these files when packaging (`win.icon`, `mac.icon` and `linux.icon` in `package.json`). Nothing in this folder is bundled into the app itself.
+
+| File | Used for | Made from |
 |---|---|---|
-| `icon.png` | Linux (AppImage, archive), and the source for other sizes | PNG, at least 512 x 512, ideally 1024 x 1024, square with transparency |
-| `icon.ico` | Windows installer and app | ICO containing 16, 32, 48, 64, 128 and 256 px sizes |
-| `icon.icns` | macOS app and disk image | ICNS, built from a 1024 x 1024 PNG |
+| `icon.ico` | Windows installer and app | `source/desktop.svg`, at 16, 24, 32, 48, 64, 128 and 256 px |
+| `icon.icns` | macOS app and disk image | `source/macos.svg`, at 16 to 1024 px including Retina sizes |
+| `linux/<size>x<size>.png` | Linux menus and launchers (deb, rpm, AppImage) | `source/desktop.svg`, at 16 to 1024 px |
+| `icon.png` | Fallback for tools that want one large image | `source/desktop.svg`, at 1024 px |
 
-If only `icon.png` is present, electron-builder converts it for Windows and macOS. Providing `icon.ico` and `icon.icns` gives sharper results at small sizes.
+The window icon on Windows and Linux is `public/app-icon.png` (256 px, from `source/desktop.svg`). Vite copies it into `dist/`, and `electron/appWindows.ts` sets it on each window.
 
-This folder is only used when packaging; nothing in it is bundled into the app itself.
+The two sources differ only in their plate. `desktop.svg` has a rounded square with transparent corners. `macos.svg` follows Apple's icon grid: an 824 px squircle centered on the 1024 px canvas, with a drop shadow in the margin.
+
+To change the icon, edit both sources and render every size again from the vector. Don't scale down one large PNG, because the small sizes come out blurry.

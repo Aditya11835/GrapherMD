@@ -70,11 +70,13 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "${productName}-${version}-Setup.${ext}"
+      "artifactName": "${productName}-${version}-Setup.${ext}",
+      "icon": "assets/icons/icon.ico"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "uninstallDisplayName": "${productName}"
     },
     "mac": {
       "target": [
@@ -87,7 +89,8 @@
         }
       ],
       "artifactName": "${productName}-${version}-${arch}.${ext}",
-      "category": "public.app-category.productivity"
+      "category": "public.app-category.productivity",
+      "icon": "assets/icons/icon.icns"
     },
     "linux": {
       "target": [
@@ -98,7 +101,8 @@
       ],
       "category": "Office",
       "maintainer": "Aditya11835",
-      "synopsis": "Local-first Markdown editor"
+      "synopsis": "Local-first Markdown editor",
+      "icon": "assets/icons/linux"
     }
   }
 }
