@@ -150,7 +150,7 @@ Notes:
   git push origin v0.2.1
   ```
 
-  The tag sets the version the installers are named after. For Google Drive sync to work in released builds, add `GRAPHERMD_GOOGLE_CLIENT_ID` and `GRAPHERMD_GOOGLE_CLIENT_SECRET` as repository secrets under **Settings → Secrets and variables → Actions**.
+  The tag sets the version the installers are named after. Versions before 1.0.0, and tags with a suffix such as `v1.2.0-beta.1`, are published as pre-releases (betas), so they never show as the latest release. For Google Drive sync to work in released builds, add `GRAPHERMD_GOOGLE_CLIENT_ID` and `GRAPHERMD_GOOGLE_CLIENT_SECRET` as repository secrets under **Settings → Secrets and variables → Actions**.
 - **The builds are not signed with a certificate yet.** Windows SmartScreen and macOS Gatekeeper will warn the first time you open the app.
   - On Windows, choose "More info", then "Run anyway".
   - On macOS, drag the app into Applications, try to open it, then choose **Open Anyway** in **System Settings → Privacy & Security**. The Mac app has an ad-hoc signature (`mac.identity` is `"-"`), so Apple Silicon Macs do not report it as damaged. If one still does, run `xattr -cr /Applications/GrapherMD.app` in Terminal.
