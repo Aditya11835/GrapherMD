@@ -2,7 +2,7 @@
   "name": "graphermd",
   "productName": "GrapherMD",
   "description": "Local-first Markdown note-taking app that stores plain .md files on your own disk.",
-  "homepage": "https://github.com/Aditya11835/GrapherMD",
+  "homepage": "https://aditya11835.github.io/GrapherMD/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Aditya11835/GrapherMD.git"
@@ -26,7 +26,8 @@
     "dist": "npm run build && electron-builder",
     "dist:linux": "npm run build && electron-builder --linux",
     "dist:win": "npm run build && electron-builder --win",
-    "dist:mac": "npm run build && electron-builder --mac"
+    "dist:mac": "npm run build && electron-builder --mac",
+    "site": "node scripts/build-site.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -57,6 +58,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
+    "marked": "^17.0.6",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",

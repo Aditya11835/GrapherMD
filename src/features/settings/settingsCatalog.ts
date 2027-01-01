@@ -10,6 +10,7 @@ import {
   ReportProblemSetting,
   SourceCodeSetting,
   ThirdPartyNoticesSetting,
+  WebsiteSetting,
 } from './AboutSettings';
 import { AutosaveSetting } from './AutosaveSetting';
 import { DefaultThemeSetting } from './DefaultThemeSetting';
@@ -110,6 +111,13 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
             description: 'The version of GrapherMD you are running.',
             keywords: ['about', 'update', 'release', 'changelog', 'what is new'],
             Control: AppVersionSetting,
+          },
+          {
+            id: 'website',
+            name: 'Website',
+            description: 'Downloads, install help and the privacy policy for GrapherMD.',
+            keywords: ['home page', 'download', 'install', 'site', 'web'],
+            Control: WebsiteSetting,
           },
           {
             id: 'free-project',

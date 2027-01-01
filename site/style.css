@@ -1,0 +1,532 @@
+/*
+  Styles for the GrapherMD website, themed on writing in the Late Bronze and Iron Ages: basalt stone,
+  fired clay, bronze, relief friezes of rosettes, and the lapis glazed brick of Babylon's Ishtar Gate.
+  Covers the home page (hero tablet, register of features, install wall) and long text pages.
+*/
+
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('fonts/literata.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  src: url('fonts/instrument-sans.woff2') format('woff2-variations');
+}
+
+:root {
+  --basalt: #1c1814;
+  --basalt-raised: #252019;
+  --hairline: #3a3128;
+  --limestone: #ede3d2;
+  --limestone-muted: #a99a84;
+  --clay: #c98e5e;
+  --bronze: #c8964f;
+  --bronze-sheen: #e8c887;
+  --bronze-deep: #7d5628;
+  --lapis: #25407f;
+  --glaze-yellow: #e2b84a;
+  --focus: #8fa9ee;
+  --font-reading: 'Literata', Georgia, serif;
+  --font-ui: 'Instrument Sans', system-ui, sans-serif;
+  --measure: 38rem;
+  --page: min(1120px, 100% - 48px);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--basalt);
+}
+
+body {
+  margin: 0;
+  color: var(--limestone);
+  font-family: var(--font-reading);
+  font-size: 1.125rem;
+  font-optical-sizing: auto;
+  line-height: 1.7;
+  /* Fine grain, like dressed stone, so the dark is not flat. */
+  background:
+    radial-gradient(ellipse 80% 60% at 75% -10%, rgb(200 150 79 / 0.12), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.8 0 0 0 0 0.6 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E"),
+    var(--basalt);
+}
+
+a {
+  color: var(--bronze-sheen);
+  text-decoration-color: rgb(232 200 135 / 0.4);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--lapis);
+  color: #fff;
+}
+
+code,
+kbd {
+  padding: 0.05em 0.35em;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: var(--basalt-raised);
+  font-family: var(--font-ui);
+  font-size: 0.86em;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--bronze);
+  color: var(--basalt);
+  font-family: var(--font-ui);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 22px 0;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+}
+
+.site-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--limestone);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header__links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.site-header__links a {
+  color: var(--limestone-muted);
+  text-decoration: none;
+}
+
+.site-header__links a:hover {
+  color: var(--limestone);
+}
+
+.site-header__links .site-header__download {
+  padding: 7px 14px;
+  border: 1px solid var(--bronze-deep);
+  border-radius: 999px;
+  color: var(--bronze-sheen);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Cast bronze: a lit upper edge over a darker body. */
+.button--bronze {
+  border: 1px solid #a8773a;
+  background: linear-gradient(180deg, var(--bronze-sheen) 0%, var(--bronze) 48%, #a36f33 100%);
+  box-shadow: inset 0 1px 0 rgb(255 240 205 / 0.6), 0 8px 24px rgb(200 150 79 / 0.22);
+  color: #2a1a09;
+}
+
+.button--bronze:hover {
+  filter: brightness(1.07);
+}
+
+.button--quiet {
+  border: 1px solid var(--hairline);
+  color: var(--limestone);
+}
+
+.button--quiet:hover {
+  border-color: var(--limestone-muted);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 56px 0 72px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(3rem, 7vw, 5.6rem);
+  font-variation-settings: 'opsz' 72;
+  font-weight: 350;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+.hero__lead {
+  max-width: 34rem;
+  margin: 28px 0 0;
+  color: var(--limestone-muted);
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.hero__platforms {
+  margin: 18px 0 0;
+  color: var(--limestone-muted);
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+}
+
+.hero__tablet {
+  margin: 0;
+}
+
+.tablet {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.45));
+}
+
+.hero__tablet figcaption {
+  margin-top: 4px;
+  color: var(--limestone-muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* The one moment of motion: each wedge is pressed into the clay in the order it was written. */
+@media (prefers-reduced-motion: no-preference) {
+  .wedge {
+    animation: press-wedge 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(350ms + var(--wedge) * 75ms);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .stylus {
+    animation: lift-stylus 1900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes press-wedge {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lift-stylus {
+  from {
+    opacity: 0;
+    translate: -40px 30px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.frieze {
+  height: 28px;
+  background: url('frieze.svg') repeat-x center / auto 28px;
+  opacity: 0.75;
+}
+
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 48px;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 88px 0 72px;
+}
+
+.why h2,
+.register h2,
+.install h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-variation-settings: 'opsz' 60;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.why__text {
+  max-width: var(--measure);
+}
+
+.why__text p {
+  margin: 0 0 1em;
+}
+
+.why__text p:first-child {
+  font-size: 1.35rem;
+  line-height: 1.55;
+}
+
+.register {
+  width: var(--page);
+  margin: 0 auto;
+  padding: 24px 0 96px;
+}
+
+.register__rows {
+  margin: 32px 0 0;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Rows like the registers of a relief: a title, then what it shows. */
+.register__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 48px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.register__row dt {
+  font-family: var(--font-ui);
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-stretch: 92%;
+}
+
+.register__row dd {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--limestone-muted);
+}
+
+.install {
+  padding: 28px 0;
+  /* Glazed brick under a shade that deepens toward the text, so the wall never fights the words. */
+  background:
+    url('frieze-glazed.svg') repeat-x top / auto 28px,
+    linear-gradient(100deg, rgb(8 14 32 / 0.82) 0%, rgb(8 14 32 / 0.55) 55%, rgb(8 14 32 / 0.25) 100%),
+    url('bricks.svg') repeat center / 96px 72px;
+  padding-bottom: 0;
+}
+
+.install__inner {
+  width: var(--page);
+  margin: 0 auto;
+  padding: 72px 0;
+}
+
+.install h2 {
+  color: #f6eedc;
+  text-shadow: 0 2px 0 rgb(8 16 38 / 0.6);
+}
+
+.install__intro {
+  max-width: var(--measure);
+  margin: 16px 0 40px;
+  color: #dfe5f4;
+}
+
+.install__intro a {
+  color: var(--glaze-yellow);
+}
+
+.install__platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.install__platforms > div {
+  padding: 24px;
+  border: 1px solid rgb(226 184 74 / 0.35);
+  border-radius: 14px;
+  background: rgb(12 22 48 / 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.install__platforms h3 {
+  margin: 0 0 8px;
+  color: var(--glaze-yellow);
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.install__platforms p {
+  margin: 0;
+  color: #e4e9f5;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.install__platforms code {
+  border-color: rgb(226 184 74 / 0.3);
+  background: rgb(0 0 0 / 0.25);
+  color: #f6eedc;
+}
+
+.page--text main {
+  width: min(44rem, 100% - 48px);
+  margin: 0 auto;
+  padding: 32px 0 88px;
+}
+
+.page--text h1 {
+  margin: 24px 0 8px;
+  font-size: clamp(2.6rem, 6vw, 4rem);
+  font-variation-settings: 'opsz' 72;
+  font-weight: 350;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.page--text h2 {
+  margin: 56px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hairline);
+  font-size: 1.6rem;
+  font-weight: 450;
+  line-height: 1.25;
+}
+
+.page--text h3 {
+  margin: 32px 0 8px;
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+}
+
+.page--text li + li {
+  margin-top: 0.4em;
+}
+
+.page--text table {
+  width: 100%;
+  margin: 20px 0;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.page--text th,
+.page--text td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.page--text th {
+  color: var(--bronze-sheen);
+  font-weight: 600;
+}
+
+.site-footer__body {
+  display: grid;
+  gap: 4px;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 36px 0 56px;
+  color: var(--limestone-muted);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.site-footer__body p {
+  max-width: 44rem;
+  margin: 0 0 8px;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+@media (max-width: 860px) {
+  .hero,
+  .why,
+  .register__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .hero__tablet {
+    max-width: 440px;
+    justify-self: center;
+  }
+
+  .register__row {
+    gap: 6px;
+  }
+
+  .install__platforms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header__links {
+    gap: 16px;
+  }
+
+  .site-header__links a:not(.site-header__download) {
+    display: none;
+  }
+}

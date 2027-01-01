@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="28" viewBox="0 0 56 28">
+  <rect width="56" height="28" fill="#1b2f5e"/>
+  <g fill="#f1e6cc"><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(0 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(30 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(60 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(90 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(120 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(150 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(180 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(210 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(240 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(270 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(300 28 14)"/><ellipse cx="28" cy="8.2" rx="2.1" ry="5.2" transform="rotate(330 28 14)"/></g>
+  <circle cx="28" cy="14" r="2.8" fill="#e2b84a"/>
+  <path d="M0 1 H56 M0 27 H56" stroke="#e2b84a" stroke-width="2"/>
+</svg>

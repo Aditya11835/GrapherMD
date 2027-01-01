@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1c1814" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <link rel="icon" type="image/png" href="{{root}}app-icon.png" />
+    <link rel="preload" href="{{root}}fonts/literata.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{{root}}style.css" />
+  </head>
+  <body class="{{bodyClass}}">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+      <a class="site-header__brand" href="{{root}}">
+        <img src="{{root}}app-icon.png" alt="" width="32" height="32" />
+        <span>GrapherMD</span>
+      </a>
+      <nav class="site-header__links" aria-label="Site">
+        <a href="{{root}}privacy/">Privacy</a>
+        <a href="https://github.com/Aditya11835/GrapherMD">GitHub</a>
+        <a class="site-header__download" href="https://github.com/Aditya11835/GrapherMD/releases/latest">Download</a>
+      </nav>
+    </header>
+    <main id="content">
+{{content}}
+    </main>
+    <footer class="site-footer">
+      <div class="frieze" aria-hidden="true"></div>
+      <div class="site-footer__body">
+        <p>
+          GrapherMD is a free, non-commercial hobby project under the
+          <a href="https://github.com/Aditya11835/GrapherMD/blob/main/LICENSE">MIT License</a>. It has no ads, paid
+          features or subscriptions, and its author makes no money from it.
+        </p>
+        <p>
+          Google and Google Drive are trademarks of Google LLC. GrapherMD is an independent project and is not made
+          by, affiliated with, or endorsed by Google, Notion or Obsidian.
+        </p>
+        <nav class="site-footer__links" aria-label="More">
+          <a href="{{root}}privacy/">Privacy Policy</a>
+          <a href="https://github.com/Aditya11835/GrapherMD/issues">Report a problem</a>
+          <a href="https://github.com/Aditya11835/GrapherMD">Source code</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

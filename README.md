@@ -2,7 +2,7 @@
 
 A local-first Markdown note-taking app. Your notes are plain `.md` files in folders you choose, edited in a clean, block-style writing surface.
 
-> Status: **desktop only (Windows, macOS, Linux).** Download the installers from [Releases](https://github.com/Aditya11835/GrapherMD/releases). Web and mobile are planned; see [Roadmap](#roadmap).
+> Status: **desktop only (Windows, macOS, Linux).** Download the installers from [Releases](https://github.com/Aditya11835/GrapherMD/releases), or visit the [website](https://aditya11835.github.io/GrapherMD/). Web and mobile are planned; see [Roadmap](#roadmap).
 
 ## Overview
 
@@ -180,6 +180,7 @@ The code is split so the same app can later run on other platforms. All file acc
 - `src/features/`: one self-contained folder per feature (editor, sidebar, settings, and so on).
 - `src/components/`: shared UI building blocks.
 - `src/sync/`: the Google Drive sync engine (Drive client, sync manifest, conflict handling), free of UI code.
+- `site/`: the project website, built by `npm run site` and published to GitHub Pages by `.github/workflows/pages.yml`.
 - `electron/`: the desktop main process and a secure bridge to the interface. The bridge runs with `contextIsolation` on, `nodeIntegration` off, and a sandboxed preload script.
 
 ## Roadmap
