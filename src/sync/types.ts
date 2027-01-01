@@ -3,6 +3,14 @@
 
 import type { CloudAccountAdapter, FileSystemAdapter } from '../adapters';
 
+// Whether a vault syncs on the user's devices, and when that was chosen, so the newer choice wins.
+export interface VaultChoice {
+  isSelected: boolean;
+  changedAt: number;
+}
+
+export type VaultChoices = Readonly<Record<string, VaultChoice>>;
+
 export interface LocalVault {
   name: string;
   rootPath: string;
@@ -43,11 +51,15 @@ export interface SyncRunResult {
   failures: SyncFailure[];
   // Vaults synced before but deleted on this device since; they stay in Drive and stop syncing here.
   stoppedVaultNames: string[];
+  // Which vaults sync, merged with the choices made on other devices.
+  vaultChoices: VaultChoices;
 }
 
 export interface SyncRunOptions {
   localVaults: LocalVault[];
-  excludedVaultNames: ReadonlySet<string>;
+  vaultChoices: VaultChoices;
+  // Vaults deleted on this device after syncing; only this device stops syncing them.
+  stoppedVaultNames: ReadonlySet<string>;
   // Vaults this device has synced before.
   knownVaultNames: ReadonlySet<string>;
 }

@@ -33,6 +33,7 @@ GrapherMD asks Google for these permissions only:
 When sync runs, GrapherMD:
 
 - Uploads the files in the vaults you choose to sync, including attachments and page titles, to a `GrapherMD` folder in **your own** Google Drive, and downloads changes made on your other devices.
+- Saves which vaults you chose to sync, by vault name, in a `sync-settings.json` file in that folder, so your other devices follow the same choice.
 - Labels each uploaded file with the name of the computer that uploaded it, the same name your operating system shows on your network. It is saved as a hidden property of the file in your Drive and used to name conflict copies, such as `Ideas (conflict, laptop, 2027-01-05).md`, so those names also appear in your Drive and on your other devices.
 - Does not upload the Bin, the per-device sync records, or hidden files.
 

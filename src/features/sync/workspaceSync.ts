@@ -11,7 +11,7 @@ import { reloadTab, remapTabPaths, tabsStore } from '../document';
 import { autosaveTabs } from '../editor';
 import { notify } from '../notifications';
 import { createVaultForSync, emitVaultContentChanged, openFallbackVault, refreshVaultList, vaultStore } from '../vault';
-import { excludedVaultNames, knownVaultNames } from './syncPreferences';
+import { applySyncedVaultChoices, knownVaultNames, stoppedVaultNames, vaultChoices } from './syncPreferences';
 import { updateSyncStatus } from './syncStatus';
 
 // 'change' is a sync started by an edit the user made (see changeSync.ts).
@@ -62,7 +62,8 @@ function reportResult(result: SyncRunResult): void {
 
 async function applyResult(result: SyncRunResult): Promise<void> {
   knownVaultNames.set([...new Set([...knownVaultNames.get(), ...result.vaults.map((vault) => vault.vaultName)])]);
-  if (result.stoppedVaultNames.length > 0) excludedVaultNames.set([...new Set([...excludedVaultNames.get(), ...result.stoppedVaultNames])]);
+  if (result.stoppedVaultNames.length > 0) stoppedVaultNames.set([...new Set([...stoppedVaultNames.get(), ...result.stoppedVaultNames])]);
+  applySyncedVaultChoices(result.vaultChoices);
   await refreshVaultList(false);
   if (!vaultStore.getState().activeVault) await openFallbackVault();
   followMovedTabs(result.vaults.flatMap((vault) => vault.movedPaths));
@@ -85,7 +86,7 @@ async function performSync(trigger: SyncTrigger): Promise<void> {
     await autosaveTabs(tabsStore.getState().tabs.map((tab) => tab.id));
     await refreshVaultList(false);
     const localVaults = vaultStore.getState().vaults.map(({ name, rootPath }) => ({ name, rootPath }));
-    const result = await runSync(await createContext(), { localVaults, excludedVaultNames: new Set(excludedVaultNames.get()), knownVaultNames: new Set(knownVaultNames.get()) });
+    const result = await runSync(await createContext(), { localVaults, vaultChoices: vaultChoices.get(), stoppedVaultNames: new Set(stoppedVaultNames.get()), knownVaultNames: new Set(knownVaultNames.get()) });
     await applyResult(result);
     const failureMessage = failureSummary(result);
     updateSyncStatus({ phase: failureMessage ? 'failed' : 'idle', lastSyncedAt: Date.now(), message: failureMessage });

@@ -1,12 +1,13 @@
 // Syncs soon after a change the user made on purpose: a manual save, a rename or move, a vault
-// switch, a Bin move or restore, or an attachment added or removed. Changes close together share one
-// sync, and a change made during a sync gets its own sync after it. These count as the
-// user's own actions, so they sync under "Manual only" too.
+// switch, a Bin move or restore, an attachment added or removed, or a change to which vaults sync.
+// Changes close together share one sync, and a change made during a sync gets its own sync after
+// it. These count as the user's own actions, so they sync under "Manual only" too.
 
 import { cloudAccount } from '../../adapters';
 import { onLocalChangeToSync } from '../../core/localChangeEvents';
 import { dismissNotification, notify, notifyUntilDismissed } from '../notifications';
 import { onPathsMoved, vaultStore } from '../vault';
+import { onVaultChoicesChangedHere } from './syncPreferences';
 import { syncStatus } from './syncStatus';
 import { syncNow, waitForRunningSync } from './workspaceSync';
 
@@ -41,9 +42,11 @@ function requestChangeSync(): void {
 export function followChangesToSync(): () => void {
   const stopFollowingMoves = onPathsMoved(async () => requestChangeSync());
   const stopFollowingChanges = onLocalChangeToSync(requestChangeSync);
+  const stopFollowingChoices = onVaultChoicesChangedHere(requestChangeSync);
   return () => {
     stopFollowingMoves();
     stopFollowingChanges();
+    stopFollowingChoices();
     if (changeSyncTimer !== null) window.clearTimeout(changeSyncTimer);
     changeSyncTimer = null;
   };

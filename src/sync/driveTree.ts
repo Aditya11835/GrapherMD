@@ -1,11 +1,12 @@
 // Turns the flat list of the app's Drive files into the sync folder layout: the GrapherMD folder,
-// one folder per vault, and each vault's files and folders by vault-relative path. Names that could
+// its shared sync settings file, one folder per vault, and each vault's files and folders by vault-relative path. Names that could
 // not be a local file name (empty, "..", or holding a slash) are skipped, never written to disk.
 
 import { FOLDER_MIME_TYPE, uploadingDeviceOf, type DriveFile } from './driveClient';
 import type { RemoteFile } from './syncPlan';
 
 export const SYNC_FOLDER_NAME = 'GrapherMD';
+export const SETTINGS_FILE_NAME = 'sync-settings.json';
 
 export interface RemoteVaultTree {
   folderId: string;
@@ -16,6 +17,7 @@ export interface RemoteVaultTree {
 
 export interface RemoteSyncFolder {
   rootId: string;
+  settingsFileId: string | null;
   vaults: Map<string, RemoteVaultTree>;
 }
 
@@ -56,12 +58,14 @@ export function readSyncFolder(files: DriveFile[]): RemoteSyncFolder | null {
   const root = findRootFolder(files);
   if (!root) return null;
   const children = childrenByParent(files);
+  const rootChildren = children.get(root.id) ?? [];
+  const settingsFile = rootChildren.find((file) => file.mimeType !== FOLDER_MIME_TYPE && file.name === SETTINGS_FILE_NAME);
   const vaults = new Map<string, RemoteVaultTree>();
-  for (const vaultFolder of children.get(root.id) ?? []) {
+  for (const vaultFolder of rootChildren) {
     if (vaultFolder.mimeType !== FOLDER_MIME_TYPE || !isUsableName(vaultFolder.name) || vaults.has(vaultFolder.name)) continue;
     const tree: RemoteVaultTree = { folderId: vaultFolder.id, folderIds: new Map([['', vaultFolder.id]]), files: new Map() };
     collectTree(vaultFolder.id, '', children, tree);
     vaults.set(vaultFolder.name, tree);
   }
-  return { rootId: root.id, vaults };
+  return { rootId: root.id, settingsFileId: settingsFile?.id ?? null, vaults };
 }

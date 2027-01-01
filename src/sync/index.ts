@@ -3,4 +3,10 @@
 
 export { findSyncFolder, runSync, type FoundSyncFolder } from './syncRun';
 export { SYNC_FOLDER_NAME } from './driveTree';
-export type { LocalVault, SyncContext, SyncFailure, SyncRunOptions, SyncRunResult, VaultSyncResult } from './types';
+export {
+  areVaultChoicesEqual,
+  isVaultSelected,
+  mergeVaultChoices,
+  parseVaultChoices,
+} from './vaultChoices';
+export type { LocalVault, SyncContext, VaultChoice, VaultChoices, SyncFailure, SyncRunOptions, SyncRunResult, VaultSyncResult } from './types';

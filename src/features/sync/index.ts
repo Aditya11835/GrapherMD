@@ -6,10 +6,11 @@ export { useCloudAccount } from './cloudAccountStore';
 export { lookUpSyncFolder, type FoundSyncFolder } from './syncFolderLookup';
 export { useSyncScheduler } from './useSyncScheduler';
 export {
-  excludedVaultNames,
-  setAllVaultsSelected,
-  setVaultSelected,
+  isVaultSyncedHere,
+  setVaultsSelected,
+  stoppedVaultNames,
   syncFrequency,
+  vaultChoices,
   type SyncFrequency,
 } from './syncPreferences';
 export { syncStatus, type SyncStatus } from './syncStatus';
