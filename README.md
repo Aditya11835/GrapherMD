@@ -103,9 +103,9 @@ GrapherMD uses [electron-builder](https://www.electron.build/) to package the ap
 
 | Platform | Command | Output |
 |---|---|---|
-| Windows | `npm run dist:win` | `GrapherMD-<version>-Setup.exe` (an installer that lets you choose the install folder) |
-| macOS | `npm run dist:mac` | `GrapherMD-<version>.dmg` |
-| Linux | `npm run dist:linux` | `GrapherMD-<version>.AppImage` and `graphermd-<version>.tar.gz` |
+| Windows | `npm run dist:win` | `GrapherMD-<version>-Setup.exe`, an installer that lets you choose the install folder |
+| macOS | `npm run dist:mac` | `GrapherMD-<version>-arm64.dmg` (Apple Silicon) and `GrapherMD-<version>-x64.dmg` (Intel) |
+| Linux | `npm run dist:linux` | Installers `graphermd_<version>_amd64.deb` (Ubuntu, Debian, Mint) and `graphermd-<version>.x86_64.rpm` (Fedora, openSUSE), plus the portable `GrapherMD-<version>.AppImage` and `graphermd-<version>.tar.gz` |
 | The current OS | `npm run dist` | The installer for whatever system you're on |
 
 Steps:
@@ -121,8 +121,15 @@ Steps:
 
 3. Find the result in `release/<version>/` and install or run it:
    - **Windows:** run the `Setup.exe`.
-   - **macOS:** open the `.dmg` and drag GrapherMD into Applications.
-   - **Linux:** make the AppImage executable and run it:
+   - **macOS:** open the `.dmg` for your Mac and drag GrapherMD into Applications.
+   - **Linux:** install the package for your distribution, which adds GrapherMD to the app menu:
+
+     ```bash
+     sudo apt install ./graphermd_<version>_amd64.deb      # Ubuntu, Debian, Mint
+     sudo dnf install ./graphermd-<version>.x86_64.rpm     # Fedora
+     ```
+
+     Or run the AppImage without installing:
 
      ```bash
      chmod +x GrapherMD-<version>.AppImage
@@ -133,7 +140,15 @@ Steps:
 
 Notes:
 
-- **Build on the system you're building for.** macOS installers can only be built on macOS. A Windows installer can be built on Linux only if [Wine](https://www.winehq.org/) is installed, so building it on Windows is simpler.
+- **Build on the system you're building for.** macOS installers can only be built on macOS. A Windows installer can be built on Linux only if [Wine](https://www.winehq.org/) is installed, so building it on Windows is simpler. The `.deb` and `.rpm` need extra packages: `sudo apt install rpm` on Ubuntu, or `sudo dnf install rpm-build libxcrypt-compat` on Fedora.
+- **Releases are built automatically.** Pushing a version tag builds every installer on GitHub's Windows, macOS and Linux machines and attaches them to a [GitHub Release](../../releases) (see `.github/workflows/release.yml`):
+
+  ```bash
+  git tag v0.1.5
+  git push origin v0.1.5
+  ```
+
+  The tag sets the version the installers are named after. For Google Drive sync to work in released builds, add `GRAPHERMD_GOOGLE_CLIENT_ID` and `GRAPHERMD_GOOGLE_CLIENT_SECRET` as repository secrets under **Settings → Secrets and variables → Actions**.
 - **The builds are not code-signed yet.** Windows SmartScreen and macOS Gatekeeper will warn the first time you open the app.
   - On Windows, choose "More info", then "Run anyway".
   - On macOS, right-click the app and choose "Open".

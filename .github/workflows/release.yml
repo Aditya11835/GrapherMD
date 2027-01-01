@@ -1,0 +1,110 @@
+# Builds the GrapherMD installers for Windows, macOS, and Linux and publishes them as a GitHub
+# Release. Runs when a version tag such as v0.1.5 is pushed; the tag sets the app version, so the
+# installers are named after it. Can also be started by hand from the Actions tab to test a build
+# without publishing it.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-latest
+            builder-flags: --win
+          - name: macOS
+            runner: macos-latest
+            builder-flags: --mac
+          - name: Linux
+            runner: ubuntu-latest
+            builder-flags: --linux
+    runs-on: ${{ matrix.runner }}
+    env:
+      # Built into the app's main process so sign-in to Google Drive works in the installed app.
+      GRAPHERMD_GOOGLE_CLIENT_ID: ${{ secrets.GRAPHERMD_GOOGLE_CLIENT_ID }}
+      GRAPHERMD_GOOGLE_CLIENT_SECRET: ${{ secrets.GRAPHERMD_GOOGLE_CLIENT_SECRET }}
+      # The builds are not code-signed yet; stop electron-builder looking for a certificate.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Warn when Google sync credentials are missing
+        if: env.GRAPHERMD_GOOGLE_CLIENT_ID == '' || env.GRAPHERMD_GOOGLE_CLIENT_SECRET == ''
+        shell: bash
+        run: echo "::warning::GRAPHERMD_GOOGLE_CLIENT_ID or GRAPHERMD_GOOGLE_CLIENT_SECRET is not set, so Google Drive sync will not work in this build."
+
+      - name: Take the version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: npm pkg set "version=${GITHUB_REF_NAME#v}"
+
+      # electron-builder needs rpmbuild to make the Fedora and openSUSE package.
+      - name: Install the RPM build tool
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes rpm
+
+      - run: npm ci
+
+      - name: Check and build
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Package installers
+        run: npx electron-builder ${{ matrix.builder-flags }} --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.name }}
+          path: |
+            release/*/*.exe
+            release/*/*.dmg
+            release/*/*.AppImage
+            release/*/*.deb
+            release/*/*.rpm
+            release/*/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+
+      - name: Create the GitHub Release with the installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mapfile -t installer_files < <(find installers -type f)
+          gh release create "$GITHUB_REF_NAME" "${installer_files[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "GrapherMD $GITHUB_REF_NAME" \
+            --generate-notes

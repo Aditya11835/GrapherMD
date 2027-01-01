@@ -2,10 +2,11 @@
   "name": "graphermd",
   "productName": "GrapherMD",
   "description": "Local-first Markdown note-taking app that stores plain .md files on your own disk.",
+  "homepage": "https://github.com/Aditya11835/GrapherMD",
   "author": "Aditya11835",
   "license": "MIT",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.5",
   "main": "dist-electron/main.js",
   "type": "module",
   "scripts": {
@@ -77,16 +78,27 @@
     },
     "mac": {
       "target": [
-        "dmg"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
       "category": "public.app-category.productivity"
     },
     "linux": {
       "target": [
         "AppImage",
+        "deb",
+        "rpm",
         "tar.gz"
       ],
-      "category": "Office"
+      "category": "Office",
+      "maintainer": "Aditya11835",
+      "synopsis": "Local-first Markdown editor"
     }
   }
 }
