@@ -1,5 +1,5 @@
 # Builds the GrapherMD installers for Windows, macOS, and Linux and publishes them as a GitHub
-# Release. Runs when a version tag such as v0.2.0 is pushed; the tag sets the app version, so the
+# Release. Runs when a version tag such as v0.2.1 is pushed; the tag sets the app version, so the
 # installers are named after it. Can also be started by hand from the Actions tab to test a build
 # without publishing it.
 
@@ -38,7 +38,8 @@ jobs:
       # Built into the app's main process so sign-in to Google Drive works in the installed app.
       GRAPHERMD_GOOGLE_CLIENT_ID: ${{ secrets.GRAPHERMD_GOOGLE_CLIENT_ID }}
       GRAPHERMD_GOOGLE_CLIENT_SECRET: ${{ secrets.GRAPHERMD_GOOGLE_CLIENT_SECRET }}
-      # The builds are not code-signed yet; stop electron-builder looking for a certificate.
+      # No signing certificates yet, so electron-builder should not look for one. The macOS app is still
+      # signed ad-hoc (mac.identity "-" in package.json), which stops Apple Silicon calling it damaged.
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v7

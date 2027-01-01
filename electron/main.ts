@@ -1,8 +1,9 @@
 // Electron main process entry point.
 // Applies the graphics startup switches (restarting a packaged Linux build once if the GPU driver
 // environment needs it), declares the scheme that shows vault images, loads the saved Google account,
-// creates the workspace window, installs the minimal application menu, and registers every IPC
-// handler module before the window loads. Closing the workspace also closes the settings window.
+// creates the workspace window (warning if the vaults sit in the install folder), installs the minimal
+// application menu, and registers every IPC handler module before the window loads. Closing the
+// workspace also closes the settings window.
 
 import { app, Menu, type BrowserWindow } from 'electron';
 import { createAppWindow } from './appWindows';
@@ -17,6 +18,7 @@ import { loadStoredAccount } from './ipc/googleTokens';
 import { registerSettingsHandlers } from './ipc/settingsHandlers';
 import { registerSyncFileHandlers } from './ipc/syncFileHandlers';
 import { registerWindowHandlers } from './ipc/windowHandlers';
+import { warnIfVaultsInInstallFolder } from './installLocation';
 import { closeSettingsWindow } from './settingsWindow';
 
 let workspaceWindow: BrowserWindow | null = null;
@@ -52,8 +54,9 @@ async function startApp(): Promise<void> {
   registerAttachmentHandlers();
   registerSyncFileHandlers();
   registerCloudAccountHandlers();
-  await Promise.all([loadAppConfig(), loadStoredAccount()]);
+  const [appConfig] = await Promise.all([loadAppConfig(), loadStoredAccount()]);
   createMainWindow();
+  if (workspaceWindow) warnIfVaultsInInstallFolder(workspaceWindow, appConfig.vaultsRootPath);
 }
 
 app.on('activate', () => {
