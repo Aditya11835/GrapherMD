@@ -1,12 +1,14 @@
 // When the workspace syncs: once when the app opens (if already signed in), every hour to every day
-// as chosen in settings, before the window closes, and whenever Sync now is pressed in settings.
-// With "Manual only" it syncs only on request.
+// as chosen in settings, soon after the user saves, renames, moves, or attaches (changeSync.ts), before
+// the window closes, and whenever Sync now is pressed in settings. With "Manual only" only the timed
+// syncs and the syncs at opening and closing stop.
 
 import { useEffect, useRef } from 'react';
 import { cloudAccount, platformShell } from '../../adapters';
 import { notify } from '../notifications';
 import { registerCloseTask } from '../unsaved-guard';
 import { useVaultStatus } from '../vault';
+import { followChangesToSync } from './changeSync';
 import { useCloudAccount } from './cloudAccountStore';
 import { isAutomaticSync, syncFrequency, SYNC_INTERVAL_MS } from './syncPreferences';
 import { clearInterruptedSync, syncStatus } from './syncStatus';
@@ -61,5 +63,6 @@ export function useSyncScheduler(): void {
   }, [isAutomatic]);
 
   useEffect(() => registerCloseTask(syncBeforeClosing), []);
+  useEffect(() => followChangesToSync(), []);
   useEffect(() => platformShell.onWorkspaceSyncRequested(() => void syncNow('manual')), []);
 }

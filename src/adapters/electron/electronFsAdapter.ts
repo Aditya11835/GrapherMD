@@ -24,6 +24,7 @@ export const electronFsAdapter: FileSystemAdapter = {
   movePath: (fromPath, toPath) => callDesktopApi(() => bridge().movePath(fromPath, toPath)),
   copyPath: (fromPath, toPath) => callDesktopApi(() => bridge().copyPath(fromPath, toPath)),
   removePath: (binnedPath) => callDesktopApi(() => bridge().removePath(binnedPath)),
+  removeEmptyFolder: (folderPath) => callDesktopApi(() => bridge().removeEmptyFolder(folderPath)),
   getDefaultVaultsRootPath: () => callDesktopApi(() => bridge().getDefaultVaultsRootPath()),
   pathExists: (targetPath) => callDesktopApi(() => bridge().pathExists(targetPath)),
   showOpenMarkdownDialog: () => callDesktopApi(() => bridge().showOpenMarkdownDialog()),

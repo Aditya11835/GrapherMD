@@ -81,7 +81,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
           {
             id: 'sync-frequency',
             name: 'Auto-sync',
-            description: 'How often to sync. Auto-sync also runs when the app opens and before it closes. With Manual only, syncing happens only when you choose Sync now.',
+            description: 'How often to sync. Auto-sync also runs when the app opens and before it closes. With Manual only, syncing happens when you choose Sync now, save with Ctrl+S, rename, move, or delete a page, switch vaults, or add or remove an attachment.',
             keywords: ['automatic', 'interval', 'hour', 'day', 'manual', 'schedule', 'frequency'],
             Control: SyncFrequencySetting,
           },

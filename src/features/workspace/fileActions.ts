@@ -2,6 +2,7 @@
 // every tab without unsaved changes from disk.
 
 import { fileSystem } from '../../adapters';
+import { emitLocalChangeToSync } from '../../core/localChangeEvents';
 import { closeTabs, findTab, reloadTab, tabsStore, type DocumentTab } from '../document';
 import { saveActiveTab, saveActiveTabAs } from '../editor';
 import { notify } from '../notifications';
@@ -16,6 +17,7 @@ export async function openExternalFile(): Promise<void> {
 // A file saved into a vault folder by another name becomes one of its pages, so the listing is refreshed.
 export async function saveDocument(): Promise<void> {
   if (!(await saveActiveTab())) return;
+  emitLocalChangeToSync();
   const { activeTabId } = tabsStore.getState();
   const savedTab = activeTabId ? findTab(activeTabId) : undefined;
   if (savedTab && findVaultOfPath(savedTab.filePath) && !locatePage(savedTab.filePath)) await refreshAllVaultPages();
@@ -23,7 +25,9 @@ export async function saveDocument(): Promise<void> {
 
 export async function saveDocumentAs(): Promise<void> {
   const savedPath = await saveActiveTabAs();
-  if (savedPath) await refreshAllVaultPages();
+  if (!savedPath) return;
+  await refreshAllVaultPages();
+  emitLocalChangeToSync();
 }
 
 async function partitionByExistence(tabs: DocumentTab[]): Promise<{ existing: DocumentTab[]; missing: DocumentTab[] }> {

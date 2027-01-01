@@ -26,6 +26,8 @@ export interface VaultRun {
   // Files written by this sync, whose size and change time are read again at the end.
   restatPaths: Set<string>;
   binPaths: string[];
+  // Folders this sync moved or binned files out of; emptied ones are removed at the end.
+  vacatedFolders: Set<string>;
   folderCreations: Map<string, Promise<string>>;
   result: VaultSyncResult;
 }
@@ -40,8 +42,9 @@ export function createVaultRun(context: SyncContext, vault: LocalVault, tree: Re
     takenPaths: new Set([...local.keys(), ...tree.files.keys()]),
     restatPaths: new Set(),
     binPaths: [],
+    vacatedFolders: new Set(),
     folderCreations: new Map(),
-    result: { vaultName: vault.name, writtenPaths: [], conflictCopyPaths: [], uploadedCount: 0, downloadedCount: 0, deletedCount: 0 },
+    result: { vaultName: vault.name, writtenPaths: [], movedPaths: [], conflictCopyPaths: [], uploadedCount: 0, downloadedCount: 0, deletedCount: 0 },
   };
 }
 

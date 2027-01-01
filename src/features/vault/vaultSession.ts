@@ -4,6 +4,7 @@
 import { useEffect } from 'react';
 import { fileSystem, platformShell } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
+import { emitLocalChangeToSync } from '../../core/localChangeEvents';
 import { isSamePath } from '../../core/paths';
 import { remapTabPaths } from '../document';
 import { notify, notifyError } from '../notifications';
@@ -125,6 +126,7 @@ export async function switchVault(vaultId: string): Promise<void> {
   if (!vaultEntry || vaultEntry.id === vaultStore.getState().activeVault?.id) return;
   try {
     await openVault(vaultEntry);
+    emitLocalChangeToSync();
   } catch (error) {
     notifyError(error, `Could not open "${vaultEntry.name}".`);
   }

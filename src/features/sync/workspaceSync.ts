@@ -1,20 +1,21 @@
 // Runs a sync from the workspace window, which owns the vaults and open pages: saves pending edits
 // first, runs the sync engine, then brings the app up to date (vault list, page titles, open tabs
-// whose files changed, the links index) and reports conflicts and failures. One sync at a time.
+// whose files changed or moved, the links index) and reports conflicts and failures. One sync at a time.
 
 import { cloudAccount, fileSystem } from '../../adapters';
 import type { VaultRegistryEntry } from '../../core/appConfig';
 import { isSamePath } from '../../core/paths';
 import { runSync, type SyncContext, type SyncRunResult } from '../../sync';
 import { moveSyncedFilesToBin } from '../bin';
-import { reloadTab, tabsStore } from '../document';
+import { reloadTab, remapTabPaths, tabsStore } from '../document';
 import { autosaveTabs } from '../editor';
 import { notify } from '../notifications';
 import { createVaultForSync, emitVaultContentChanged, openFallbackVault, refreshVaultList, vaultStore } from '../vault';
 import { excludedVaultNames, knownVaultNames } from './syncPreferences';
 import { updateSyncStatus } from './syncStatus';
 
-export type SyncTrigger = 'manual' | 'automatic';
+// 'change' is a sync started by an edit the user made (see changeSync.ts).
+export type SyncTrigger = 'manual' | 'automatic' | 'change';
 
 let runningSync: Promise<void> | null = null;
 
@@ -42,6 +43,11 @@ function reloadChangedTabs(writtenPaths: string[]): void {
   }
 }
 
+function followMovedTabs(movedPaths: { from: string; to: string }[]): void {
+  if (movedPaths.length === 0) return;
+  remapTabPaths((filePath) => movedPaths.find((move) => isSamePath(move.from, filePath))?.to ?? null);
+}
+
 function reportResult(result: SyncRunResult): void {
   const conflictCount = result.vaults.reduce((total, vault) => total + vault.conflictCopyPaths.length, 0);
   if (conflictCount > 0) {
@@ -59,9 +65,9 @@ async function applyResult(result: SyncRunResult): Promise<void> {
   if (result.stoppedVaultNames.length > 0) excludedVaultNames.set([...new Set([...excludedVaultNames.get(), ...result.stoppedVaultNames])]);
   await refreshVaultList(false);
   if (!vaultStore.getState().activeVault) await openFallbackVault();
-  const writtenPaths = result.vaults.flatMap((vault) => vault.writtenPaths);
-  reloadChangedTabs(writtenPaths);
-  const hasChanges = result.vaults.some((vault) => vault.writtenPaths.length > 0 || vault.deletedCount > 0);
+  followMovedTabs(result.vaults.flatMap((vault) => vault.movedPaths));
+  reloadChangedTabs(result.vaults.flatMap((vault) => vault.writtenPaths));
+  const hasChanges = result.vaults.some((vault) => vault.writtenPaths.length > 0 || vault.movedPaths.length > 0 || vault.deletedCount > 0);
   if (hasChanges) await emitVaultContentChanged();
   reportResult(result);
 }
@@ -86,8 +92,12 @@ async function performSync(trigger: SyncTrigger): Promise<void> {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Sync failed.';
     updateSyncStatus({ phase: 'failed', message });
-    if (trigger === 'manual') notify(`Sync failed. ${message}`, 'error');
+    if (trigger !== 'automatic') notify(`Sync failed. ${message}`, 'error');
   }
+}
+
+export async function waitForRunningSync(): Promise<void> {
+  await runningSync;
 }
 
 export function syncNow(trigger: SyncTrigger): Promise<void> {

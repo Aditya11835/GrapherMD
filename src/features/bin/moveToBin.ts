@@ -3,6 +3,7 @@
 
 import { fileSystem } from '../../adapters';
 import { binItemDirectory, type BinItem } from '../../core/bin';
+import { emitLocalChangeToSync } from '../../core/localChangeEvents';
 import { splitPageNodeTitles, type PageTitles } from '../../core/pageTitles';
 import { getBaseName, isPathInside, isWithinFolder, joinPath, stripMarkdownExtension, toPosixPath } from '../../core/paths';
 import { closeTabs, tabsStore } from '../document';
@@ -101,6 +102,7 @@ export async function movePageNodeToBin(node: BinnableNode): Promise<void> {
     }
     await refreshPages();
     await emitVaultContentChanged();
+    if (movedPaths.length > 0) emitLocalChangeToSync();
   }
 }
 
@@ -123,4 +125,5 @@ export async function moveVaultToBin(vaultId: string): Promise<void> {
   });
   await refreshVaultList(false);
   await emitVaultContentChanged();
+  emitLocalChangeToSync();
 }

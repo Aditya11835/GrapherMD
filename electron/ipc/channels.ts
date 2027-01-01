@@ -12,6 +12,7 @@ export const IpcChannel = {
   movePath: 'fs:move-path',
   copyPath: 'fs:copy-path',
   removePath: 'fs:remove-binned-path',
+  removeEmptyFolder: 'fs:remove-empty-folder',
   getDefaultVaultsRootPath: 'fs:get-default-vaults-root',
   pathExists: 'fs:path-exists',
   listSyncFiles: 'fs:list-sync-files',

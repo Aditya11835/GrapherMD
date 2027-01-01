@@ -9,7 +9,7 @@ import path from 'node:path';
 import type { VaultFileEntry } from '../../src/adapters/FileSystemAdapter';
 import { writeFileAtomic } from './atomicWrite';
 import { IpcChannel } from './channels';
-import { copyPath, movePath, pathExists, removePathPermanently } from './fileTransfers';
+import { copyPath, movePath, pathExists, removeEmptyFolder, removePathPermanently } from './fileTransfers';
 import { allowRootPath, expectString, resolveAllowedPath, resolveBinnedPath } from './pathAccess';
 
 const SKIPPED_DIRECTORY_NAMES = new Set(['node_modules']);
@@ -103,6 +103,9 @@ export function registerFsHandlers(): void {
   );
   ipcMain.handle(IpcChannel.removePath, (_event, binnedPath: unknown) =>
     removePathPermanently(resolveBinnedPath(binnedPath)),
+  );
+  ipcMain.handle(IpcChannel.removeEmptyFolder, (_event, folderPath: unknown) =>
+    removeEmptyFolder(resolveAllowedPath(folderPath)),
   );
   ipcMain.handle(IpcChannel.pathExists, (_event, targetPath: unknown) =>
     pathExists(resolveAllowedPath(targetPath)),

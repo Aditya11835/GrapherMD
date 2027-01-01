@@ -5,6 +5,7 @@
 import type { AnyExtension } from '@tiptap/core';
 import { AttachmentDrop } from './attachmentDrop';
 import { AttachmentParagraph } from './attachmentParagraph';
+import { AttachmentRemovalWatch } from './attachmentRemoval';
 import { FileAttachment } from './fileAttachmentNode';
 import { ImageBlock, InlineImage } from './imageNodes';
 import { FILE_ATTACHMENT_NODE, IMAGE_NODE, INLINE_IMAGE_NODE, type AttachmentEnvironment, type AttachmentLinkAttributes } from './types';
@@ -19,6 +20,7 @@ export function createAttachmentExtensions(environment: AttachmentEnvironment): 
     InlineImage.configure(nodeOptions),
     FileAttachment.configure(nodeOptions),
     AttachmentDrop.configure(environment),
+    AttachmentRemovalWatch,
   ];
 }
 

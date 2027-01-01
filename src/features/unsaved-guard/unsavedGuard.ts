@@ -6,6 +6,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { platformShell } from '../../adapters';
 import { createStore } from '../../core/createStore';
+import { emitLocalChangeToSync } from '../../core/localChangeEvents';
 import { closeTabs, setTabUnsaved, tabsStore } from '../document';
 import { autosaveTabs, saveTabs } from '../editor';
 
@@ -30,6 +31,12 @@ export function answerUnsavedPrompt(choice: UnsavedChoice): void {
   prompt?.resolve(choice);
 }
 
+async function saveChosenTabs(tabIds: string[]): Promise<boolean> {
+  const isSaved = await saveTabs(tabIds);
+  if (isSaved) emitLocalChangeToSync();
+  return isSaved;
+}
+
 // Asks only when one of the tabs has unsaved changes. Save writes them (and stops if that fails),
 // Don't save drops them, Cancel keeps everything open. Returns whether the tabs may close.
 export async function confirmCloseTabs(tabIds: Iterable<string>): Promise<boolean> {
@@ -40,7 +47,7 @@ export async function confirmCloseTabs(tabIds: Iterable<string>): Promise<boolea
   if (unsavedTabs.length === 0) return true;
   const choice = await askForChoice(unsavedTabs.map((tab) => tab.title));
   if (choice === 'cancel') return false;
-  if (choice === 'save') return saveTabs(unsavedTabs.map((tab) => tab.id));
+  if (choice === 'save') return saveChosenTabs(unsavedTabs.map((tab) => tab.id));
   for (const tab of unsavedTabs) setTabUnsaved(tab.id, false);
   return true;
 }

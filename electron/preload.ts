@@ -33,6 +33,7 @@ const desktopApi: DesktopApi = {
     movePath: (fromPath, toPath) => ipcRenderer.invoke(IpcChannel.movePath, fromPath, toPath),
     copyPath: (fromPath, toPath) => ipcRenderer.invoke(IpcChannel.copyPath, fromPath, toPath),
     removePath: (binnedPath) => ipcRenderer.invoke(IpcChannel.removePath, binnedPath),
+    removeEmptyFolder: (folderPath) => ipcRenderer.invoke(IpcChannel.removeEmptyFolder, folderPath),
     getDefaultVaultsRootPath: () => ipcRenderer.invoke(IpcChannel.getDefaultVaultsRootPath),
     pathExists: (targetPath) => ipcRenderer.invoke(IpcChannel.pathExists, targetPath),
     showOpenMarkdownDialog: () => ipcRenderer.invoke(IpcChannel.showOpenMarkdownDialog),

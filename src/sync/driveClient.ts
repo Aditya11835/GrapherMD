@@ -1,6 +1,6 @@
 // Google Drive REST calls used by sync, sent through the platform's authorized request channel:
 // list every file the app created, create folders, upload (resumable, so large attachments work),
-// download, and move to Drive's trash. With the drive.file scope only the app's own files are visible.
+// download, rename or move a file in place, check a folder for contents, and move to Drive's trash. With the drive.file scope only the app's own files are visible.
 
 import type { CloudAccountAdapter, CloudRequest, CloudResponse } from '../adapters';
 
@@ -94,6 +94,29 @@ export async function uploadFile(cloud: CloudAccountAdapter, target: UploadTarge
 
 export async function downloadFile(cloud: CloudAccountAdapter, fileId: string): Promise<Uint8Array> {
   return (await send(cloud, { method: 'GET', url: `${DRIVE_API}/files/${encodeURIComponent(fileId)}?alt=media` })).body;
+}
+
+export interface DriveFileMove {
+  name: string;
+  fromParentId: string | undefined;
+  toParentId: string;
+}
+
+// Renames and re-parents the same Drive file, so its ID and version history carry over.
+export async function moveFile(cloud: CloudAccountAdapter, fileId: string, move: DriveFileMove): Promise<void> {
+  const query = new URLSearchParams({ fields: 'id' });
+  if (move.fromParentId !== move.toParentId) {
+    query.set('addParents', move.toParentId);
+    if (move.fromParentId) query.set('removeParents', move.fromParentId);
+  }
+  await send(cloud, jsonRequest('PATCH', `${DRIVE_API}/files/${encodeURIComponent(fileId)}?${query}`, { name: move.name }));
+}
+
+// Asks Drive itself, not the listing taken at the start of the sync, so nothing added since is missed.
+export async function hasChildren(cloud: CloudAccountAdapter, folderId: string): Promise<boolean> {
+  const query = new URLSearchParams({ q: `'${folderId}' in parents and trashed = false`, fields: 'files(id)', pageSize: '1', spaces: 'drive' });
+  const page = await sendForJson<{ files?: unknown[] }>(cloud, { method: 'GET', url: `${DRIVE_API}/files?${query}` });
+  return (page.files ?? []).length > 0;
 }
 
 // Trashed files stay restorable in Drive for 30 days.

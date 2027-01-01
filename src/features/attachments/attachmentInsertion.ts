@@ -5,6 +5,7 @@
 import type { Editor, JSONContent } from '@tiptap/core';
 import { isImageFileName, splitFileName } from '../../core/attachmentFiles';
 import { blockInsertRange } from '../../core/blockInsertion';
+import { emitLocalChangeToSync } from '../../core/localChangeEvents';
 import { linkHrefBetween } from '../../core/linkPaths';
 import { notify } from '../notifications';
 import { FILE_ATTACHMENT_NODE, IMAGE_NODE, INLINE_IMAGE_NODE, type StoredAttachment } from './types';
@@ -45,7 +46,8 @@ export function insertAttachments(editor: Editor, attachments: StoredAttachment[
   if (linked.length === 0 || editor.isDestroyed) return;
   if (isInTableCell(editor)) {
     editor.chain().focus().insertContent(linked.flatMap((attachment) => [inlineContentFor(attachment), { type: 'text', text: ' ' }])).run();
-    return;
+  } else {
+    insertBlocks(editor, linked.map(blockContentFor));
   }
-  insertBlocks(editor, linked.map(blockContentFor));
+  emitLocalChangeToSync();
 }

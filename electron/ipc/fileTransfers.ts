@@ -1,5 +1,6 @@
-// Low-level disk operations used by the file handlers: existence checks, moves, copies, and
-// permanent removal. Moves refuse to overwrite, and case-only renames work on case-insensitive disks.
+// Low-level disk operations used by the file handlers: existence checks, moves, copies, permanent
+// removal, and removing emptied folders. Moves refuse to overwrite, and case-only renames work on
+// case-insensitive disks.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -61,4 +62,14 @@ export async function copyPath(fromPath: string, toPath: string): Promise<void> 
 // fs.rm deletes from storage directly; it never goes through the Windows Recycle Bin or the OS trash.
 export async function removePathPermanently(targetPath: string): Promise<void> {
   await fs.rm(targetPath, { recursive: true, force: true });
+}
+
+// rmdir fails on a folder that still holds anything, so this can never delete a file.
+export async function removeEmptyFolder(folderPath: string): Promise<boolean> {
+  try {
+    await fs.rmdir(folderPath);
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -39,6 +39,8 @@ export interface FileSystemAdapter {
   movePath(fromPath: string, toPath: string): Promise<void>;
   copyPath(fromPath: string, toPath: string): Promise<void>;
   removePath(binnedPath: string): Promise<void>;
+  // Removes a folder only if it is empty; returns false, changing nothing, when it is not.
+  removeEmptyFolder(folderPath: string): Promise<boolean>;
   getDefaultVaultsRootPath(): Promise<string>;
   pathExists(targetPath: string): Promise<boolean>;
   showOpenMarkdownDialog(): Promise<string | null>;

@@ -25,6 +25,8 @@ export interface VaultSyncResult {
   vaultName: string;
   // Absolute paths of files this sync wrote on this device, so open tabs can reload them.
   writtenPaths: string[];
+  // Files this sync renamed or moved on this device to follow another device, so open tabs follow too.
+  movedPaths: { from: string; to: string }[];
   conflictCopyPaths: string[];
   uploadedCount: number;
   downloadedCount: number;

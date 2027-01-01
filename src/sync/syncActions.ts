@@ -1,9 +1,10 @@
 // Carries out the planned sync actions for one vault against Drive and the local disk, and records
 // each file's synced state in the manifest as soon as its action succeeds, so a sync interrupted
-// halfway resumes cleanly next time.
+// halfway resumes cleanly next time. Folders left empty are cleaned up afterwards.
 
-import { getDirName } from '../core/paths';
-import { downloadFile, trashFile, uploadFile } from './driveClient';
+import { getBaseName, getDirName } from '../core/paths';
+import { downloadFile, moveFile, trashFile, uploadFile } from './driveClient';
+import { removeVacatedLocalFolders, trashEmptyRemoteFolders } from './folderCleanup';
 import type { RemoteFile, SyncAction } from './syncPlan';
 import { absolutePathOf, claimConflictCopyPath, ensureRemoteFolder, writeLocalFile, type VaultRun } from './vaultRun';
 
@@ -28,6 +29,29 @@ async function download(run: VaultRun, relativePath: string, remote: RemoteFile)
   await writeLocalFile(run, relativePath, bytes);
   run.manifest.files[relativePath] = { md5: remote.md5, remoteId: remote.id, size: UNKNOWN_STAT, modifiedAt: UNKNOWN_STAT };
   run.result.downloadedCount += 1;
+}
+
+// Follows a rename from another device. If Drive's copy also changed since, the new content follows.
+async function moveLocal(run: VaultRun, fromPath: string, toPath: string, remote: RemoteFile): Promise<void> {
+  const files = run.manifest.files;
+  const movedState = run.local.get(fromPath);
+  await run.context.fileSystem.movePath(absolutePathOf(run, fromPath), absolutePathOf(run, toPath));
+  delete files[fromPath];
+  run.vacatedFolders.add(getDirName(fromPath));
+  run.result.movedPaths.push({ from: absolutePathOf(run, fromPath), to: absolutePathOf(run, toPath) });
+  if (!movedState || movedState.md5 !== remote.md5) return download(run, toPath, remote);
+  files[toPath] = { md5: remote.md5, remoteId: remote.id, size: movedState.size, modifiedAt: movedState.modifiedAt };
+  run.restatPaths.add(toPath);
+}
+
+async function moveRemote(run: VaultRun, fromPath: string, toPath: string, remoteId: string): Promise<void> {
+  const localState = run.local.get(toPath);
+  if (!localState) return;
+  const toParentId = await ensureRemoteFolder(run, getDirName(toPath));
+  await moveFile(run.context.cloud, remoteId, { name: getBaseName(toPath), fromParentId: run.tree.folderIds.get(getDirName(fromPath)), toParentId });
+  delete run.manifest.files[fromPath];
+  run.manifest.files[toPath] = { md5: localState.md5, remoteId, size: localState.size, modifiedAt: localState.modifiedAt };
+  run.result.uploadedCount += 1;
 }
 
 // Saves Drive's version beside the local file and uploads that copy, so both devices end up with it.
@@ -65,7 +89,12 @@ async function runAction(run: VaultRun, action: SyncAction): Promise<void> {
       return;
     case 'bin-local':
       run.binPaths.push(action.path);
+      run.vacatedFolders.add(getDirName(action.path));
       return;
+    case 'move-local':
+      return moveLocal(run, action.from, action.to, action.remote);
+    case 'move-remote':
+      return moveRemote(run, action.from, action.to, action.remoteId);
     case 'record': {
       const localState = run.local.get(action.path);
       files[action.path] = { ...action.state, size: localState?.size ?? UNKNOWN_STAT, modifiedAt: localState?.modifiedAt ?? UNKNOWN_STAT };
@@ -79,8 +108,11 @@ async function runAction(run: VaultRun, action: SyncAction): Promise<void> {
 // Bin moves run after the rest, together, so the Bin gets them in one update.
 export async function runSyncActions(run: VaultRun, actions: SyncAction[], runLimited: (tasks: (() => Promise<void>)[]) => Promise<void>): Promise<void> {
   await runLimited(actions.map((action) => () => runAction(run, action)));
-  if (run.binPaths.length === 0) return;
-  await run.context.moveFilesToBin(run.vault, run.binPaths);
-  for (const relativePath of run.binPaths) delete run.manifest.files[relativePath];
-  run.result.deletedCount += run.binPaths.length;
+  if (run.binPaths.length > 0) {
+    await run.context.moveFilesToBin(run.vault, run.binPaths);
+    for (const relativePath of run.binPaths) delete run.manifest.files[relativePath];
+    run.result.deletedCount += run.binPaths.length;
+  }
+  await removeVacatedLocalFolders(run);
+  await trashEmptyRemoteFolders(run);
 }

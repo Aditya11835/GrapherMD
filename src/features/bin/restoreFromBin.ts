@@ -3,6 +3,7 @@
 
 import { fileSystem } from '../../adapters';
 import { binItemDirectory, type BinItem, type PageBinItem, type VaultBinItem } from '../../core/bin';
+import { emitLocalChangeToSync } from '../../core/localChangeEvents';
 import { movePageNodeTitles, withPageTitle } from '../../core/pageTitles';
 import { getBaseName, getDirName, hasMarkdownExtension, joinPath, safeFileStem, stripMarkdownExtension } from '../../core/paths';
 import { notify } from '../notifications';
@@ -122,5 +123,6 @@ export async function restoreBinItems(itemIds: ReadonlySet<string>): Promise<voi
   if (vaultStore.getState().activeVault) await refreshPages();
   else await openFallbackVault();
   await emitVaultContentChanged();
+  if (restoredIds.size > 0) emitLocalChangeToSync();
   if (failureMessages.length > 0) notify(failureMessages.join(' '), 'error');
 }
