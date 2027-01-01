@@ -1,8 +1,16 @@
 // Every setting the settings window shows, grouped into sections and categories. New settings are
 // added here; navigation and search pick them up without other changes.
 
-import { CloudIcon, FolderIcon, PaletteIcon } from '../../components';
+import { CloudIcon, FolderIcon, InfoIcon, PaletteIcon } from '../../components';
 import { SYNC_SETTINGS_CATEGORY_ID } from '../sync';
+import {
+  AppVersionSetting,
+  LicenseSetting,
+  PrivacyPolicySetting,
+  ReportProblemSetting,
+  SourceCodeSetting,
+  ThirdPartyNoticesSetting,
+} from './AboutSettings';
 import { AutosaveSetting } from './AutosaveSetting';
 import { DefaultThemeSetting } from './DefaultThemeSetting';
 import { SyncAccountSetting } from './SyncAccountSetting';
@@ -83,6 +91,66 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
             description: 'Sync the selected vaults with Google Drive right away.',
             keywords: ['manual', 'status', 'last synced', 'upload', 'download'],
             Control: SyncNowSetting,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    label: 'GrapherMD',
+    categories: [
+      {
+        id: 'about',
+        label: 'About',
+        Icon: InfoIcon,
+        settings: [
+          {
+            id: 'app-version',
+            name: 'Version',
+            description: 'The version of GrapherMD you are running.',
+            keywords: ['about', 'update', 'release', 'changelog', 'what is new'],
+            Control: AppVersionSetting,
+          },
+          {
+            id: 'free-project',
+            name: 'Free and open source',
+            description: 'GrapherMD is a personal hobby project, shared for free. It has no ads, paid features or subscriptions, and its author makes no money from it. It comes with no warranty or support guarantee, so keep your own backups of notes that matter.',
+            keywords: ['free', 'cost', 'price', 'money', 'warranty', 'disclaimer', 'hobby', 'source code', 'github'],
+            Control: SourceCodeSetting,
+          },
+          {
+            id: 'license',
+            name: 'License',
+            description: 'Released under the MIT License: you may use, copy, change and share GrapherMD freely, as long as the copyright notice and license text stay with it. It is provided "as is", without warranty of any kind.',
+            keywords: ['mit', 'legal', 'copyright', 'terms'],
+            Control: LicenseSetting,
+          },
+          {
+            id: 'privacy',
+            name: 'Privacy',
+            description: 'Notes stay on this device unless you turn on sync, which stores them only in your own Google Drive. GrapherMD has no servers or accounts of its own, and no ads, analytics or tracking.',
+            keywords: ['data', 'policy', 'tracking', 'analytics', 'google', 'personal information'],
+            Control: PrivacyPolicySetting,
+          },
+          {
+            id: 'third-party-notices',
+            name: 'Open-source software',
+            description: 'GrapherMD is built on open-source software such as Electron, React, TipTap and KaTeX. Their licenses and copyright notices are listed here and in the app folder.',
+            keywords: ['licenses', 'credits', 'acknowledgements', 'attribution', 'fonts', 'notices'],
+            Control: ThirdPartyNoticesSetting,
+          },
+          {
+            id: 'trademarks',
+            name: 'Trademarks',
+            description: 'Google and Google Drive are trademarks of Google LLC. GrapherMD is an independent project and is not made by, affiliated with, or endorsed by Google. Other product names belong to their owners.',
+            keywords: ['legal', 'google', 'affiliation', 'brand'],
+          },
+          {
+            id: 'report-problem',
+            name: 'Report a problem',
+            description: 'Found a bug or have an idea? Open an issue on GitHub.',
+            keywords: ['bug', 'feedback', 'help', 'support', 'issue', 'feature request'],
+            Control: ReportProblemSetting,
           },
         ],
       },

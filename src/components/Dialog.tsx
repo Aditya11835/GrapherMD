@@ -8,11 +8,13 @@ interface DialogProps {
   title: string;
   description?: string;
   onClose: () => void;
+  // Extra class for the <dialog>, such as one that widens it for long text.
+  className?: string;
   children: ReactNode;
 }
 
 // Native <dialog> gives a focus trap, Escape handling, and top-layer stacking without extra code.
-export function Dialog({ isOpen, title, description, onClose, children }: DialogProps) {
+export function Dialog({ isOpen, title, description, onClose, className, children }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -31,7 +33,7 @@ export function Dialog({ isOpen, title, description, onClose, children }: Dialog
   return (
     <dialog
       ref={dialogRef}
-      className="dialog"
+      className={className ? `dialog ${className}` : 'dialog'}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}

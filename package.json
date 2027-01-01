@@ -3,6 +3,13 @@
   "productName": "GrapherMD",
   "description": "Local-first Markdown note-taking app that stores plain .md files on your own disk.",
   "homepage": "https://github.com/Aditya11835/GrapherMD",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aditya11835/GrapherMD.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Aditya11835/GrapherMD/issues"
+  },
   "author": "Aditya11835",
   "license": "MIT",
   "private": true,
@@ -12,7 +19,8 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && vite build",
+    "notices": "node scripts/collect-third-party-notices.mjs",
+    "build": "npm run notices && tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "dist": "npm run build && electron-builder",
@@ -103,6 +111,16 @@
       "maintainer": "Aditya11835",
       "synopsis": "Local-first Markdown editor",
       "icon": "assets/icons/linux"
-    }
+    },
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "src/features/about/third-party-notices.txt",
+        "to": "THIRD_PARTY_NOTICES.txt"
+      }
+    ]
   }
 }

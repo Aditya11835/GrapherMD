@@ -15,9 +15,11 @@ export function SettingsPanel({ category }: { category: SettingsCategory }) {
               <h3 className="setting-row__name">{name}</h3>
               <p className="setting-row__description">{description}</p>
             </div>
-            <div className="setting-row__control">
-              <Control />
-            </div>
+            {Control && (
+              <div className="setting-row__control">
+                <Control />
+              </div>
+            )}
           </div>
         ))}
       </div>

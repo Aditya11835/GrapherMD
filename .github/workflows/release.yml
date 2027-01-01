@@ -102,9 +102,13 @@ jobs:
       - name: Create the GitHub Release with the installers
         env:
           GH_TOKEN: ${{ github.token }}
+        # A tag with a suffix such as v1.0.0-beta.1 becomes a pre-release, so it never shows as the latest version.
         run: |
           mapfile -t installer_files < <(find installers -type f)
+          release_kind=(--latest)
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then release_kind=(--prerelease --latest=false); fi
           gh release create "$GITHUB_REF_NAME" "${installer_files[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --title "GrapherMD $GITHUB_REF_NAME" \
-            --generate-notes
+            --generate-notes \
+            "${release_kind[@]}"

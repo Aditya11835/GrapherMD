@@ -9,7 +9,8 @@ export interface SettingDefinition {
   description: string;
   // Extra words a search should find this setting by, beyond its name and description.
   keywords: readonly string[];
-  Control: ComponentType;
+  // Left out for rows that only inform, such as notices.
+  Control?: ComponentType;
 }
 
 export interface SettingsCategory {

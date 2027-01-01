@@ -2,7 +2,7 @@
 
 A local-first Markdown note-taking app. Your notes are plain `.md` files in folders you choose, edited in a clean, block-style writing surface.
 
-> Status: **v0.1.0, desktop only (Windows, macOS, Linux).** Web and mobile are planned; see [Roadmap](#roadmap).
+> Status: **desktop only (Windows, macOS, Linux).** Download the installers from [Releases](https://github.com/Aditya11835/GrapherMD/releases). Web and mobile are planned; see [Roadmap](#roadmap).
 
 ## Overview
 
@@ -191,10 +191,17 @@ The code is split so the same app can later run on other platforms. All file acc
   - Changes made on other devices show up in open tabs and the sidebar
   - When a page was edited on two devices, both versions are kept: yours stays as `Ideas.md`, the other is saved as `Ideas (conflict, phone, 2026-12-24).md`, and a notice tells you to merge them
 - [ ] Android and iOS versions with Capacitor
-- [ ] App icon and code-signed installers
+- [x] App icon
+- [ ] Code-signed installers
 
 ## License
 
-GrapherMD is released under the [MIT License](LICENSE): you may use, copy, change and share it freely, as long as the copyright notice and license text are kept.
+GrapherMD is released under the [MIT License](LICENSE): you may use, copy, change and share it freely, as long as the copyright notice and license text are kept. It is provided "as is", without warranty of any kind.
 
-The project's dependencies keep their own licenses. Electron, React, TipTap, KaTeX, Vite and the bundled fonts are all under permissive open-source licenses, such as MIT or the SIL Open Font License for the fonts.
+GrapherMD is a free, non-commercial hobby project. It has no ads, paid features or subscriptions, and its author makes no money from it. There is no guaranteed support, so keep your own backups of notes that matter.
+
+The app is built with open-source software, each under its own license: MIT-licensed packages such as React, TipTap, ProseMirror and KaTeX, and fonts under the SIL Open Font License (Instrument Sans, JetBrains Mono and Literata). Their full license texts ship with every installer as `THIRD_PARTY_NOTICES.txt` and appear in the app under **Settings > About > Open-source software**. Electron and Chromium ship their own notices in the app folder. To regenerate the list after changing dependencies, run `npm run notices` (`npm run build` does this too).
+
+See the [Privacy Policy](PRIVACY.md) for what the app does with your data. In short: notes stay on your devices and in your own Google Drive, and nothing is sent to the developer.
+
+Google and Google Drive are trademarks of Google LLC. GrapherMD is an independent project and is not made by, affiliated with, or endorsed by Google, Notion or Obsidian. Other product names belong to their owners and are used only to describe what GrapherMD works with or resembles.

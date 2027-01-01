@@ -50,9 +50,16 @@ export async function loadStoredAccount(): Promise<void> {
   }
 }
 
+// On Linux without a keyring, safeStorage still reports encryption as available but uses a
+// hardcoded key ("basic_text"), which protects nothing, so that counts as unavailable.
+function canEncryptSecurely(): boolean {
+  if (!safeStorage.isEncryptionAvailable()) return false;
+  return process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text';
+}
+
 // Without OS encryption the account is kept for this session only, never written in plain text.
 async function persistAccount(account: StoredAccount): Promise<void> {
-  if (!safeStorage.isEncryptionAvailable()) return;
+  if (!canEncryptSecurely()) return;
   const encryptedRefreshToken = safeStorage.encryptString(account.refreshToken).toString('base64');
   await writeFileAtomic(accountFilePath(), JSON.stringify({ email: account.email, encryptedRefreshToken }));
 }
