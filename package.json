@@ -13,7 +13,7 @@
   "author": "Aditya11835",
   "license": "MIT",
   "private": true,
-  "version": "0.1.5",
+  "version": "0.2.0",
   "main": "dist-electron/main.js",
   "type": "module",
   "scripts": {

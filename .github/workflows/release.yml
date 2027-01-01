@@ -1,5 +1,5 @@
 # Builds the GrapherMD installers for Windows, macOS, and Linux and publishes them as a GitHub
-# Release. Runs when a version tag such as v0.1.5 is pushed; the tag sets the app version, so the
+# Release. Runs when a version tag such as v0.2.0 is pushed; the tag sets the app version, so the
 # installers are named after it. Can also be started by hand from the Actions tab to test a build
 # without publishing it.
 

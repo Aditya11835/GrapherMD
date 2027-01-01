@@ -25,9 +25,11 @@ The name comes from the Greek *graph-*, "to write": a *grapher* is a writer, and
 - **Tabs:** each open page gets a tab, and your tabs come back when you reopen the app. Each tab keeps its own undo history. Pages save themselves a second after you stop typing (and when you switch away from the app), and the app only asks before closing if a page could not be saved. Autosave can be turned off in Settings.
 - **Links between pages,** even across vaults. Links stay correct when you rename or move a page, and each page shows which other pages link to it.
 - **A Bin:** deleted pages and vaults can be restored for 7 days.
+- **A page tree you can rearrange:** drag a page onto another page to make it a sub-page, or onto the empty space below to move it to the top. The sidebar can be resized by dragging its edge.
 - **Google Drive sync:** sign in with Google and your vaults sync through a `GrapherMD` folder in your own Drive.
-  - Choose which vaults sync, and how often: every hour, 6 hours, 12 hours or day, plus when the app opens and before it closes. Or choose Manual only and use Sync now.
-  - Pages, attachments and page titles sync. A page deleted on one device goes to the Bin on the others.
+  - Choose which vaults sync; the choice applies to all your devices. Choose how often: every hour, 6 hours, 12 hours or day, plus when the app opens and before it closes. Or choose Manual only and use Sync now.
+  - Saving with Ctrl+S, renaming or moving a page, switching vaults, and adding or removing an attachment also sync a moment later, even with Manual only.
+  - Pages, attachments and page titles sync. Renamed and moved pages arrive renamed or moved, and a page deleted on one device goes to the Bin on the others.
   - If a page was changed on two devices, both versions are kept, for example `Ideas.md` and `Ideas (conflict, phone, 2026-12-24).md`, so nothing is lost.
   - GrapherMD can only see the files it creates in your Drive, never the rest of it.
 - **Settings in their own window:** searchable, covering the default theme (Dark, Light or System), the location of your vaults, autosave, and sync.
@@ -144,15 +146,14 @@ Notes:
 - **Releases are built automatically.** Pushing a version tag builds every installer on GitHub's Windows, macOS and Linux machines and attaches them to a [GitHub Release](../../releases) (see `.github/workflows/release.yml`):
 
   ```bash
-  git tag v0.1.5
-  git push origin v0.1.5
+  git tag v0.2.0
+  git push origin v0.2.0
   ```
 
   The tag sets the version the installers are named after. For Google Drive sync to work in released builds, add `GRAPHERMD_GOOGLE_CLIENT_ID` and `GRAPHERMD_GOOGLE_CLIENT_SECRET` as repository secrets under **Settings → Secrets and variables → Actions**.
 - **The builds are not code-signed yet.** Windows SmartScreen and macOS Gatekeeper will warn the first time you open the app.
   - On Windows, choose "More info", then "Run anyway".
-  - On macOS, right-click the app and choose "Open".
-- **The app uses the default Electron icon** until icon files are added to `assets/icons/` (see the README there for the files and sizes).
+  - On macOS, try to open the app, then choose **Open Anyway** in **System Settings → Privacy & Security**.
 
 ## Tech Stack
 
