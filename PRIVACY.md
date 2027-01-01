@@ -52,7 +52,7 @@ GrapherMD makes no other network connections. It does not check for updates in t
 
 - **Stop syncing:** choose **Sign out** in **Settings > Sync**. GrapherMD revokes its access with Google and deletes the saved sign-in from your device. Your notes stay on your device and in your Drive.
 - **Remove access from Google's side:** you can also remove GrapherMD at any time in your Google Account under [Third-party apps and services](https://myaccount.google.com/connections).
-- **Delete synced data:** delete the `GrapherMD` folder in your Google Drive.
+- **Delete synced data:** to remove one vault, use its delete button in **Settings > Sync**, which moves its folder to your Google Drive trash and stops it syncing on all your devices. To remove everything, delete the `GrapherMD` folder in your Google Drive. Either way, empty your Drive trash to delete the files at once instead of after 30 days.
 - **Delete local data:** delete your vault folder, and uninstall the app to remove its settings and saved sign-in.
 
 ## Children

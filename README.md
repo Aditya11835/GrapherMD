@@ -27,7 +27,7 @@ The name comes from the Greek *graph-*, "to write": a *grapher* is a writer, and
 - **A Bin:** deleted pages and vaults can be restored for 7 days.
 - **A page tree you can rearrange:** drag a page onto another page to make it a sub-page, or onto the empty space below to move it to the top. The sidebar can be resized by dragging its edge.
 - **Google Drive sync:** sign in with Google and your vaults sync through a `GrapherMD` folder in your own Drive.
-  - Choose which vaults sync; the choice applies to all your devices. Choose how often: every hour, 6 hours, 12 hours or day, plus when the app opens and before it closes. Or choose Manual only and use Sync now.
+  - Choose which vaults sync; the choice applies to all your devices. A vault can also be deleted from Drive from the same list. Choose how often: every hour, 6 hours, 12 hours or day, plus when the app opens and before it closes. Or choose Manual only and use Sync now.
   - Saving with Ctrl+S, renaming or moving a page, switching vaults, and adding or removing an attachment also sync a moment later, even with Manual only.
   - Pages, attachments and page titles sync. Renamed and moved pages arrive renamed or moved, and a page deleted on one device goes to the Bin on the others.
   - If a page was changed on two devices, both versions are kept, for example `Ideas.md` and `Ideas (conflict, phone, 2026-12-24).md`, so nothing is lost.
@@ -37,7 +37,7 @@ The name comes from the Greek *graph-*, "to write": a *grapher* is a writer, and
 
 ### Where it's headed
 
-The finished GrapherMD will run on desktop, in the browser, and on Android and iOS. All versions will read the same plain Markdown files and keep them in step through your own Google Drive. There is no paid sync service: your notes sync through storage you already own.
+The finished GrapherMD will run on desktop, and on Android. All versions will read the same plain Markdown files and keep them in step through your own Google Drive. There is no paid sync service: your notes sync through storage you already own.
 
 ### Why it exists
 
@@ -191,7 +191,7 @@ The code is split so the same app can later run on other platforms. All file acc
 - [x] Google Drive sync, with a sync status indicator
   - Changes made on other devices show up in open tabs and the sidebar
   - When a page was edited on two devices, both versions are kept: yours stays as `Ideas.md`, the other is saved as `Ideas (conflict, phone, 2026-12-24).md`, and a notice tells you to merge them
-- [ ] Android and iOS versions with Capacitor
+- [ ] Android versions with Capacitor
 - [x] App icon
 - [ ] Code-signed installers
 

@@ -7,6 +7,9 @@ import { downloadFile, uploadFile } from './driveClient';
 import { SETTINGS_FILE_NAME, type RemoteSyncFolder } from './driveTree';
 import type { SyncContext, VaultChoice, VaultChoices } from './types';
 
+// Reading and writing the settings file needs only the account and this device's name.
+export type DriveAccess = Pick<SyncContext, 'cloud' | 'deviceName'>;
+
 const SETTINGS_FORMAT_VERSION = 1;
 
 export function parseVaultChoices(value: unknown): VaultChoices {
@@ -43,7 +46,7 @@ export function areVaultChoicesEqual(first: VaultChoices, second: VaultChoices):
 }
 
 // An unreadable file counts as empty, so this device's choices replace it.
-async function readRemoteChoices(context: SyncContext, fileId: string | null): Promise<VaultChoices> {
+async function readRemoteChoices(context: DriveAccess, fileId: string | null): Promise<VaultChoices> {
   if (!fileId) return {};
   try {
     const settings: unknown = JSON.parse(new TextDecoder().decode(await downloadFile(context.cloud, fileId)));
@@ -57,7 +60,7 @@ const settingsFileBytes = (choices: VaultChoices) =>
   new TextEncoder().encode(`${JSON.stringify({ version: SETTINGS_FORMAT_VERSION, vaults: choices }, null, 2)}\n`);
 
 // Returns the merged choices after writing them to Drive when Drive's copy differs.
-export async function syncVaultChoices(context: SyncContext, syncFolder: RemoteSyncFolder, localChoices: VaultChoices): Promise<VaultChoices> {
+export async function syncVaultChoices(context: DriveAccess, syncFolder: RemoteSyncFolder, localChoices: VaultChoices): Promise<VaultChoices> {
   const remoteChoices = await readRemoteChoices(context, syncFolder.settingsFileId);
   const mergedChoices = mergeVaultChoices(localChoices, remoteChoices);
   if (syncFolder.settingsFileId && areVaultChoicesEqual(mergedChoices, remoteChoices)) return mergedChoices;

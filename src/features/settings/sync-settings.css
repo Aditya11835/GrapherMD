@@ -1,6 +1,6 @@
 /*
   Styles for the Sync settings: the account row, the vault checklist with its Select all and
-  Deselect all buttons, and the status lines under Sign in and Sync now.
+  Deselect all buttons and per-vault Delete from Drive button, and the status lines.
 */
 
 .sync-account {
@@ -57,7 +57,22 @@
   list-style: none;
 }
 
+.sync-vaults__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sync-vaults__item .icon-button {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+}
+
 .sync-vaults__row {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-2);

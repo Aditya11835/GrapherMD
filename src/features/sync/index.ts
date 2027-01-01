@@ -3,6 +3,7 @@
 
 export { SYNC_SETTINGS_CATEGORY_ID, SyncSetupPrompt } from './SyncSetupPrompt';
 export { useCloudAccount } from './cloudAccountStore';
+export { deleteVaultFromDrive } from './driveVaultRemoval';
 export { lookUpSyncFolder, type FoundSyncFolder } from './syncFolderLookup';
 export { useSyncScheduler } from './useSyncScheduler';
 export {

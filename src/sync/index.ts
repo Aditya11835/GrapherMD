@@ -3,6 +3,7 @@
 
 export { findSyncFolder, runSync, type FoundSyncFolder } from './syncRun';
 export { SYNC_FOLDER_NAME } from './driveTree';
+export { removeVaultFromDrive } from './vaultRemoval';
 export {
   areVaultChoicesEqual,
   isVaultSelected,
